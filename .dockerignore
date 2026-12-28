@@ -1,0 +1,6 @@
+*
+!requirements-deploy.txt
+!app
+!templates
+!static
+**/__pycache__

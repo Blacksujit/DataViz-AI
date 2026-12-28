@@ -1,10 +1,8 @@
 import pandas as pd
 import logging
 from sklearn.preprocessing import StandardScaler
-from transformers import BartTokenizer, BartForConditionalGeneration
 import logging
 import re
-import spacy
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
@@ -14,7 +12,6 @@ import random
 from moviepy.editor import ImageSequenceClip, AudioFileClip, concatenate_videoclips
 import os
 import time
-import torch
 import matplotlib.pyplot as plt
 import seaborn as sns
 import logging
@@ -27,8 +24,6 @@ import pandas as pd
 import time
 from matplotlib.animation import FuncAnimation
 from gtts import gTTS
-from transformers import BartTokenizer, BartForConditionalGeneration
-import spacy
 import re
 import pandas as pd
 import logging
@@ -40,8 +35,6 @@ import pandas as pd
 import logging
 from sklearn.preprocessing import StandardScaler
 import pickle
-from transformers import BartTokenizer, BartForConditionalGeneration
-import spacy
 import os
 import logging
 import warnings 
@@ -57,7 +50,6 @@ from matplotlib.animation import FuncAnimation
 import imageio
 import re
 import logging
-from transformers import BartTokenizer, BartForConditionalGeneration
 import joblib
 import os
 
@@ -69,24 +61,9 @@ logging.basicConfig(level=logging.INFO)
 # # Load spaCy model for NER
 # nlp = spacy.load("en_core_web_sm")
 
-os.environ['HF_HOME'] = "D:\\cahc_models_folder"  # Change this as  per desired cache path
 
 
-def load_models(model_directory="models"):
-    # Load the tokenizer and model from the saved .pkl files
-    with open(os.path.join(model_directory, "facebook_tokenizer_joblib.pkl"), "rb") as f:
-        tokenizer = joblib.load(f)
-    with open(os.path.join(model_directory, "facebook_model_joblib.pkl"), "rb") as f:
-        model = joblib.load(f)
-    
-    # Load the spaCy model from the saved .pkl file
-    with open(os.path.join(model_directory, "spacy_model_joblib.pkl"), "rb") as f:
-        nlp = joblib.load(f)
-    
-    return tokenizer, model, nlp
-
-# Load the models
-tokenizer, model, nlp = load_models()
+from .paths import load, AUDIO, IMAGES, TEMP
 
 
 def load_and_preprocess_data(file_path):
@@ -197,6 +174,7 @@ def analyze_prompt_for_insights(prompt, eda_summary):
     try:
         logging.info("Analyzing prompt for insights")
         
+        tokenizer, model = load(os.getenv("PROMPT_MODEL", "facebook/bart-base"))
         inputs = tokenizer(prompt, return_tensors="pt", padding=True, truncation=True)
         input_ids = inputs.input_ids
         attention_mask = inputs.attention_mask

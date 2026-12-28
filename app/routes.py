@@ -109,10 +109,11 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Constants and configurations
+from .paths import UPLOADS, TEMP
 BASE_DIR = Path(__file__).resolve().parent
 # Define path for static folder to serve video
 UPLOADS_FOLDER = os.path.join(os.getcwd(), 'uploads', 'videos')
-UPLOADS_FOLDER = Path('D:\\1OOx-enginners-hackathon-submission-2\\uploads\\videos')  # Convert to a Path object
+UPLOADS_FOLDER = UPLOADS
 # Define the base path for uploads
 UPLOADS_DIRECTORY = os.path.abspath("uploads/videos")
 
@@ -120,7 +121,7 @@ UPLOADS_DIRECTORY = os.path.abspath("uploads/videos")
 
 ALLOWED_EXTENSIONS_FOR_DATA_FILES = {'csv','xlsx' ,'txt', 'xls'}
 ALLOWED_EXTENSIONS = {'mp4', 'avi', 'mov'}  # add more if needed
-TEMP_FOLDER = Path('D:\\1OOx-enginners-hackathon-submission-2\\temp')
+TEMP_FOLDER = TEMP
 TEMP_DIRECTORY = os.path.abspath("temp")
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
 # TEMP_FOLDER.mkdir(parents=True, exist_ok=True)

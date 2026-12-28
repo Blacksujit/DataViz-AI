@@ -34,14 +34,11 @@ import pickle
 import requests
 import time
 import json
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, AutoModelForTokenClassification
 import re
 import shutil
 from PIL import Image, ImageDraw, ImageFont
 import imageio
 import uuid
-from diffusers import DiffusionPipeline
 import pandas as pd
 import numpy as np
 import seaborn as sns
@@ -60,8 +57,6 @@ import pickle
 import requests
 import time
 import json
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 import re
 import shutil
 from PIL import Image, ImageDraw, ImageFont
@@ -99,15 +94,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 import numpy as np
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, AutoModelForTokenClassification
 from moviepy.editor import VideoFileClip, AudioFileClip, ImageSequenceClip
 import re
 import shutil
 from PIL import Image, ImageDraw, ImageFont
 import imageio
 import uuid
-from transformers import pipeline, T5ForConditionalGeneration, T5TokenizerFast
 import re
 import os
 import uuid
@@ -132,14 +124,11 @@ import pickle
 import requests
 import time
 import json
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, AutoModelForTokenClassification
 import re
 import shutil
 from PIL import Image, ImageDraw, ImageFont
 import imageio
 import uuid
-from diffusers import DiffusionPipeline
 import pandas as pd
 import numpy as np
 import seaborn as sns
@@ -158,8 +147,6 @@ import pickle
 import requests
 import time
 import json
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 import re
 import shutil
 from PIL import Image, ImageDraw, ImageFont
@@ -184,8 +171,6 @@ import pickle
 import requests
 import time
 import json
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 import re
 import shutil
 from PIL import Image, ImageDraw, ImageFont
@@ -209,8 +194,6 @@ import pickle
 import requests
 import time
 import json
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 import re
 import shutil
 from PIL import Image, ImageDraw, ImageFont
@@ -232,16 +215,8 @@ import os
 
 
 # Set the HF_HOME environment variable to change the cache path
-os.environ['HF_HOME'] = "D:\\cahc_models_folder"  # Change this to your desired cache path
 
-# Load the model and tokenizer from .pkl files
-models_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models')
-
-with open(os.path.join(models_dir, 'model.pkl'), 'rb') as model_file:
-    summary_model = pickle.load(model_file)
-
-with open(os.path.join(models_dir, 'tokenizer.pkl'), 'rb') as tokenizer_file:
-    summary_tokenizer = pickle.load(tokenizer_file)
+from .paths import summarizer, AUDIO, IMAGES
 
 
 # Initialize sentiment analyzer
@@ -252,6 +227,7 @@ def nlp_csv_to_video_pipeline(text):
     # model = AutoModelForSeq2SeqLM.from_pretrained('t5-base')
     # tokenizer = AutoTokenizer.from_pretrained('t5-base')
     input_text = f"summarize: {text}"
+    summary_tokenizer, summary_model = summarizer()
     inputs = summary_tokenizer.encode(input_text, return_tensors='pt', max_length=512, truncation=True)
 
     # Generate summary
@@ -284,7 +260,7 @@ def nlp_csv_to_video_pipeline(text):
     # Generate audio
     tts = gTTS(corrected_text, lang='en')
     audio_filename = f'summary_audio_{uuid.uuid4().hex}.mp3'
-    audio_path = os.path.join('D:\\1OOx-enginners-hackathon-submission-2\\media\\csv audio files', audio_filename)
+    audio_path = str(AUDIO / audio_filename)
     tts.save(audio_path)
 
     return {
@@ -327,7 +303,7 @@ def select_visualization_method(df):
 
 
 
-def create_visualizations(df, visualizations, output_dir="D:\\1OOx-enginners-hackathon-submission-2\\media\\images"):
+def create_visualizations(df, visualizations, output_dir=str(IMAGES)):
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
     
@@ -346,7 +322,7 @@ def create_visualizations(df, visualizations, output_dir="D:\\1OOx-enginners-hac
         
         image_filename = f"{uuid.uuid4().hex}.png"
         image_path = os.path.join(output_dir, image_filename)
-        plt.savefig(image_path, dpi=300, bbox_inches='tight')
+        plt.savefig(image_path, dpi=100, bbox_inches='tight')
         plt.close()
         
         image_paths.append(image_path)

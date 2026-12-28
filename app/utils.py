@@ -2,7 +2,6 @@ import requests
 import time
 import requests  # Ensure requests is imported
 from textblob import TextBlob
-import spacy
 import moviepy
 import  nltk
 import os
@@ -15,8 +14,6 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 import numpy as np
 import os
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, AutoModelForTokenClassification
 import gtts  # For text-to-speech audio generation
 # from langchain_community import LangChain  # For implementing langchain and other NLP tasks
 # from Preprocess_text_NLP import nlp_pipeline
@@ -25,8 +22,6 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 import numpy as np
 import os
-import torch
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, AutoModelForTokenClassification
 import gtts  # For text-to-speech audio generation
 # from langchain_community import LangChain  # For implementing langchain and other NLP tasks
  
@@ -34,19 +29,10 @@ import gtts  # For text-to-speech audio generation
 import os
 import pickle
 import gtts
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 # Set the HF_HOME environment variable to change the cache path
-os.environ['HF_HOME'] = "D:\\cahc_models_folder"  # Change this to your desired cache path
 
-# Load the model and tokenizer from .pkl files
-models_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models')
-
-with open(os.path.join(models_dir, 'model.pkl'), 'rb') as model_file:
-    summary_model = pickle.load(model_file)
-
-with open(os.path.join(models_dir, 'tokenizer.pkl'), 'rb') as tokenizer_file:
-    summary_tokenizer = pickle.load(tokenizer_file)
+from .paths import summarizer, AUDIO, IMAGES
 
 
 # OLD MODEL PATH NOT IN USE---------------------------------------------
@@ -62,6 +48,7 @@ def nlp_pipeline(text, data):
  
     # Prepare input
     input_text = f"summarize: {text} {data}"
+    summary_tokenizer, summary_model = summarizer()
     inputs = summary_tokenizer.encode(input_text, return_tensors='pt', max_length=512, truncation=True)
     
     # Generate summary
@@ -130,7 +117,7 @@ def nlp_pipeline(text, data):
     
     # Generate audio
     tts = gtts.gTTS(summary_text, lang='en')
-    tts.save('D:\\1OOx-enginners-hackathon-submission-2\\uploads\\audio_files\\summary_audio.mp3')
+    tts.save(str(AUDIO / 'summary_audio.mp3'))
     
     return {
         'categories': categories,
@@ -245,7 +232,7 @@ def create_animated_gif(text):
         
         # Save frame
         frame_path = os.path.join(frames_dir, f'frame_{frame_number:03d}.png')
-        plt.savefig(frame_path, dpi=300, bbox_inches='tight')
+        plt.savefig(frame_path, dpi=100, bbox_inches='tight')
         plt.close()
         return frame_path
     
@@ -263,7 +250,7 @@ def create_animated_gif(text):
     print("Creating GIF...")
     images = [Image.open(f) for f in frames]
     
-    gif_path = 'D:\\1OOx-enginners-hackathon-submission-2\\generated_images\\animated_infographic.gif'
+    gif_path = str(IMAGES / 'animated_infographic.gif')
     images[0].save(
         gif_path,
         save_all=True,
@@ -366,7 +353,7 @@ def create_animated_gif(text):
         
         # Save frame
         frame_path = os.path.join(frames_dir, f'frame_{frame_number:03d}.png')
-        plt.savefig(frame_path, dpi=300, bbox_inches='tight')
+        plt.savefig(frame_path, dpi=100, bbox_inches='tight')
         plt.close()
         return frame_path
     
@@ -384,7 +371,7 @@ def create_animated_gif(text):
     print("Creating GIF...")
     images = [Image.open(f) for f in frames]
     
-    gif_path = 'D:\\1OOx-enginners-hackathon-submission-2\\generated_images\\animated_infographic.gif'
+    gif_path = str(IMAGES / 'animated_infographic.gif')
     images[0].save(
         gif_path,
         save_all=True,
@@ -504,7 +491,7 @@ def create_detailed_infographic(text):
 
     # Save high-quality image
     output_path = 'detailed_infographic.png'
-    plt.savefig(output_path, dpi=300, bbox_inches='tight')
+    plt.savefig(output_path, dpi=100, bbox_inches='tight')
     plt.close()
 
     print(f"Detailed infographic saved as: {output_path}")
@@ -540,7 +527,7 @@ def convert_gif_to_storytelling_video(gif_path, text):
     # Dynamically extract title
     title = extract_title_from_prompt(text)
 
-    def create_text_frame(text, size=(1920, 1080), bg_color='white'):
+    def create_text_frame(text, size=(1280, 720), bg_color='white'):
         img = Image.new('RGB', size, color=bg_color)
         draw = ImageDraw.Draw(img)
 
@@ -566,7 +553,7 @@ def convert_gif_to_storytelling_video(gif_path, text):
 
     # Prepare frames
     frames = []
-    fps = 30
+    fps = 10
 
     # 1. Title sequence (2 seconds)
     title_frame = create_text_frame(title, bg_color='black')
@@ -579,7 +566,7 @@ def convert_gif_to_storytelling_video(gif_path, text):
     try:
         while True:
             frame = gif.copy()
-            frame = frame.convert('RGB').resize((1920, 1080), Image.LANCZOS)
+            frame = frame.convert('RGB').resize((1280, 720), Image.LANCZOS)
             frame_array = np.array(frame)
             gif_frames.append(frame_array)
             gif.seek(len(gif_frames))
