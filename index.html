@@ -4,36 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DataViz AI · Video ads made from your numbers</title>
-  <meta name="description" content="Turn your numbers into short narrated video ads. Figures stay exact and your data stays in your browser.">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Turn your numbers into short video ads. Figures stay exact and your data stays in your browser.">
 </head>
 <body>
-<header class="nav"><a class="brand" href="/">DataViz<span>AI</span></a><nav><a href="/pricing.html">Pricing</a><a href="https://github.com/Blacksujit/DataViz-AI/tree/v2">GitHub</a><a class="btn primary" href="/studio.html">Open studio</a></nav></header>
-<main class="wrap">
-  <section class="hero">
-    <div>
-      <h1>Video ads made from <em>your real numbers.</em></h1>
-      <p>Paste a sentence or a CSV. Get a short infographic ad with a hook, a headline figure, a chart, the takeaway and your call to action, with music and an AI voice-over.</p>
-      <div class="actions"><a class="btn primary" href="/studio.html">Make an ad</a><a class="btn" href="/pricing.html">See pricing</a></div>
-    </div>
-    <canvas id="demo" width="720" height="1280" aria-label="Example data ad"></canvas>
-  </section>
-  <section class="cards">
-    <article class="card"><h3>Figures you can defend</h3><p>Every number is calculated from your data and drawn as text and shapes, so a video model never invents one.</p></article>
-    <article class="card"><h3>Your data stays with you</h3><p>Parsing, animation, voice and export all run in your browser. No upload, no account.</p></article>
-    <article class="card"><h3>Ready for every feed</h3><p>Vertical, square and landscape, three looks, your logo and brand colour.</p></article>
-  </section>
-  <p class="muted">What it is not: a photorealistic video generator. It makes motion-graphic ads from data.</p>
-</main>
-<script type="module">
-  import { buildStory } from "./src/story.js";
-  import { planAd, adLength, drawAd } from "./src/ad.js";
-  const story = buildStory("20% of users own an iPhone, 50% own a Samsung, and the rest own a variety of brands");
-  const scenes = planAd(story, {});
-  const ctx = document.getElementById("demo").getContext("2d");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const loop = (now) => { drawAd(ctx, story, scenes, "aurora", {}, still ? 9 : (now / 1000) % adLength(scenes)); if (!still) requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
-</script>
+  <div id="root"></div>
+  <script type="module" src="/src/pages/index.jsx"></script>
 </body>
 </html>

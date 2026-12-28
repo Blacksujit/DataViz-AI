@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildStory, numbersAreGrounded, parseCSV, parseInput } from "../src/story.js";
-import { planAd } from "../src/ad.js";
+import { buildStory, numbersAreGrounded, parseCSV, parseInput } from "../src/engine/story.js";
+import { planAd } from "../src/engine/ad.js";
 
 test("reads a plain sentence", () => {
   assert.deepEqual(parseInput("60% use phones and 40% use laptops").items, [

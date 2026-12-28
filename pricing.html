@@ -4,34 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pricing · DataViz AI</title>
-  <meta name="description" content="Turn your numbers into short narrated video ads. Figures stay exact and your data stays in your browser.">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Turn your numbers into short video ads. Figures stay exact and your data stays in your browser.">
 </head>
 <body>
-<header class="nav"><a class="brand" href="/">DataViz<span>AI</span></a><nav><a href="/pricing.html" aria-current="page">Pricing</a><a href="https://github.com/Blacksujit/DataViz-AI/tree/v2">GitHub</a><a class="btn primary" href="/studio.html">Open studio</a></nav></header>
-<main class="wrap">
-  <section class="head"><h1>Pricing</h1><p class="muted">Early-access prices in US dollars. There is no online checkout yet; paid work is agreed by email.</p></section>
-  <section class="cards">
-    <article class="card"><h3>Self-serve</h3><div class="price">$0</div><ul><li>The full studio</li><li>AI voice-over and music</li><li>Unlimited exports on your device</li></ul><a class="btn" href="/studio.html">Start now</a></article>
-    <article class="card"><h3>Brand setup</h3><div class="price">$149 <small>once</small></div><ul><li>Your colours, logo and tone set up</li><li>3 finished ads from your data</li><li>One round of changes</li></ul><a class="btn" href="https://sujit.top">Get in touch</a></article>
-    <article class="card hot"><h3>Done for you</h3><div class="price">$249 <small>/ month</small></div><ul><li>20 ads a month from your data</li><li>Vertical, square or landscape</li><li>One round of changes each</li></ul><a class="btn primary" href="https://sujit.top">Get in touch</a></article>
-    <article class="card"><h3>Distribution partner</h3><div class="price">$2,500 <small>+ 30% of sales</small></div><ul><li>Localisation for one market</li><li>Hosted deployment under your brand</li><li>Scope agreed before work starts</li></ul><a class="btn" href="https://sujit.top">Get in touch</a></article>
-  </section>
-  <section class="card">
-    <h3>Estimate a monthly plan</h3>
-    <label for="ads">Ads per month: <b id="count">20</b></label>
-    <input id="ads" type="range" min="5" max="100" step="5" value="20">
-    <div class="price" id="total">$249 <small>/ month</small></div>
-    <p>$12.45 per ad, with a $99 monthly minimum.</p>
-  </section>
-  <p class="muted">The source code is MIT licensed, so you can also run it yourself. Paid plans are for our time: setup, production and localisation.</p>
-</main>
-<script>
-  const range = document.getElementById("ads");
-  range.oninput = () => {
-    document.getElementById("count").textContent = range.value;
-    document.getElementById("total").innerHTML = "$" + Math.max(99, Math.round(range.value * 12.45)).toLocaleString("en") + " <small>/ month</small>";
-  };
-</script>
+  <div id="root"></div>
+  <script type="module" src="/src/pages/pricing.jsx"></script>
 </body>
 </html>

@@ -1,0 +1,165 @@
+// Studio state. React owns the form; the canvas is redrawn every frame from a ref.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { buildStory } from "../../engine/story.js";
+import { FORMATS } from "../../engine/render.js";
+import { planAd, adLength, drawAd } from "../../engine/ad.js";
+import { synthesize, playSoundtrack, audioContext } from "../../engine/audio.js";
+import { recordVideo } from "../../engine/export.js";
+import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
+import { loadDraft, saveDraft, download } from "./samples.js";
+
+const tryStory = (text) => {
+  try { return { story: buildStory(text) }; } catch (error) { return { error: error.message }; }
+};
+
+export function useStudio() {
+  const [draft, setDraft] = useState(loadDraft);
+  const [{ story, error }, setBuilt] = useState(() => tryStory(loadDraft().data));
+  const [script, setScript] = useState(() => ({ hook: story?.title ?? "", insight: story?.takeaway ?? "" }));
+  const [logo, setLogo] = useState(null);
+  const [voices, setVoices] = useState(null);
+  const [status, setStatus] = useState({ text: error ?? "", error: Boolean(error) });
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(null);
+  const [playing, setPlaying] = useState(true);
+  const [time, setTime] = useState(0);
+  const [canRewrite, setCanRewrite] = useState(false);
+  const canvas = useRef(null);
+  const clock = useRef({ began: performance.now(), at: 0, playing: true });
+  const sound = useRef(null);
+
+  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, color: draft.color, logo };
+  const key = (scenes) => JSON.stringify([draft.voice, scenes.map((s) => s.voice)]);
+  // Narrated scenes stretch to fit their voice clip.
+  const fitVoice = (scenes, clips) => {
+    if (clips && draft.voice && clips.key === key(scenes)) scenes.forEach((s, i) => (s.seconds = Math.max(s.seconds, clips.list[i].duration + 0.6)));
+    return scenes;
+  };
+  const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices]);
+  const total = adLength(scenes);
+  const size = FORMATS[draft.format] ?? FORMATS["9:16"];
+
+  const say = (text, isError = false) => setStatus({ text, error: isError });
+  const quiet = () => { sound.current?.stop(); sound.current = null; };
+  const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
+  const pause = () => { quiet(); clock.current.playing = false; setPlaying(false); };
+  const resume = (from = clock.current.at) => {
+    clock.current = { began: performance.now() - from * 1000, at: from, playing: true };
+    setPlaying(true);
+  };
+  const seek = (t) => { pause(); clock.current.at = t; };
+
+  useEffect(() => saveDraft(draft), [draft]);
+  useEffect(() => { localModelAvailable().then(setCanRewrite); }, []);
+  useEffect(() => {
+    if (!story || busy && progress !== null) return;
+    const ctx = canvas.current.getContext("2d");
+    let id, shown = 0;
+    const loop = (now) => {
+      const c = clock.current;
+      if (c.playing) c.at = ((now - c.began) / 1000) % (total + 1);
+      const t = Math.min(c.at, total);
+      drawAd(ctx, story, scenes, draft.theme, brand, t);
+      if (now - shown > 100) { shown = now; setTime(t); }
+      id = requestAnimationFrame(loop);
+    };
+    id = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(id);
+  }, [story, scenes, draft, busy, progress]);
+
+  function build(text = draft.data) {
+    pause();
+    const next = tryStory(text);
+    set({ data: text });
+    if (next.error) return say(next.error, true);
+    setBuilt(next);
+    setScript({ hook: next.story.title, insight: next.story.takeaway });
+    say(`${next.story.items.length} values · ${next.story.chart} chart`);
+    resume(0);
+  }
+
+  // A browser keeps audio off until a real click, which would cut the recording short.
+  async function startAudio() {
+    const ac = audioContext();
+    await Promise.race([ac.resume(), new Promise((r) => setTimeout(r, 1500))]);
+    if (ac.state !== "running") throw new Error("Your browser blocked audio. Click the button again.");
+  }
+
+  async function narrated() {
+    const planned = planAd(story, brand);
+    if (!draft.voice) return { list: null, planned };
+    let clips = voices;
+    if (!clips || clips.key !== key(planned)) {
+      clips = { key: key(planned), list: await synthesize(planned.map((s) => s.voice), draft.voice, say) };
+      setVoices(clips);
+    }
+    return { list: clips.list, planned: fitVoice(planned, clips) };
+  }
+
+  async function run(task) {
+    pause();
+    setBusy(true);
+    try { await task(); } catch (e) { say(e.message, true); quiet(); } finally { setProgress(null); setBusy(false); }
+  }
+
+  const play = () => run(async () => {
+    await startAudio();
+    const { list, planned } = await narrated();
+    sound.current = playSoundtrack(planned, list, { music: draft.music });
+    say("Playing.");
+    resume(0);
+  });
+
+  const exportVideo = () => run(async () => {
+    if (draft.voice || draft.music) await startAudio();
+    const { list, planned } = await narrated();
+    const seconds = adLength(planned);
+    say(`Recording ${Math.round(seconds)} seconds. Keep this tab open and visible.`);
+    let track;
+    if (list || draft.music) {
+      sound.current = playSoundtrack(planned, list, { music: draft.music });
+      track = sound.current.track;
+    }
+    setProgress(0);
+    const ctx = canvas.current.getContext("2d");
+    let shown = 0;
+    const frame = (t) => {
+      drawAd(ctx, story, planned, draft.theme, brand, t);
+      if (t - shown > 0.25) { shown = t; setProgress(t / seconds); }
+    };
+    const { blob, extension } = await recordVideo(canvas.current, seconds, frame, { audioTrack: track });
+    quiet();
+    download(blob, `dataviz-ad.${extension}`);
+    say(`Saved dataviz-ad.${extension}`);
+    resume(0);
+  });
+
+  function poster() {
+    pause();
+    const at = adLength(scenes.slice(0, 2)) + 3;
+    clock.current.at = at;
+    drawAd(canvas.current.getContext("2d"), story, scenes, draft.theme, brand, at);
+    canvas.current.toBlob((blob) => download(blob, "dataviz-poster.png"));
+  }
+
+  const rewrite = async () => {
+    say("Asking the on-device model…");
+    try {
+      const hook = await rewriteHeadline(story);
+      setScript((s) => ({ ...s, hook }));
+      say("Headline updated.");
+    } catch (e) { say(e.message, true); }
+  };
+
+  return {
+    draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
+    build, pause, resume, seek, play, exportVideo, poster, rewrite,
+    toggle: () => (playing ? pause() : resume(clock.current.at >= total ? 0 : clock.current.at)),
+    setLogoFile: async (file) => setLogo(file ? await createImageBitmap(file) : null),
+    openFile: async (file) => {
+      if (!file) return;
+      if (file.size > 2e6) return say("Please use a CSV under 2 MB.", true);
+      build(await file.text());
+    },
+  };
+}

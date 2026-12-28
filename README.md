@@ -1,76 +1,42 @@
 # DataViz AI
 
-**Turn a spreadsheet or a sentence into an animated chart video, entirely in your browser.**
+**Video ads made from your real numbers, in your browser.**
+
+Live: https://dataviz-ai-sujit.fly.dev
 
 ![The DataViz AI studio](docs/studio.png)
 
-## Why
-
-Making an animated infographic takes design and motion skills, and updating one is slow.
-Generative video models can make pretty frames but are unreliable with figures.
-DataViz AI computes every number from your data and draws it as real text and shapes.
-
-## Features
-
-- Paste CSV, TSV or a sentence such as `60% use phones and 40% use laptops`
-- Picks a trend line, ranking bars or a donut from the shape of the data
-- 16:9, 9:16 and 1:1, in three looks, with an editable headline
-- MP4 export where the browser supports it, WebM otherwise
-- No upload, no account, no backend
-- Optional headline rewrite with the browser's built-in model, when one is available.
-  A rewrite containing a number that is not in your data is rejected.
+Paste a sentence or a CSV and get a five-scene infographic ad: hook, headline figure, chart, takeaway and
+call to action, with music and an optional English AI voice-over. Every figure is computed from your data
+and drawn as text and shapes. It is not a photorealistic video generator.
 
 ## Quick start
 
 ```bash
-git clone -b v2 https://github.com/Blacksujit/DataViz-AI.git
+git clone https://github.com/Blacksujit/DataViz-AI.git
 cd DataViz-AI
-npm run dev     # any static file server works
-npm test        # story engine tests (Node 18+)
+npm install
+npm run dev      # http://localhost:5173
+npm test         # engine tests
+npm run build    # static site in dist/
 ```
 
-## Architecture
+## Layout
 
-```mermaid
-flowchart LR
-  A[CSV or sentence] --> B[story.js<br/>parse and analyse]
-  B --> C[render.js<br/>canvas frames]
-  C --> D[export.js<br/>MediaRecorder]
-  B -. optional .-> E[ai.js<br/>on-device model]
-  E -. number check .-> B
-```
-
-| Path | Responsibility |
+| Path | What it is |
 |---|---|
-| `src/story.js` | Parsing, chart choice, facts and the number guard. No DOM |
-| `src/render.js` | Draws one frame from (story, theme, time) |
-| `src/export.js` | Records the canvas to a video file |
-| `src/ai.js` | Optional on-device headline rewrite |
-| `src/app.js` | Studio UI wiring |
+| `src/engine/` | Parsing, scene planning, canvas rendering, audio, export. No React |
+| `src/components/` | Landing, pricing and studio (React) |
+| `adstudio/` | Python skeleton for the video-model pipeline, see `docs/PLAN.md` |
+| `docs/` | Pricing model and model plan |
+| `notebooks/`, `legacy/` | The original Python prototype and its experiments, kept for reference |
 
 ## Limitations
 
-- No voice-over yet
 - Export records in real time, so keep the tab visible
-- Charts use the first numeric column
-- It does not generate photorealistic imagery
-
-## Roadmap
-
-- [ ] Voice-over with an on-device speech model
-- [ ] Multiple series and multi-scene stories
-- [ ] Brand kits (logo, colours, fonts)
-- [ ] Local model for story planning (WebGPU)
-- [ ] Optional generated backgrounds behind exact charts (needs a GPU service)
-- [ ] Fine-tune a small model for headlines, once there is an evaluation set
-
-The earlier Python prototype, built for the 100x Engineers GenAI Buildathon, is on the
-[`master`](https://github.com/Blacksujit/DataViz-AI/tree/master) branch.
-
-## Contributing
-
-Issues and pull requests are welcome. Run `npm test` before opening one.
+- The first voice-over downloads a model of about 90 MB and can take minutes
+- Charts use the first numeric column; voice-over is English only
 
 ## License
 
-See [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

@@ -4,45 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Studio · DataViz AI</title>
-  <meta name="description" content="Turn your numbers into short narrated video ads. Figures stay exact and your data stays in your browser.">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Turn your numbers into short video ads. Figures stay exact and your data stays in your browser.">
 </head>
 <body>
-<header class="nav"><a class="brand" href="/">DataViz<span>AI</span></a><nav><a href="/pricing.html">Pricing</a><a href="https://github.com/Blacksujit/DataViz-AI/tree/v2">GitHub</a></nav></header>
-<main class="app">
-  <section class="side">
-    <h2>1. Data</h2>
-    <label for="data">Sentence or CSV<textarea id="data" rows="8" spellcheck="false"></textarea></label>
-    <div class="row"><button type="button" data-sample="phones">Market share</button><button type="button" data-sample="revenue">Trend</button><button type="button" data-sample="ranking">Ranking</button></div>
-    <label for="file">Open a CSV<input id="file" type="file" accept=".csv,.tsv,.txt"></label>
-    <button type="button" class="primary" id="build">Create ad</button>
-    <p id="status" role="status"></p>
-    <progress id="progress" max="1" value="0" hidden></progress>
-  </section>
-  <section class="stage">
-    <div class="screen"><canvas id="stage" width="720" height="1280" aria-label="Video preview"></canvas></div>
-    <div class="transport"><button type="button" id="play">Pause</button><input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="Seek"><output id="time"></output></div>
-    <div class="timeline" id="timeline"></div>
-  </section>
-  <section class="side right">
-    <h2>2. Script</h2>
-    <label for="headline">Hook<input id="headline" type="text" maxlength="90"></label>
-    <label for="insight">Takeaway<input id="insight" type="text" maxlength="90"></label>
-    <label for="cta">Call to action<input id="cta" type="text" maxlength="40" placeholder="Shop now"></label>
-    <button type="button" id="ai" hidden>Rewrite hook with on-device AI</button>
-    <h2>3. Brand</h2>
-    <label for="brand">Name<input id="brand" type="text" maxlength="30" placeholder="Brand name"></label>
-    <div class="row"><input id="color" type="color" value="#35e0a1" aria-label="Brand colour"><div style="flex:1;min-width:0"><input id="logo" type="file" accept="image/*" aria-label="Logo"></div></div>
-    <div class="row" id="themes"></div>
-    <label for="format">Format<select id="format"><option value="9:16">Vertical 9:16</option><option value="16:9">Landscape 16:9</option><option value="1:1">Square 1:1</option></select></label>
-    <h2>4. Sound and export</h2>
-    <label for="voice">Voice-over<select id="voice"><option value="">None</option><option value="af_heart">Female, US (AI, on device)</option><option value="am_michael">Male, US (AI, on device)</option><option value="bf_emma">Female, UK (AI, on device)</option></select></label>
-    <label class="check"><input id="music" type="checkbox" checked> Background music</label>
-    <button type="button" id="replay">Play with sound</button>
-    <button type="button" class="primary" id="export" disabled>Download video</button>
-    <button type="button" id="poster">Download poster (PNG)</button>
-  </section>
-</main>
-<script type="module" src="src/app.js"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/pages/studio.jsx"></script>
 </body>
 </html>
