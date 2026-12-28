@@ -169,7 +169,7 @@ The solution should be able to:
 
 **Click below image to see MVP in action:**
 
-[![Demo Video](./assets-of-app/image.png)](https://www.youtube.com/watch?v=G9khu1KDEic)
+[![Demo Video](../assets-of-app/image.png)](https://www.youtube.com/watch?v=G9khu1KDEic)
 
 </div>
 
@@ -226,17 +226,17 @@ The solution should be able to:
 
 ### **Application Preview**
 
-![Landing Page Preview](./assets-of-app/image.png)
+![Landing Page Preview](../assets-of-app/image.png)
 
 <br>
 
-![Story-Lab Preview](./assets-of-app/story-lab.png)
+![Story-Lab Preview](../assets-of-app/story-lab.png)
 <br>
 
-![Data-Lab Preview](./assets-of-app/data-lab.png)
+![Data-Lab Preview](../assets-of-app/data-lab.png)
 <br>
 
-![Pro-Studio Preview](./assets-of-app/pro-studio.png)
+![Pro-Studio Preview](../assets-of-app/pro-studio.png)
 
 ### **📊 Demo Statistics**
 
@@ -689,12 +689,12 @@ Open your browser and navigate to: `http://localhost:2000`
 
 | **Notebook** | **Description** | **Size** | **Lines** | **Purpose** | **View** |
 |--------------|-----------------|----------|-----------|-------------|----------|
-| **Final Production Model** | Main production-ready model | 167KB | 2 | Core production implementation | [📖 View](Code-notebooks/Final_production_model_Genai.ipynb) |
-| **Final Production Model (Second)** | Alternative production model | 214KB | 2 | Secondary production approach | [📖 View](Code-notebooks/Final_production_model_Genai_second.ipynb) |
-| **Multi-Model Production Code** | Multi-model implementation | 219KB | 4,956 | Advanced multi-model processing | [📖 View](Code-notebooks/multimodel_notebok_production_code.ipynb) |
-| **Custom Prompt Notebook** | Custom prompt engineering | 96KB | 2,060 | Prompt optimization techniques | [📖 View](Code-notebooks/custom_notebook_prompt.ipynb) |
-| **CSV to Video Model** | CSV processing implementation | 133KB | 2 | CSV data processing pipeline | [📖 View](Code-notebooks/CSV_to_Video_Model_Working.ipynb) |
-| **CSV to Video Generation** | Video generation from CSV | 63KB | 1,615 | Video creation workflow | [📖 View](Code-notebooks/csv_to_video_generation.ipynb) |
+| **Final Production Model** | Main production-ready model | 167KB | 2 | Core production implementation | [📖 View](../Code-notebooks/Final_production_model_Genai.ipynb) |
+| **Final Production Model (Second)** | Alternative production model | 214KB | 2 | Secondary production approach | [📖 View](../Code-notebooks/Final_production_model_Genai_second.ipynb) |
+| **Multi-Model Production Code** | Multi-model implementation | 219KB | 4,956 | Advanced multi-model processing | [📖 View](../Code-notebooks/multimodel_notebok_production_code.ipynb) |
+| **Custom Prompt Notebook** | Custom prompt engineering | 96KB | 2,060 | Prompt optimization techniques | [📖 View](../Code-notebooks/custom_notebook_prompt.ipynb) |
+| **CSV to Video Model** | CSV processing implementation | 133KB | 2 | CSV data processing pipeline | [📖 View](../Code-notebooks/CSV_to_Video_Model_Working.ipynb) |
+| **CSV to Video Generation** | Video generation from CSV | 63KB | 1,615 | Video creation workflow | [📖 View](../Code-notebooks/csv_to_video_generation.ipynb) |
 
 </div>
 
@@ -704,12 +704,12 @@ Open your browser and navigate to: `http://localhost:2000`
 
 | **Notebook** | **Description** | **Size** | **Lines** | **Purpose** | **View** |
 |--------------|-----------------|----------|-----------|-------------|----------|
-| **Second Model Custom Input** | Custom input processing | 2.2MB | - | Advanced input handling | [📖 View](Code-notebooks/second-model-custom-input-model.ipynb) |
-| **Text to Video New Code** | Enhanced text processing | 1.1MB | - | Improved text-to-video pipeline | [📖 View](Code-notebooks/text_to_video_new_code_aaded.ipynb) |
-| **Text to Video New Approach** | Alternative text approach | 70KB | 2 | Novel text processing methods | [📖 View](Code-notebooks/text_to_video_new_approach_genai.ipynb) |
-| **Second Text to Video Approach** | Secondary text approach | 75KB | 1,222 | Backup text processing | [📖 View](Code-notebooks/second_text_to_video_new_approach_genai.ipynb) |
-| **GenAI Text to Video** | GenAI integration | 97KB | 2,303 | Generative AI implementation | [📖 View](Code-notebooks/genai_text_to_video.ipynb) |
-| **Final Production (Not in Use)** | Legacy production model | 600KB | 1,871 | Historical implementation | [📖 View](Code-notebooks/Final_production_model_Genai_not_in_use_model.ipynb) |
+| **Second Model Custom Input** | Custom input processing | 2.2MB | - | Advanced input handling | [📖 View](../Code-notebooks/second-model-custom-input-model.ipynb) |
+| **Text to Video New Code** | Enhanced text processing | 1.1MB | - | Improved text-to-video pipeline | [📖 View](../Code-notebooks/text_to_video_new_code_aaded.ipynb) |
+| **Text to Video New Approach** | Alternative text approach | 70KB | 2 | Novel text processing methods | [📖 View](../Code-notebooks/text_to_video_new_approach_genai.ipynb) |
+| **Second Text to Video Approach** | Secondary text approach | 75KB | 1,222 | Backup text processing | [📖 View](../Code-notebooks/second_text_to_video_new_approach_genai.ipynb) |
+| **GenAI Text to Video** | GenAI integration | 97KB | 2,303 | Generative AI implementation | [📖 View](../Code-notebooks/genai_text_to_video.ipynb) |
+| **Final Production (Not in Use)** | Legacy production model | 600KB | 1,871 | Historical implementation | [📖 View](../Code-notebooks/Final_production_model_Genai_not_in_use_model.ipynb) |
 
 </div>
 
@@ -818,7 +818,7 @@ We welcome contributions from the community! Here's how you can help:
 
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge&logo=license&logoColor=white)
 
-This project is licensed under the MIT License - see the [LICENSE](./LICENSE) file for details.
+This project is licensed under the MIT License - see the [LICENSE](../LICENSE) file for details.
 
 
 

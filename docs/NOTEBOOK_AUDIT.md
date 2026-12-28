@@ -3,7 +3,7 @@
 Method: every notebook was parsed by script (model ids, imports, training calls, error outputs). They
 were not re-run.
 
-| Notebook (in `notebooks/`) | What it explores | Models named |
+| Notebook (in `Code-notebooks/`) | What it explores | Models named |
 |---|---|---|
 | CSV_to_Video_Model_Working | CSV to charts, images, image-to-video, narration | FLUX.1-dev, Flux-Dalle-Mix LoRA, CogVideoX1.5-5B-I2V |
 | csv_to_video_generation | Chart animation with manim, image-to-video | Stable Video Diffusion |

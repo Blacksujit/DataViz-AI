@@ -1,6 +1,11 @@
 node_modules
 dist
 legacy
-notebooks
+Code-notebooks
+assets-of-app
+data
+example-prompts
+project-system-design
+docs
 adstudio
 .git
