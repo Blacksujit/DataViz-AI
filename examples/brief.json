@@ -1,0 +1,8 @@
+{
+  "brand": "Sample Co",
+  "product": "Sample Bottle",
+  "hook": "Still carrying warm water?",
+  "benefits": ["Keeps drinks cold for hours", "Fits any cup holder", "Built from steel"],
+  "cta": "Order yours today",
+  "images": ["sample-bottle.png"]
+}
