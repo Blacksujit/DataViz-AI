@@ -54,8 +54,8 @@ DPO needs a few hundred human choices; the studio's hook variants can collect th
 | Image | Text and logo legibility (OCR) | to build | no generated text kept |
 | Video | Temporal and fidelity dimensions of [VBench-2.0](https://arxiv.org/abs/2503.21755) | to adopt | beats the untuned model |
 
-The template baseline already passes every automatic check, so a model is only worth shipping if people
-prefer it.
+The template copy is built from the computed figures, so it cannot invent one. A model is only worth
+shipping if people prefer it.
 
 ## Related work
 
