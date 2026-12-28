@@ -130,7 +130,9 @@ flowchart LR
 
 Run [training/train_ad_script.ipynb](training/train_ad_script.ipynb) on a free T4
 ([open in Colab](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/train_ad_script.ipynb)).
-**Status:** ready to run, no results yet. The app does not use this model yet.
+**First run (free T4):** on 200 held-out briefs the automatic check passed 99.5% of outputs after LoRA,
+against 13% before (teacher: 87%). The check covers format, invented numbers and banned claims, not copy quality
+([details](docs/specs/003-script-model.md)). The app does not use this model yet.
 
 ## Quick start
 

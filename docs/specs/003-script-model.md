@@ -8,7 +8,19 @@ free tier offers inference on ZeroGPU, not training), weights pushed to the Hub,
 **Data:** distilled from an open teacher (`Qwen2.5-7B-Instruct`) over briefs computed by the app's own engine,
 filtered for invented numbers and unsupported claims. Human-written pairs remain the better source when we have them.
 
-**Status:** notebook and briefs ready (`training/`); not yet run, so there are no results.
+**Status:** trained once on a free Colab T4 (2026-12-29). 1,374 of 1,600 teacher samples passed the filter and were used.
 
-**Acceptance:** on 50 held-out briefs, zero invented figures (`numbersAreGrounded`), and people prefer
+| On 200 held-out briefs | Passed the check | Invented a number |
+|---|---|---|
+| Teacher, 7B | 87% | 9.5% |
+| 0.5B before training | 13% | 35.5% |
+| 0.5B after LoRA | 99.5% | 0.5% |
+
+The check is automatic: valid JSON, no number that is not in the data, no banned claim, length limits.
+It does not measure whether the copy is good. In five samples some lines read badly
+("Peak was 2,025 in 3400."), and a number can be real yet misused. The briefs are synthetic.
+
+The weights were not saved outside the Colab session (no `HF_TOKEN` secret), and the app does not use them.
+
+**Acceptance:** on held-out briefs, zero invented figures (`numbersAreGrounded`), and people prefer
 its hooks to the rule-based ones.
