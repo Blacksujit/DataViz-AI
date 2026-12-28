@@ -6,7 +6,8 @@ export function hookOptions(story) {
   const time = story.chart === "line";
   const top = items[highlight];
   const first = items[0], last = items.at(-1);
-  const second = items.filter((d) => d !== top).sort((a, b) => b.value - a.value)[0];
+  // "Others" is a remainder, not a competitor
+  const second = items.filter((d) => d !== top && !/^others?$/i.test(d.label)).sort((a, b) => b.value - a.value)[0] ?? items.find((d) => d !== top);
   const subject = name === "Share" ? "" : name.replace(/_/g, " ").toLowerCase();
   const options = time
     ? [

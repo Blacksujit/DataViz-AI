@@ -16,3 +16,8 @@ test("hook options never introduce a figure that is not in the data", () => {
     for (const { text: hook } of options) assert.ok(numbersAreGrounded(hook, story), hook);
   }
 });
+
+test("the remainder is never pitched as a rival", () => {
+  const story = buildStory("20% of users own an iPhone, 50% own a Samsung, and the rest own a variety of brands");
+  for (const { text } of hookOptions(story)) assert.doesNotMatch(text, /Others/);
+});
