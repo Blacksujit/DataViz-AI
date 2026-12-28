@@ -1,24 +1,28 @@
 // Narration (Kokoro-82M, runs in the browser) and a synthesized music bed. No files are uploaded.
-const KOKORO = "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm";
-let model, context;
+let worker, context;
 
 export const audioContext = () => (context ??= new AudioContext());
 
-export async function synthesize(lines, voice, onStatus) {
-  if (!model) {
-    onStatus("Downloading the voice model (about 90 MB, first time only)…");
-    const { KokoroTTS } = await import(KOKORO);
-    model = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "wasm" });
-  }
-  const buffers = [];
-  for (const [i, line] of lines.entries()) {
-    onStatus(`Recording voice-over ${i + 1} of ${lines.length} on your device…`);
-    const out = await model.generate(line, { voice });
-    const buffer = audioContext().createBuffer(1, out.audio.length, out.sampling_rate);
-    buffer.copyToChannel(out.audio, 0);
-    buffers.push(buffer);
-  }
-  return buffers;
+export function synthesize(lines, voice, onStatus) {
+  worker ??= new Worker(new URL("./tts-worker.js", import.meta.url), { type: "module" });
+  return new Promise((resolve, reject) => {
+    const fail = (message) => {
+      worker.terminate();
+      worker = null;
+      reject(new Error(message));
+    };
+    worker.onerror = () => fail("the voice model could not load");
+    worker.onmessage = ({ data }) => {
+      if (data.status) return onStatus(data.status);
+      if (data.error) return fail(data.error);
+      resolve(data.clips.map(({ samples, rate }) => {
+        const buffer = audioContext().createBuffer(1, samples.length, rate);
+        buffer.copyToChannel(samples, 0);
+        return buffer;
+      }));
+    };
+    worker.postMessage({ lines, voice });
+  });
 }
 
 // Schedules music and narration; returns the audio track for recording and a stop function.
