@@ -10,5 +10,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [003 Ad-script model](003-script-model.md) | Trained once; not saved or wired in |
 | [004 Video shots](004-video-shots.md) | Uploading a clip as a backdrop ships; generating one in the app does not |
 | [005 Photoreal quality](005-model-quality.md) | Plan; first tests run |
+| [006 Model system](006-model-system.md) | Design; data gate and eval script in place |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.

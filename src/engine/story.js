@@ -1,6 +1,8 @@
 // Story engine: turns text or CSV into facts and scenes. Every number is computed here.
 const TIME = /^(q[1-4]\b.*|(19|20)\d{2}([-/]\d{1,2}([-/]\d{1,2})?)?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(\s*\d{2,4})?$/i;
 
+const TIME_HEADER = /\b(year|date|month|quarter|period|week)\b/i;
+
 export function parseCSV(text) {
   const first = text.split(/\r?\n/)[0];
   const sep = [",", "\t", ";"].sort((a, b) => first.split(b).length - first.split(a).length)[0];
@@ -47,7 +49,9 @@ function parseSentence(text) {
 function parseTable(rows) {
   const [header, ...body] = rows;
   const numeric = header.map((_, i) => body.filter((r) => toNumber(r[i] ?? "") !== null).length >= body.length * 0.8);
-  const labelCol = header.findIndex((h, i) => !numeric[i] || /year|date|month|quarter/i.test(h));
+  let labelCol = header.findIndex((h, i) => !numeric[i] || TIME_HEADER.test(h));
+  // All columns numeric (e.g. "fy,sales" with years): a first column of dates is the labels, never the values.
+  if (labelCol < 0 && header.length > 1 && body.every((r) => TIME.test(r[0] ?? ""))) labelCol = 0;
   const valueCol = header.findIndex((_, i) => numeric[i] && i !== labelCol);
   if (valueCol < 0) throw new Error("No numeric column found.");
   const li = Math.max(labelCol, 0);
@@ -55,7 +59,7 @@ function parseTable(rows) {
     .map((r, n) => ({ label: labelCol < 0 ? `Row ${n + 1}` : r[li] ?? "", value: toNumber(r[valueCol] ?? "") }))
     .filter((d) => d.value !== null);
   const percent = body.some((r) => String(r[valueCol]).includes("%"));
-  const time = /year|date|month|quarter/i.test(header[li]) || items.every((d) => TIME.test(d.label));
+  const time = TIME_HEADER.test(header[li]) || items.every((d) => TIME.test(d.label));
   return { items, unit: percent ? "%" : "", name: header[valueCol], time };
 }
 

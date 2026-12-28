@@ -60,3 +60,11 @@ test("reads the image address from the model's event stream", async () => {
   assert.equal(resultUrl('event: complete\ndata: [[{"image":{"url":"https://x/y.png"}}],"1",1]\n\n'), "https://x/y.png");
   assert.throws(() => resultUrl("event: error\ndata: null\n\n"), /no image/);
 });
+
+test("years and quarters are labels, never values", () => {
+  for (const header of ["period", "fy"]) {
+    const story = buildStory(`${header},sales\n2022,13750\n2023,18893\n2024,20198`);
+    assert.equal(story.chart, "line");
+    assert.deepEqual(story.items.map((d) => [d.label, d.value]), [["2022", 13750], ["2023", 18893], ["2024", 20198]]);
+  }
+});

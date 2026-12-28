@@ -60,6 +60,16 @@ function brief() {
   };
 }
 
-const rows = Array.from({ length: 1800 }, brief);
+// One business per data shape is never trained on, so the test measures new businesses, not new numbers.
+const HELD_OUT = new Set(["travel agency", "bookshop", "clinic software firm"]);
+const seen = new Set();
+const rows = [];
+while (rows.length < 1800) {
+  const b = brief();
+  const id = `${b.business}|${b.facts}`;
+  if (seen.has(id)) continue;
+  seen.add(id);
+  rows.push({ ...b, split: HELD_OUT.has(b.business) ? "test" : "train" });
+}
 writeFileSync(new URL("./data/briefs.jsonl", import.meta.url), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
 console.log(rows.length, "briefs");
