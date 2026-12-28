@@ -54,3 +54,9 @@ test("a backdrop covers the frame without distortion", async () => {
   const [x, y, w, h] = coverRect(2000, 1000, 720, 1280);
   assert.ok(x > 0 && y === 0 && Math.abs(w / h - 720 / 1280) < 1e-9);
 });
+
+test("reads the image address from the model's event stream", async () => {
+  const { resultUrl } = await import("../src/engine/backdrop.js");
+  assert.equal(resultUrl('event: complete\ndata: [{"url":"https://x/y.png"},1]\n\n'), "https://x/y.png");
+  assert.throws(() => resultUrl("event: error\ndata: null\n\n"), /no image/);
+});
