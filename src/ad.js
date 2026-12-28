@@ -1,0 +1,136 @@
+// Data-story ad: a timed sequence of scenes. Every figure on screen comes from buildStory().
+import { fmt } from "./story.js";
+import { CHARTS, THEMES, background, wrap, fit, ease, font } from "./render.js";
+
+export function planAd(story, brand = {}) {
+  const top = story.items[story.highlight];
+  const spoken = (v) => fmt(v) + (story.unit === "%" ? " percent" : "");
+  const ranked = [...story.items].sort((a, b) => b.value - a.value).slice(0, 3);
+  const name = (brand.name || "").trim();
+  const cta = (brand.cta || "").trim() || "See the full story";
+  const scenes = [
+    { type: "hook", seconds: 2.4, text: (brand.hook || "").trim() || story.title },
+    { type: "stat", seconds: 3, text: top.label, voice: `${top.label}: ${spoken(top.value)}.` },
+    { type: "chart", seconds: 5, text: story.title, voice: story.chart === "line"
+      ? `From ${spoken(story.items[0].value)} in ${story.items[0].label}, to ${spoken(story.items.at(-1).value)} in ${story.items.at(-1).label}.`
+      : ranked.map((d) => `${d.label}, ${spoken(d.value)}`).join(". ") + "." },
+    { type: "insight", seconds: 2.6, text: story.takeaway },
+    { type: "cta", seconds: 2.6, text: cta, voice: name ? `${cta}. ${name}.` : `${cta}.` },
+  ];
+  return scenes.map((s) => ({ ...s, voice: s.voice ?? s.text }));
+}
+
+export const adLength = (scenes) => scenes.reduce((sum, s) => sum + s.seconds, 0);
+
+export function sceneAt(scenes, t) {
+  let start = 0;
+  for (const scene of scenes) {
+    if (t < start + scene.seconds || scene === scenes.at(-1)) return { scene, local: t - start, start };
+    start += scene.seconds;
+  }
+}
+
+function headline(ctx, text, theme, { w, cy, size, t, accent }) {
+  ctx.font = font(size, 800);
+  const lines = wrap(ctx, text, w * 0.84);
+  ctx.textAlign = "center";
+  lines.forEach((l, i) => {
+    const p = ease((t - i * 0.18) / 0.55);
+    ctx.globalAlpha = p;
+    ctx.fillStyle = i === lines.length - 1 && lines.length > 1 ? accent : theme.text;
+    ctx.fillText(fit(ctx, l, w * 0.9), w / 2, cy + (i - (lines.length - 1) / 2) * size * 1.18 + (1 - p) * size);
+  });
+  ctx.globalAlpha = 1;
+}
+
+function pictogram(ctx, share, theme, accent, { x, y, side, t }) {
+  const lit = Math.round(share * ease((t - 0.3) / 1.4));
+  const gap = side / 10;
+  for (let i = 0; i < 100; i++) {
+    ctx.fillStyle = i < lit ? accent : theme.muted + "40";
+    ctx.beginPath();
+    ctx.arc(x + (i % 10 + 0.5) * gap, y + (Math.floor(i / 10) + 0.5) * gap, gap * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+export function drawAd(ctx, story, scenes, themeName, brand, t) {
+  const base = THEMES[themeName];
+  const accent = brand.color || base.series[0];
+  const theme = { ...base, glow: [accent, base.glow[1]], series: [accent, ...base.series.slice(1)] };
+  const { width: w, height: h } = ctx.canvas;
+  const unit = Math.min(w, h);
+  const { scene, local, start } = sceneAt(scenes, t);
+  ctx.save();
+  background(ctx, w, h, theme, t);
+  // small push-in per scene, so no frame is static
+  const zoom = 1 + 0.035 * Math.min(1, local / scene.seconds);
+  ctx.translate(w / 2, h / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-w / 2, -h / 2);
+
+  if (scene.type === "hook") {
+    headline(ctx, scene.text, theme, { w, cy: h / 2, size: unit * 0.11, t: local, accent });
+  } else if (scene.type === "stat") {
+    const item = story.items[story.highlight];
+    const share = story.unit === "%" && item.value >= 0 && item.value <= 100;
+    const landscape = w > h;
+    const cx = share && landscape ? w * 0.3 : w / 2;
+    const cy = share ? (landscape ? h * 0.52 : h * 0.27) : h * 0.48;
+    ctx.textAlign = "center";
+    ctx.fillStyle = accent;
+    ctx.font = font(unit * (share ? 0.22 : 0.26), 800);
+    ctx.fillText(fmt(item.value * ease(local / 1.4), story.unit), cx, cy);
+    ctx.fillStyle = theme.text;
+    ctx.font = font(unit * 0.065, 700);
+    ctx.fillText(fit(ctx, item.label, landscape && share ? w * 0.45 : w * 0.86), cx, cy + unit * 0.11);
+    if (share) {
+      const side = landscape ? h * 0.66 : w * 0.66;
+      pictogram(ctx, item.value, theme, accent, { x: landscape ? w * 0.57 : (w - side) / 2, y: landscape ? (h - side) / 2 : h * 0.43, side, t: local });
+    }
+  } else if (scene.type === "chart") {
+    const pad = unit * 0.08;
+    ctx.font = font(unit * 0.062, 800);
+    ctx.textAlign = "left";
+    ctx.fillStyle = theme.text;
+    const lines = wrap(ctx, scene.text, w - pad * 2);
+    lines.forEach((l, i) => ctx.fillText(l, pad, h * 0.1 + unit * 0.05 + i * unit * 0.075));
+    const top = h * 0.1 + unit * 0.075 * lines.length + pad;
+    CHARTS[story.chart](ctx, story, theme, { x: pad, y: top, w: w - pad * 2, h: h - top - pad * 2 }, local * 1.3 + 0.8);
+  } else if (scene.type === "insight") {
+    headline(ctx, scene.text, theme, { w, cy: h / 2, size: unit * 0.085, t: local, accent });
+  } else {
+    if (brand.logo) {
+      const s = Math.min((w * 0.45) / brand.logo.width, (h * 0.18) / brand.logo.height);
+      ctx.drawImage(brand.logo, (w - brand.logo.width * s) / 2, h * 0.22, brand.logo.width * s, brand.logo.height * s);
+    } else if (brand.name) {
+      headline(ctx, brand.name, theme, { w, cy: h * 0.34, size: unit * 0.1, t: local, accent });
+    }
+    ctx.font = font(unit * 0.05, 700);
+    const width = Math.min(w * 0.82, ctx.measureText(scene.text).width + unit * 0.12);
+    const pop = ease((local - 0.3) / 0.5);
+    ctx.globalAlpha = pop;
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.roundRect((w - width) / 2, h * 0.56 + (1 - pop) * 40, width, unit * 0.12, unit * 0.06);
+    ctx.fill();
+    ctx.fillStyle = "#08110d";
+    ctx.textAlign = "center";
+    ctx.fillText(fit(ctx, scene.text, width - unit * 0.08), w / 2, h * 0.56 + unit * 0.077 + (1 - pop) * 40);
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+
+  if (start > 0 && local < 0.3) {
+    ctx.fillStyle = accent;
+    ctx.fillRect(w * ease(local / 0.3), 0, w, h); // wipe between scenes
+  }
+  const total = adLength(scenes);
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, h - 8, w * Math.min(1, t / total), 8);
+  ctx.font = font(unit * 0.026, 600);
+  ctx.textAlign = "left";
+  ctx.fillStyle = theme.muted;
+  if (scene.type !== "cta" && brand.name) ctx.fillText(brand.name, unit * 0.06, h - unit * 0.05);
+  if (scene.type === "chart" && story.note) ctx.fillText(story.note, unit * 0.06, h - unit * 0.09);
+}

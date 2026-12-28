@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildStory, numbersAreGrounded, parseCSV, parseInput } from "../src/story.js";
+import { planAd } from "../src/ad.js";
 
 test("reads a plain sentence", () => {
   assert.deepEqual(parseInput("60% use phones and 40% use laptops").items, [
@@ -35,4 +36,15 @@ test("rejects invented numbers", () => {
 });
 test("explains unusable input", () => {
   assert.throws(() => buildStory("hello"), /at least two values/);
+});
+test("solves the problem-statement example", () => {
+  const s = buildStory("20% of users own an iPhone, 50% own a Samsung, and the rest own a variety of brands");
+  assert.deepEqual(s.items.map((d) => [d.label, d.value]), [["Samsung", 50], ["Others", 30], ["iPhone", 20]]);
+  assert.equal(s.chart, "donut");
+});
+test("ad narration only uses figures from the data", () => {
+  const s = buildStory("region,sales\nNorth,4\nSouth,9");
+  const scenes = planAd(s, { name: "Acme" });
+  assert.deepEqual(scenes.map((x) => x.type), ["hook", "stat", "chart", "insight", "cta"]);
+  assert.ok(scenes.every((x) => numbersAreGrounded(x.voice, s)));
 });

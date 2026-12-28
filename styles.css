@@ -26,3 +26,5 @@ textarea{resize:vertical;font-family:ui-monospace,monospace;font-size:13px}
 .preview{display:flex;justify-content:center}.preview canvas{max-height:calc(100vh - 100px);width:auto}
 .error{color:#ff8a9c}
 @media(max-width:1000px){.studio{grid-template-columns:1fr}.preview{order:-1}}
+
+input[type=color]{width:46px;height:40px;padding:4px}#logo{flex:1;min-width:0}.check{display:flex;gap:8px;align-items:center}

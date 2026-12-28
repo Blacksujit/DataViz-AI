@@ -158,6 +158,9 @@ function line(ctx, story, theme, box, t) {
   }
 }
 
+export const CHARTS = { bars, donut, line };
+export { background, wrap, fit, ease, font };
+
 export function drawFrame(ctx, story, themeName, t) {
   const theme = THEMES[themeName];
   const { width: w, height: h } = ctx.canvas;
@@ -175,7 +178,7 @@ export function drawFrame(ctx, story, themeName, t) {
   ctx.globalAlpha = 1;
   const top = pad + size * 1.15 * lines.length + pad * 0.7;
   const box = { x: pad, y: top, w: w - pad * 2, h: h - top - pad * 1.9 };
-  ({ bars, donut, line })[story.chart](ctx, story, theme, box, t);
+  CHARTS[story.chart](ctx, story, theme, box, t);
   ctx.textAlign = "left";
   ctx.globalAlpha = ease((t - 5) / 0.8);
   ctx.font = font(Math.round(size * 0.48));

@@ -27,13 +27,19 @@ const toNumber = (s) => {
   return t !== "" && Number.isFinite(Number(t)) ? Number(t) : null;
 };
 
-// "60% use phones and 40% use laptops" or "20% iPhone, 30% Samsung"
+// "60% use phones and 40% use laptops", "20% of users own an iPhone ... and the rest own other brands"
 function parseSentence(text) {
   const items = [];
   const re = /(\d+(?:\.\d+)?)\s*%\s*([^,;.%\d]+?)(?=\s*(?:,|;|\.|\band\b|\d+(?:\.\d+)?\s*%|$))/gi;
   for (const m of text.matchAll(re)) {
-    const label = m[2].replace(/^\s*(of\s+)?(users|people|customers)?\s*(use|uses|own|owns|are|prefer|have|chose)?\s+/i, "").trim();
+    const label = m[2]
+      .replace(/^\s*(of\s+)?(the\s+)?((our\s+)?(users|people|customers|buyers)\s+)?((use|uses|own|owns|are|prefer|prefers|have|has|chose|choose|buy|buys)\s+)?((an?|the)\s+)?/i, "")
+      .trim();
     if (label) items.push({ label, value: Number(m[1]) });
+  }
+  const used = items.reduce((sum, d) => sum + d.value, 0);
+  if (items.length && used < 100 && /\b(rest|remaining|remainder|others)\b/i.test(text)) {
+    items.push({ label: "Others", value: Math.round((100 - used) * 10) / 10 });
   }
   return { items, unit: "%", name: "Share", time: false };
 }

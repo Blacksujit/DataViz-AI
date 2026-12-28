@@ -12,7 +12,7 @@
     <section class="panel">
       <label for="data">Your data</label>
       <textarea id="data" rows="9" spellcheck="false"></textarea>
-      <div class="row"><button type="button" data-sample="revenue">Trend</button><button type="button" data-sample="ranking">Ranking</button><button type="button" data-sample="share">Share</button></div>
+      <div class="row"><button type="button" data-sample="phones">Market share</button><button type="button" data-sample="revenue">Trend</button><button type="button" data-sample="ranking">Ranking</button></div>
       <label for="file">Or open a CSV</label>
       <input id="file" type="file" accept=".csv,.tsv,.txt">
       <button type="button" class="primary" id="build">Create story</button>
@@ -20,15 +20,22 @@
     </section>
     <section class="preview"><canvas id="stage" width="1280" height="720" aria-label="Video preview"></canvas></section>
     <section class="panel">
-      <label for="headline">Headline</label>
+      <label for="headline">Hook</label>
       <input id="headline" type="text" maxlength="90">
+      <label for="brand">Brand</label>
+      <input id="brand" type="text" maxlength="30" placeholder="Brand name">
+      <input id="cta" type="text" maxlength="40" placeholder="Call to action, e.g. Shop now">
+      <div class="row"><input id="color" type="color" value="#35e0a1" aria-label="Brand colour"><input id="logo" type="file" accept="image/*" aria-label="Logo"></div>
       <button type="button" id="ai" hidden>Rewrite with on-device AI</button>
       <label>Look</label>
       <div class="row" id="themes"></div>
       <label for="format">Format</label>
-      <select id="format"><option value="16:9">Landscape 16:9</option><option value="9:16">Vertical 9:16</option><option value="1:1">Square 1:1</option></select>
-      <div class="row"><button type="button" id="replay">Replay</button><button type="button" class="primary" id="export" disabled>Download video</button></div>
-      <p class="hint">Your data stays in this browser. Nothing is uploaded.</p>
+      <select id="format"><option value="9:16">Vertical 9:16</option><option value="16:9">Landscape 16:9</option><option value="1:1">Square 1:1</option></select>
+      <label for="voice">Voice-over</label>
+      <select id="voice"><option value="">None</option><option value="af_heart">Female, US (AI, on device)</option><option value="am_michael">Male, US (AI, on device)</option><option value="bf_emma">Female, UK (AI, on device)</option></select>
+      <label class="check"><input id="music" type="checkbox" checked> Background music</label>
+      <div class="row"><button type="button" id="replay">Play with sound</button><button type="button" class="primary" id="export" disabled>Download video</button></div>
+      <p class="hint">Your data stays in this browser. The voice model downloads once and runs on your device.</p>
     </section>
   </main>
   <script type="module" src="src/app.js"></script>
