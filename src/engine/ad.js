@@ -1,5 +1,6 @@
 // Data-story ad: a timed sequence of scenes. Every figure on screen comes from buildStory().
 import { fmt } from "./story.js";
+import { coverRect } from "./backdrop.js";
 import { CHARTS, THEMES, background, wrap, fit, ease, font } from "./render.js";
 
 export function planAd(story, brand = {}) {
@@ -56,13 +57,22 @@ function pictogram(ctx, share, theme, accent, { x, y, side, t }) {
 
 export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const base = THEMES[themeName];
-  const accent = brand.color || base.series[0];
+  const accent = brand.color && !(themeName === "paper" && brand.color === "#35e0a1") ? brand.color : base.series[0]; // default mint is unreadable on light
   const theme = { ...base, glow: [accent, base.glow[1]], series: [accent, ...base.series.slice(1)] };
   const { width: w, height: h } = ctx.canvas;
   const unit = Math.min(w, h);
   const { scene, local, start } = sceneAt(scenes, t);
   ctx.save();
   background(ctx, w, h, theme, t);
+  if (brand.backdrop) {
+    const zoom = 1.04 + 0.1 * Math.min(1, t / adLength(scenes));
+    ctx.drawImage(brand.backdrop, ...coverRect(brand.backdrop.width, brand.backdrop.height, w, h, zoom), 0, 0, w, h);
+    // scrim in the theme colour; heavier where figures must be read
+    ctx.globalAlpha = scene.type === "hook" || scene.type === "cta" ? 0.5 : 0.82;
+    ctx.fillStyle = theme.bg?.[0] ?? theme.bg ?? "#070a12";
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+  }
   // small push-in per scene, so no frame is static
   const zoom = 1 + 0.035 * Math.min(1, local / scene.seconds);
   ctx.translate(w / 2, h / 2);

@@ -6,6 +6,7 @@ import { planAd, adLength, drawAd } from "../../engine/ad.js";
 import { synthesize, playSoundtrack, audioContext } from "../../engine/audio.js";
 import { recordVideo } from "../../engine/export.js";
 import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
+import { generateBackdrop } from "../../engine/backdrop.js";
 import { loadDraft, saveDraft, download } from "./samples.js";
 
 const tryStory = (text) => {
@@ -17,6 +18,7 @@ export function useStudio() {
   const [{ story, error }, setBuilt] = useState(() => tryStory(loadDraft().data));
   const [script, setScript] = useState(() => ({ hook: story?.title ?? "", insight: story?.takeaway ?? "" }));
   const [logo, setLogo] = useState(null);
+  const [backdrop, setBackdrop] = useState(null);
   const [voices, setVoices] = useState(null);
   const [status, setStatus] = useState({ text: error ?? "", error: Boolean(error) });
   const [busy, setBusy] = useState(false);
@@ -28,14 +30,14 @@ export function useStudio() {
   const clock = useRef({ began: performance.now(), at: 0, playing: true });
   const sound = useRef(null);
 
-  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, color: draft.color, logo };
+  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, color: draft.color, logo, backdrop };
   const key = (scenes) => JSON.stringify([draft.voice, scenes.map((s) => s.voice)]);
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
     if (clips && draft.voice && clips.key === key(scenes)) scenes.forEach((s, i) => (s.seconds = Math.max(s.seconds, clips.list[i].duration + 0.6)));
     return scenes;
   };
-  const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices]);
+  const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices, logo, backdrop]);
   const total = adLength(scenes);
   const size = FORMATS[draft.format] ?? FORMATS["9:16"];
 
@@ -153,6 +155,17 @@ export function useStudio() {
 
   return {
     draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
+    backdrop, clearBackdrop: () => setBackdrop(null),
+    setBackdropFile: async (file) => {
+      if (!file) return;
+      try { setBackdrop(await createImageBitmap(file)); } catch { say("That file is not an image the browser can read.", true); }
+    },
+    generate: (description) => run(async () => {
+      say("Generating a backdrop on Hugging Face. This can take a minute…");
+      setBackdrop(await generateBackdrop(description, draft.format));
+      say("Backdrop added.");
+      resume(0);
+    }),
     build, pause, resume, seek, play, exportVideo, poster, rewrite,
     toggle: () => (playing ? pause() : resume(clock.current.at >= total ? 0 : clock.current.at)),
     setLogoFile: async (file) => setLogo(file ? await createImageBitmap(file) : null),

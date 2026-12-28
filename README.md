@@ -27,9 +27,15 @@ npm run build    # static site in dist/
 |---|---|
 | `src/engine/` | Parsing, scene planning, canvas rendering, audio, export. No React |
 | `src/components/` | Landing, pricing and studio (React) |
+| `docs/specs/` | What is built next, and why (start here) |
 | `adstudio/` | Python skeleton for the video-model pipeline, see `docs/PLAN.md` |
 | `docs/` | Pricing model and model plan |
 | `notebooks/`, `legacy/` | The original Python prototype and its experiments, kept for reference |
+
+## Backdrops
+
+Upload a photo, or generate one with FLUX.1-schnell on its public Hugging Face Space. Only your typed
+description is sent; free GPU quota is small.
 
 ## Limitations
 

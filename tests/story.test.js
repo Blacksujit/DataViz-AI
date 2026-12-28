@@ -48,3 +48,9 @@ test("ad narration only uses figures from the data", () => {
   assert.deepEqual(scenes.map((x) => x.type), ["hook", "stat", "chart", "insight", "cta"]);
   assert.ok(scenes.every((x) => numbersAreGrounded(x.voice, s)));
 });
+
+test("a backdrop covers the frame without distortion", async () => {
+  const { coverRect } = await import("../src/engine/backdrop.js");
+  const [x, y, w, h] = coverRect(2000, 1000, 720, 1280);
+  assert.ok(x > 0 && y === 0 && Math.abs(w / h - 720 / 1280) < 1e-9);
+});

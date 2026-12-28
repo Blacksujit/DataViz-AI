@@ -1,0 +1,13 @@
+# Spec-driven development
+
+Every change starts as a spec here: problem, behaviour, acceptance checks, then tasks. A spec is
+"shipped" only when its acceptance checks have been run.
+
+| Spec | Status |
+|---|---|
+| [001 Data ad studio](001-data-ad-studio.md) | Shipped |
+| [002 Backdrops](002-backdrops.md) | Shipped |
+| [003 Ad-script model](003-script-model.md) | Specified, not started |
+| [004 Video shots](004-video-shots.md) | Specified, not started |
+
+Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.

@@ -1,3 +1,4 @@
+import BackdropField from "./BackdropField.jsx";
 import { THEMES } from "../../engine/render.js";
 
 export default function Inspector({ s }) {
@@ -22,6 +23,7 @@ export default function Inspector({ s }) {
           <option value="9:16">Vertical 9:16</option><option value="16:9">Landscape 16:9</option><option value="1:1">Square 1:1</option>
         </select>
       </label>
+      <BackdropField s={s} />
       <h2>4. Sound and export</h2>
       <label>Voice-over
         <select value={draft.voice} disabled={busy} onChange={(e) => set({ voice: e.target.value })}>
