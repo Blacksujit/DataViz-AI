@@ -88,11 +88,16 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   if (brand.backdrop) {
     const zoom = 1.04 + 0.1 * Math.min(1, t / adLength(scenes));
     ctx.drawImage(brand.backdrop, ...coverRect(brand.backdrop.width, brand.backdrop.height, w, h, zoom), 0, 0, w, h);
-    // scrim in the theme colour; heavier where figures must be read
-    ctx.globalAlpha = scene.type === "hook" || scene.type === "cta" ? 0.5 : 0.82;
+    // scrim in the theme colour; heavier where figures must be read, lighter so footage shows
+    const open = scene.type === "hook" || scene.type === "cta";
+    ctx.globalAlpha = open ? (brand.backdrop.play ? 0.3 : 0.5) : 0.82;
     ctx.fillStyle = theme.bg?.[0] ?? theme.bg ?? "#070a12";
     ctx.fillRect(0, 0, w, h);
     ctx.globalAlpha = 1;
+  }
+  if (brand.backdrop && (scene.type === "hook" || scene.type === "cta")) {
+    ctx.shadowColor = theme.bg[0]; // keeps the words readable over bright footage
+    ctx.shadowBlur = unit * 0.025;
   }
   // small push-in per scene, so no frame is static
   const zoom = 1 + 0.035 * Math.min(1, local / scene.seconds);

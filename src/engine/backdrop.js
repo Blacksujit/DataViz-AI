@@ -1,7 +1,8 @@
 // Backdrop behind the ad. Generated or photographic pixels never carry a figure.
 // Plain REST calls: the Gradio JS client sends credentials, which the Space's CORS policy rejects.
-const API = "https://black-forest-labs-flux-1-schnell.hf.space/gradio_api/call/infer";
-const SIZES = { "9:16": [768, 1344], "16:9": [1344, 768], "1:1": [1024, 1024] };
+const API = "https://tongyi-mai-z-image-turbo.hf.space/gradio_api/call/generate";
+// The Space only accepts its own resolution labels.
+const SIZES = { "9:16": "720x1280 ( 9:16 )", "16:9": "1280x720 ( 16:9 )", "1:1": "1024x1024 ( 1:1 )" };
 
 // Source rectangle that fills a w×h frame (CSS "cover"), zoomed in by `zoom`.
 export function coverRect(imageW, imageH, w, h, zoom = 1) {
@@ -12,13 +13,13 @@ export function coverRect(imageW, imageH, w, h, zoom = 1) {
 
 // Only the description leaves the browser. Uses the visitor's free ZeroGPU quota.
 export async function generateBackdrop(description, format) {
-  const [width, height] = SIZES[format] ?? SIZES["9:16"];
+  const size = SIZES[format] ?? SIZES["9:16"];
   const prompt = `${description}. Advertising photograph, soft studio light, shallow depth of field, clean empty space, no text`;
   try {
     const queued = await fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: [prompt, 0, true, width, height, 4] }),
+      body: JSON.stringify({ data: [prompt, size, 42, 8, 3, true, []] }),
     });
     if (!queued.ok) throw new Error(`the service answered ${queued.status}`);
     const { event_id } = await queued.json();
@@ -34,7 +35,7 @@ export async function generateBackdrop(description, format) {
 // The result arrives as server-sent events; "complete" carries the image, "error" the reason.
 export function resultUrl(stream) {
   const match = stream.match(/event: complete\r?\ndata: (.+)/);
-  const url = match && JSON.parse(match[1])[0]?.url;
+  const url = match && JSON.parse(match[1])?.[0]?.[0]?.image?.url; // first image of the gallery
   if (!url) throw new Error("the model returned no image");
   return url;
 }

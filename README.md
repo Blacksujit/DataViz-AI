@@ -6,7 +6,7 @@
 
 [![Live demo](https://img.shields.io/badge/Live_demo-open_the_studio-35e0a1?style=for-the-badge)](https://dataviz-ai-sujit.fly.dev/studio.html)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![FLUX.1-schnell](https://img.shields.io/badge/FLUX.1--schnell-Hugging_Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
+![Z-Image-Turbo](https://img.shields.io/badge/Z--Image--Turbo-Hugging_Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
 
 <img src="docs/demo.gif" width="300" alt="A generated data ad">
@@ -26,7 +26,7 @@
 | Export video | MP4 where the browser supports it, otherwise WebM |
 
 Plus four hook variants for A/B testing, a one-page infographic, captions, six looks, three formats, your logo and
-brand colour, music, an English AI voice-over, and a photo or AI-generated backdrop.
+brand colour, music, an English AI voice-over, and a photo, video clip or AI-generated backdrop.
 It does not generate photorealistic video.
 
 ![The studio](docs/studio.png)
@@ -110,7 +110,7 @@ flowchart LR
     R --> X[export.js<br/>MP4 or WebM]
     A --> X
   end
-  D[Scene description only] --> HF[FLUX.1-schnell<br/>Hugging Face ZeroGPU]
+  D[Scene description only] --> HF[Z-Image-Turbo<br/>Hugging Face ZeroGPU]
   HF --> R
   R -. next .-> V[Image-to-video shots<br/>spec 004]
   S -. next .-> M[Ad-script model<br/>spec 003]
@@ -158,7 +158,8 @@ npm run build
 ## Roadmap
 
 - [x] Data ad studio ([spec 001](docs/specs/001-data-ad-studio.md))
-- [x] Photo and AI backdrops ([spec 002](docs/specs/002-backdrops.md))
+- [x] Photo, video-clip and AI backdrops ([spec 002](docs/specs/002-backdrops.md))
+- [ ] Photoreal product footage: compose, product LoRA, image-to-video ([spec 005](docs/specs/005-model-quality.md))
 - [ ] Ad-script model ([spec 003](docs/specs/003-script-model.md))
 - [ ] Video shots ([spec 004](docs/specs/004-video-shots.md))
 

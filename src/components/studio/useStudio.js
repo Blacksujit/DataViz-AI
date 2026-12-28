@@ -10,6 +10,15 @@ import { generateBackdrop } from "../../engine/backdrop.js";
 import { drawPoster, POSTER_SIZE } from "../../engine/poster.js";
 import { loadDraft, saveDraft, download } from "./samples.js";
 
+// A muted looping <video> can be drawn on the canvas like an image.
+async function loadVideo(file) {
+  const video = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, src: URL.createObjectURL(file) });
+  await new Promise((resolve, reject) => { video.onloadeddata = resolve; video.onerror = reject; });
+  Object.assign(video, { width: video.videoWidth, height: video.videoHeight });
+  await video.play();
+  return video;
+}
+
 const tryStory = (text) => {
   try { return { story: buildStory(text) }; } catch (error) { return { error: error.message }; }
 };
@@ -124,6 +133,7 @@ export function useStudio() {
       track = sound.current.track;
     }
     setProgress(0);
+    if (backdrop?.play) backdrop.currentTime = 0;
     const ctx = canvas.current.getContext("2d");
     let shown = 0;
     const frame = (t) => {
@@ -158,7 +168,8 @@ export function useStudio() {
     backdrop, clearBackdrop: () => setBackdrop(null),
     setBackdropFile: async (file) => {
       if (!file) return;
-      try { setBackdrop(await createImageBitmap(file)); } catch { say("That file is not an image the browser can read.", true); }
+      try { setBackdrop(await (file.type.startsWith("video/") ? loadVideo(file) : createImageBitmap(file))); }
+      catch { say("That file is not a picture or clip the browser can read.", true); }
     },
     generate: (description) => run(async () => {
       say("Generating a backdrop on Hugging Face. This can take a minute…");
