@@ -52,6 +52,15 @@ def build(raws):
         out.append({**rec, "split": split_of(rec)})
     return out
 
+def cap_types(rows, limit=3000):
+    """Keeps at most `limit` products of one type, so one category cannot dominate. Same pick every run."""
+    kept, count = [], {}
+    for rec in sorted(rows, key=lambda r: hashlib.sha1(r["id"].encode()).hexdigest()):
+        count[rec["type"]] = count.get(rec["type"], 0) + 1
+        if count[rec["type"]] <= limit:
+            kept.append(rec)
+    return kept
+
 def read_tar(path):
     with tarfile.open(path) as tar:
         for member in tar:
@@ -70,6 +79,7 @@ def selftest():
     assert [r["id"] for r in rows] == ["A1", "A2"]
     assert len(rows[0]["bullets"]) == 2 and "&" in rows[0]["bullets"][1]
     assert rows[0]["split"] == rows[1]["split"]
+    assert len(cap_types(rows, 1)) == 1
     print("ok")
 
 if __name__ == "__main__":
@@ -85,13 +95,14 @@ if __name__ == "__main__":
         tar = out / "abo-listings.tar"
         if not tar.exists():
             urllib.request.urlretrieve(URL, tar)
-        rows = build(read_tar(tar))
+        clean_rows = build(read_tar(tar))
+        rows = cap_types(clean_rows)
         for split in ("train", "test"):
             (out / f"{split}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows if r["split"] == split), encoding="utf-8")
         types = {}
         for r in rows:
             types[r["type"]] = types.get(r["type"], 0) + 1
-        summary = {"source": URL, "licence": "CC BY 4.0", "credit": "Amazon.com", "products": len(rows),
+        summary = {"source": URL, "licence": "CC BY 4.0", "credit": "Amazon.com", "clean_before_cap": len(clean_rows), "products": len(rows),
                    "train": sum(r["split"] == "train" for r in rows), "test": sum(r["split"] == "test" for r in rows),
                    "top_types": dict(sorted(types.items(), key=lambda kv: -kv[1])[:20])}
         (out / "manifest.json").write_text(json.dumps(summary, indent=1))

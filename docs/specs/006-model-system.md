@@ -33,7 +33,7 @@ Models write words and pixels. Figures, logos and on-screen text are always draw
 Not on Kaggle yet. No human-written copy and no real customer data: the largest gap.
 
 **Product cleaning** (`load_products.py`): English only, HTML and emoji removed, health and ranking claims and
-links dropped, at least two usable bullets, duplicate titles removed, split by brand so none is in both splits.
+links dropped, at least two usable bullets, duplicate titles removed, split by brand so none is in both splits, at most 3,000 per product type (phone cases were 63% before the cap).
 
 **Not used:** scraped shop or ad pages (their images and copy belong to their owners), and gated sets such as
 AdImageNet (needs terms accepted by the account owner).
