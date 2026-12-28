@@ -14,7 +14,7 @@ export function planAd(story, brand = {}) {
     { type: "chart", seconds: 5, text: story.title, voice: story.chart === "line"
       ? `From ${spoken(story.items[0].value)} in ${story.items[0].label}, to ${spoken(story.items.at(-1).value)} in ${story.items.at(-1).label}.`
       : ranked.map((d) => `${d.label}, ${spoken(d.value)}`).join(". ") + "." },
-    { type: "insight", seconds: 2.6, text: story.takeaway },
+    { type: "insight", seconds: 2.6, text: (brand.insight || "").trim() || story.takeaway },
     { type: "cta", seconds: 2.6, text: cta, voice: name ? `${cta}. ${name}.` : `${cta}.` },
   ];
   return scenes.map((s) => ({ ...s, voice: s.voice ?? s.text }));
