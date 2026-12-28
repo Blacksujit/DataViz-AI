@@ -859,3 +859,12 @@ This project is licensed under the MIT License - see the [LICENSE](./LICENSE) fi
 
 </div>
 
+
+## Project layout
+
+- `app/routes/` pages, JSON API, file serving
+- `app/services/` text, CSV and Studio video generation
+- `templates/`, `static/` UI
+- `notebooks/` experiments; `archive/` unused code, not deployed
+
+Run locally: `pip install -r requirements-deploy.txt && python app.py`

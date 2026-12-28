@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Pricing{% endblock %}
+{% block content %}
+<section class="hero small">
+  <h1>Pricing</h1>
+  <p>The demo is free. Paid plans are not on sale yet.</p>
+</section>
+<section class="grid">
+  <article class="card plan">
+    <h2>Demo</h2><p class="price">Free</p>
+    <ul><li>Text, CSV and Studio videos</li><li>MP4 download</li><li>Files up to 10 MB</li><li>Shared free hosting, slow to wake</li></ul>
+    <a class="btn" href="{{ url_for('main.text_to_video') }}">Start now</a>
+  </article>
+  <article class="card plan featured">
+    <h2>Pro</h2><p class="price">Coming soon</p>
+    <ul><li>Not available yet</li><li>Features and price to be announced</li></ul>
+    <a class="btn" href="https://github.com/Blacksujit/DataViz-AI/issues">Register interest</a>
+  </article>
+  <article class="card plan">
+    <h2>Licensing</h2><p class="price">Let's talk</p>
+    <ul><li>Distribution or partnership</li><li>Self-hosted deployment</li><li>Terms agreed case by case</li></ul>
+    <a class="btn ghost" href="https://github.com/Blacksujit">Get in touch</a>
+  </article>
+</section>
+{% endblock %}
