@@ -164,7 +164,7 @@ def create_animated_gif(text):
     os.makedirs(frames_dir, exist_ok=True)
     
     def create_frame(frame_number, value_multiplier, categories=categories, values=values):  # Pass values as parameter
-        fig, ax = plt.subplots(figsize=(12, 7))
+        fig, ax = plt.subplots(figsize=(8, 4.67))
         
         # Calculate current height of bars
         current_values = [v * value_multiplier for v in values]
@@ -287,7 +287,7 @@ def create_animated_gif(text):
     os.makedirs(frames_dir)
     
     def create_frame(frame_number, value_multiplier, categories=categories, values=values):
-        fig, ax = plt.subplots(figsize=(12, 7))
+        fig, ax = plt.subplots(figsize=(8, 4.67))
         
         # Calculate current height of bars
         current_values = [v * value_multiplier for v in values]
@@ -527,7 +527,7 @@ def convert_gif_to_storytelling_video(gif_path, text):
     # Dynamically extract title
     title = extract_title_from_prompt(text)
 
-    def create_text_frame(text, size=(1280, 720), bg_color='white'):
+    def create_text_frame(text, size=(854, 480), bg_color='white'):
         img = Image.new('RGB', size, color=bg_color)
         draw = ImageDraw.Draw(img)
 
@@ -566,7 +566,7 @@ def convert_gif_to_storytelling_video(gif_path, text):
     try:
         while True:
             frame = gif.copy()
-            frame = frame.convert('RGB').resize((1280, 720), Image.LANCZOS)
+            frame = frame.convert('RGB').resize((854, 480), Image.LANCZOS)
             frame_array = np.array(frame)
             gif_frames.append(frame_array)
             gif.seek(len(gif_frames))
@@ -609,7 +609,7 @@ def convert_gif_to_storytelling_video(gif_path, text):
     output_path = 'data_storytelling_video.mp4'
 
     print("Writing video...")
-    writer = imageio.get_writer(output_path, fps=fps)
+    writer = imageio.get_writer(output_path, fps=fps, ffmpeg_params=['-threads', '1', '-preset', 'ultrafast'])
     for frame in frames:
         writer.append_data(frame)
     writer.close()

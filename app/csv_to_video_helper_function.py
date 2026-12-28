@@ -330,7 +330,7 @@ def create_visualizations(df, visualizations, output_dir=str(IMAGES)):
     return image_paths
 
 
-def generate_video_from_images(image_paths, output_video_path, fps=10, max_resolution=(640, 480)):
+def generate_video_from_images(image_paths, output_video_path, fps=10, max_resolution=(480, 360)):
     from moviepy.editor import ImageClip, concatenate_videoclips
     from PIL import Image
     import numpy as np
@@ -371,7 +371,7 @@ def generate_video_from_images(image_paths, output_video_path, fps=10, max_resol
     try:
         final_clip.write_videofile(
             output_video_path,
-            codec="libx264",
+            codec="libx264", threads=1,
             preset="ultrafast",
             bitrate="500k"
         )
@@ -393,7 +393,7 @@ def add_auto_generated_audio_to_video(video_path, audio_file_path, output_video_
     video_clip = video_clip.set_audio(audio_clip)
 
     # Write the final video with the audio
-    video_clip.write_videofile(output_video_path, codec="libx264", audio_codec="aac")
+    video_clip.write_videofile(output_video_path, codec="libx264", threads=1, preset="ultrafast", audio_codec="aac")
     return output_video_path
 
 

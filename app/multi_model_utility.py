@@ -644,7 +644,7 @@ def create_video_from_frames(frames, audio_file=None, video_file="final_producti
         audio = AudioFileClip(audio_file)
         video = video.set_audio(audio)
     
-    video.write_videofile(video_file, codec="libx264", fps=24)
+    video.write_videofile(video_file, codec="libx264", threads=1, preset="ultrafast", fps=12)
     logging.info(f"Video saved as {video_file}")
 
 def generate_infographic_video(data, insights, columns, audio_file=None, title_image="title_screen.png"):
