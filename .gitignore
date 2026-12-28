@@ -1,6 +1,2 @@
-env
-pycache/.env
-.env
-/pycache/
-/models/
-.gitattributes
+node_modules/
+.vercel/

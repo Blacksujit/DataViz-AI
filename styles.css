@@ -1,0 +1,28 @@
+:root{--bg:#070a12;--panel:#10141f;--line:#232a3a;--text:#eef2fb;--muted:#93a0b8;--accent:#35e0a1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--accent)}
+.nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px clamp(16px,4vw,48px);border-bottom:1px solid var(--line)}
+.nav nav{display:flex;gap:20px}.nav nav a{color:var(--muted);text-decoration:none}
+.brand{font-weight:800;font-size:19px;color:var(--text);text-decoration:none}.brand span{color:var(--accent);margin-left:4px}
+.landing{width:min(1040px,100% - 32px);margin:0 auto;padding-bottom:64px}
+.hero{text-align:center;padding:64px 0 32px}
+.hero h1{font-size:clamp(34px,6vw,66px);line-height:1.08;letter-spacing:-.03em;margin:0 0 16px}.hero em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);font-size:18px;max-width:620px;margin:0 auto 24px}
+canvas{display:block;max-width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+#demo{width:100%;margin-top:40px;box-shadow:0 30px 90px -30px #35e0a155}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:32px 0}
+article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+article h2{font-size:18px;margin:0 0 8px}article p,.center,.hint{color:var(--muted)}.center{text-align:center;margin:0}
+button,.primary,select,input,textarea{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 13px}
+button,.primary{cursor:pointer}
+.primary{display:inline-block;background:var(--accent);border-color:var(--accent);color:#04150e;font-weight:700;text-decoration:none}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.studio{display:grid;grid-template-columns:300px minmax(0,1fr) 270px;gap:16px;padding:16px;align-items:start}
+.panel{display:flex;flex-direction:column;gap:12px}.panel label{font-weight:600}.panel p{margin:0}
+textarea{resize:vertical;font-family:ui-monospace,monospace;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.preview{display:flex;justify-content:center}.preview canvas{max-height:calc(100vh - 100px);width:auto}
+.error{color:#ff8a9c}
+@media(max-width:1000px){.studio{grid-template-columns:1fr}.preview{order:-1}}

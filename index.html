@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DataViz AI · Data stories as video, on your device</title>
+  <meta name="description" content="Turn a CSV or a sentence into an animated chart video. Numbers stay exact and your data never leaves the browser.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav"><a class="brand" href="/">DataViz<span>AI</span></a><nav><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="https://github.com/Blacksujit/DataViz-AI">GitHub</a></nav></header>
+  <main class="landing">
+    <section class="hero">
+      <h1>Your numbers, <em>as a video story.</em></h1>
+      <p>Paste a spreadsheet or a sentence. Get an animated chart video with exact figures, made entirely on your device.</p>
+      <a class="primary" href="/studio.html">Open the studio</a>
+      <canvas id="demo" width="1280" height="720" aria-label="Example data story"></canvas>
+    </section>
+    <section id="how" class="grid">
+      <article><h2>Exact numbers</h2><p>Figures are calculated from your data and drawn as text and shapes, never generated as pixels.</p></article>
+      <article><h2>Private</h2><p>Parsing, animation and export run in your browser. There is no upload and no account.</p></article>
+      <article><h2>Every feed</h2><p>Landscape, vertical and square, in three looks. Edit the headline before you export.</p></article>
+    </section>
+    <section id="pricing">
+      <h2 class="center">Pricing</h2>
+      <p class="center">The studio is free today. Paid plans are not on sale yet.</p>
+      <div class="grid">
+        <article><h2>Free</h2><p>Studio, video download, open source under the repository licence.</p><a class="primary" href="/studio.html">Start now</a></article>
+        <article><h2>Pro · coming soon</h2><p>Features and price to be announced.</p><a href="https://github.com/Blacksujit/DataViz-AI/issues">Register interest</a></article>
+        <article><h2>Partnership</h2><p>Distribution or custom deployment, agreed case by case.</p><a href="https://github.com/Blacksujit">Get in touch</a></article>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { buildStory } from "./src/story.js";
+    import { drawFrame } from "./src/render.js";
+    const story = buildStory("month,revenue\nJan,12000\nFeb,15500\nMar,14800\nApr,21000\nMay,26400\nJun,31000");
+    const ctx = document.getElementById("demo").getContext("2d");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const loop = (now) => { drawFrame(ctx, story, "aurora", still ? 8 : Math.min((now / 1000) % 10, 8)); if (!still) requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

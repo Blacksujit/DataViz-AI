@@ -1,0 +1,6 @@
+{
+  "name": "dataviz-ai",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "dev": "npx --yes serve ." }
+}

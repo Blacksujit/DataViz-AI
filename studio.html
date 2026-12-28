@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio · DataViz AI</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav"><a class="brand" href="/">DataViz<span>AI</span></a><nav><a href="/#pricing">Pricing</a><a href="https://github.com/Blacksujit/DataViz-AI">GitHub</a></nav></header>
+  <main class="studio">
+    <section class="panel">
+      <label for="data">Your data</label>
+      <textarea id="data" rows="9" spellcheck="false"></textarea>
+      <div class="row"><button type="button" data-sample="revenue">Trend</button><button type="button" data-sample="ranking">Ranking</button><button type="button" data-sample="share">Share</button></div>
+      <label for="file">Or open a CSV</label>
+      <input id="file" type="file" accept=".csv,.tsv,.txt">
+      <button type="button" class="primary" id="build">Create story</button>
+      <p id="status" role="status"></p>
+    </section>
+    <section class="preview"><canvas id="stage" width="1280" height="720" aria-label="Video preview"></canvas></section>
+    <section class="panel">
+      <label for="headline">Headline</label>
+      <input id="headline" type="text" maxlength="90">
+      <button type="button" id="ai" hidden>Rewrite with on-device AI</button>
+      <label>Look</label>
+      <div class="row" id="themes"></div>
+      <label for="format">Format</label>
+      <select id="format"><option value="16:9">Landscape 16:9</option><option value="9:16">Vertical 9:16</option><option value="1:1">Square 1:1</option></select>
+      <div class="row"><button type="button" id="replay">Replay</button><button type="button" class="primary" id="export" disabled>Download video</button></div>
+      <p class="hint">Your data stays in this browser. Nothing is uploaded.</p>
+    </section>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
