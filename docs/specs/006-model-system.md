@@ -26,9 +26,17 @@ Models write words and pixels. Figures, logos and on-screen text are always draw
 | Copy briefs | `make_briefs.mjs` (synthetic), read from GitHub raw | Ours | 1,545 train, 255 test from 3 unseen businesses |
 | Copy targets | Qwen2.5-7B teacher, filtered | Apache 2.0 model | Regenerated each run |
 | Product photos | Client uploads | Client's | None yet |
-| Public product images | [Amazon Berkeley Objects](https://registry.opendata.aws/amazon-berkeley-objects/) | CC BY 4.0, credit required | Not downloaded |
+| Real product listings | [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html) via `load_products.py` (83 MB listings) | CC BY 4.0, credit Amazon.com; trademarks stay with owners | Loader written; runs where S3 is reachable |
+| Product photos at scale | ABO catalog images, by `image_id` | CC BY 4.0 | Next, after the listings |
+| Real numeric series | [OWID CO2 data](https://github.com/owid/co2-data) | CC BY 4.0 for OWID's work; third-party columns keep their own terms | Used to test the parser only: 1,543 series passed |
 
 Not on Kaggle yet. No human-written copy and no real customer data: the largest gap.
+
+**Product cleaning** (`load_products.py`): English only, HTML and emoji removed, health and ranking claims and
+links dropped, at least two usable bullets, duplicate titles removed, split by brand so none is in both splits.
+
+**Not used:** scraped shop or ad pages (their images and copy belong to their owners), and gated sets such as
+AdImageNet (needs terms accepted by the account owner).
 
 **Cleaning gate** (`check_data.py`, must pass before training): no duplicate briefs, no business in both
 splits, no placeholder labels, no years charted as values.
