@@ -7,6 +7,7 @@ import { synthesize, playSoundtrack, audioContext } from "../../engine/audio.js"
 import { recordVideo } from "../../engine/export.js";
 import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
 import { generateBackdrop } from "../../engine/backdrop.js";
+import { drawPoster, POSTER_SIZE } from "../../engine/poster.js";
 import { loadDraft, saveDraft, download } from "./samples.js";
 
 const tryStory = (text) => {
@@ -30,7 +31,7 @@ export function useStudio() {
   const clock = useRef({ began: performance.now(), at: 0, playing: true });
   const sound = useRef(null);
 
-  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, color: draft.color, logo, backdrop };
+  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, color: draft.color, logo, backdrop, captions: draft.captions };
   const key = (scenes) => JSON.stringify([draft.voice, scenes.map((s) => s.voice)]);
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
@@ -137,11 +138,10 @@ export function useStudio() {
   });
 
   function poster() {
-    pause();
-    const at = adLength(scenes.slice(0, 2)) + 3;
-    clock.current.at = at;
-    drawAd(canvas.current.getContext("2d"), story, scenes, draft.theme, brand, at);
-    canvas.current.toBlob((blob) => download(blob, "dataviz-poster.png"));
+    const sheet = document.createElement("canvas");
+    [sheet.width, sheet.height] = POSTER_SIZE;
+    drawPoster(sheet.getContext("2d"), story, draft.theme, brand);
+    sheet.toBlob((blob) => download(blob, "dataviz-infographic.png"));
   }
 
   const rewrite = async () => {

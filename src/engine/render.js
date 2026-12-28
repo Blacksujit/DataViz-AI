@@ -5,7 +5,10 @@ export const FORMATS = { "16:9": [1280, 720], "9:16": [720, 1280], "1:1": [1080,
 export const THEMES = {
   aurora: { bg: ["#070b1a", "#10243a"], glow: ["#35e0a1", "#5b7cff"], text: "#f4f7ff", muted: "#93a4c3", series: ["#35e0a1", "#5b7cff", "#b46bff", "#ff7a9c", "#ffc857"] },
   ember: { bg: ["#140a08", "#2a1410"], glow: ["#ff7a3d", "#ffc857"], text: "#fff6ee", muted: "#c4a294", series: ["#ff7a3d", "#ffc857", "#ff5270", "#d98cff", "#6fd3c1"] },
-  paper: { bg: ["#f7f4ee", "#ebe5da"], glow: ["#ffb38a", "#9db8ff"], text: "#14161c", muted: "#62666f", series: ["#1f4fd8", "#e4572e", "#17826b", "#8a4fbf", "#b7791f"] },
+  midnight: { bg: ["#0c0620", "#211046"], glow: ["#b46bff", "#3ad0ff"], text: "#f6f1ff", muted: "#a99bc9", series: ["#b46bff", "#3ad0ff", "#ff7ac6", "#ffc857", "#35e0a1"] },
+  forest: { bg: ["#04140f", "#0b2b20"], glow: ["#9be15d", "#00c2a8"], text: "#f1fbf4", muted: "#94b5a4", series: ["#9be15d", "#00c2a8", "#ffd166", "#ff8c61", "#7aa2ff"] },
+  citrus: { light: true, bg: ["#fffbea", "#ffefc2"], glow: ["#ffd23f", "#ff9f6e"], text: "#1d1a10", muted: "#6b6450", series: ["#d9480f", "#1c6e8c", "#5f8d1e", "#8a3ffc", "#b02a5b"] },
+  paper: { light: true, bg: ["#f7f4ee", "#ebe5da"], glow: ["#ffb38a", "#9db8ff"], text: "#14161c", muted: "#62666f", series: ["#1f4fd8", "#e4572e", "#17826b", "#8a4fbf", "#b7791f"] },
 };
 
 const clamp = (v) => Math.min(1, Math.max(0, v));

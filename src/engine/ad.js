@@ -55,10 +55,31 @@ function pictogram(ctx, share, theme, accent, { x, y, side, t }) {
   }
 }
 
+export function brandTheme(themeName, color) {
+  const base = THEMES[themeName] ?? THEMES.aurora;
+  const accent = color && !(base.light && color === "#35e0a1") ? color : base.series[0]; // default mint is unreadable on light
+  return { accent, theme: { ...base, glow: [accent, base.glow[1]], series: [accent, ...base.series.slice(1)] } };
+}
+
+// Burned-in captions for the scenes whose narration is not already on screen.
+function caption(ctx, text, theme, { w, h, unit }) {
+  ctx.font = font(unit * 0.036, 600);
+  ctx.textAlign = "center";
+  const lines = wrap(ctx, text, w * 0.84);
+  const lh = unit * 0.05;
+  const top = h - unit * 0.11 - lines.length * lh;
+  ctx.globalAlpha = 0.78;
+  ctx.fillStyle = theme.bg[0];
+  ctx.beginPath();
+  ctx.roundRect(w * 0.05, top - unit * 0.015, w * 0.9, lines.length * lh + unit * 0.03, unit * 0.02);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = theme.text;
+  lines.forEach((l, i) => ctx.fillText(fit(ctx, l, w * 0.86), w / 2, top + lh * (i + 0.72)));
+}
+
 export function drawAd(ctx, story, scenes, themeName, brand, t) {
-  const base = THEMES[themeName];
-  const accent = brand.color && !(themeName === "paper" && brand.color === "#35e0a1") ? brand.color : base.series[0]; // default mint is unreadable on light
-  const theme = { ...base, glow: [accent, base.glow[1]], series: [accent, ...base.series.slice(1)] };
+  const { theme, accent } = brandTheme(themeName, brand.color);
   const { width: w, height: h } = ctx.canvas;
   const unit = Math.min(w, h);
   const { scene, local, start } = sceneAt(scenes, t);
@@ -106,7 +127,7 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
     const lines = wrap(ctx, scene.text, w - pad * 2);
     lines.forEach((l, i) => ctx.fillText(l, pad, h * 0.1 + unit * 0.05 + i * unit * 0.075));
     const top = h * 0.1 + unit * 0.075 * lines.length + pad;
-    CHARTS[story.chart](ctx, story, theme, { x: pad, y: top, w: w - pad * 2, h: h - top - pad * 2 }, local * 1.3 + 0.8);
+    CHARTS[story.chart](ctx, story, theme, { x: pad, y: top, w: w - pad * 2, h: h - top - pad * 2 - (brand.captions ? unit * 0.14 : 0) }, local * 1.3 + 0.8);
   } else if (scene.type === "insight") {
     headline(ctx, scene.text, theme, { w, cy: h / 2, size: unit * 0.085, t: local, accent });
   } else {
@@ -131,6 +152,7 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   }
   ctx.restore();
 
+  if (brand.captions && (scene.type === "chart" || (scene.type === "stat" && w <= h))) caption(ctx, scene.voice, theme, { w, h, unit });
   if (start > 0 && local < 0.3) {
     ctx.fillStyle = accent;
     ctx.fillRect(w * ease(local / 0.3), 0, w, h); // wipe between scenes

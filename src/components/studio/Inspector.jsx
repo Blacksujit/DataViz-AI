@@ -31,9 +31,10 @@ export default function Inspector({ s }) {
         </select>
       </label>
       <label className="check"><input type="checkbox" checked={draft.music} disabled={busy} onChange={(e) => set({ music: e.target.checked })} /> Background music</label>
+      <label className="check"><input type="checkbox" checked={draft.captions} disabled={busy} onChange={(e) => set({ captions: e.target.checked })} /> Captions on data scenes</label>
       <button type="button" disabled={busy || !s.story} onClick={s.play}>Play with sound</button>
       <button type="button" className="primary" id="export" disabled={busy || !s.story} onClick={s.exportVideo}>Download video</button>
-      <button type="button" id="poster" disabled={busy || !s.story} onClick={s.poster}>Download poster (PNG)</button>
+      <button type="button" id="poster" disabled={busy || !s.story} onClick={s.poster}>Download infographic (PNG)</button>
     </section>
   );
 }

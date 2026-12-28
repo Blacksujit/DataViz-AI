@@ -5,8 +5,10 @@
 **Approach:** LoRA on a small open instruct model, trained on a free Colab or Kaggle GPU (Hugging Face's
 free tier offers inference on ZeroGPU, not training), weights pushed to the Hub, loaded in the browser.
 
-**Data needed:** at least a few hundred (facts, human-written script) pairs we have the right to use.
-Template-generated pairs are not acceptable: the model would only learn the templates.
+**Data:** distilled from an open teacher (`Qwen2.5-7B-Instruct`) over briefs computed by the app's own engine,
+filtered for invented numbers and unsupported claims. Human-written pairs remain the better source when we have them.
+
+**Status:** notebook and briefs ready (`training/`); not yet run, so there are no results.
 
 **Acceptance:** on 50 held-out briefs, zero invented figures (`numbersAreGrounded`), and people prefer
 its hooks to the rule-based ones.

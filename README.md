@@ -13,7 +13,7 @@
 
 </div>
 
-[What it does](#what-it-does) · [Problem statement](#-problem-statement---100x-engineers-genai-buildathon) · [Architecture](#architecture) · [Quick start](#quick-start) · [Roadmap](#roadmap) · [The original MVP](#the-original-mvp) · [Notebooks](#code-notebooks)
+[What it does](#what-it-does) · [Research](#research) · [Model](#model-training) · [Problem statement](#-problem-statement---100x-engineers-genai-buildathon) · [Architecture](#architecture) · [Quick start](#quick-start) · [Roadmap](#roadmap) · [The original MVP](#the-original-mvp) · [Notebooks](#code-notebooks)
 
 ## What it does
 
@@ -25,8 +25,9 @@
 | Generate animated infographics | Five scenes: hook, figure, chart, takeaway, call to action |
 | Export video | MP4 where the browser supports it, otherwise WebM |
 
-Plus brand colour and logo, three looks, three formats, music, an English AI voice-over, and a backdrop from
-your own photo or generated with AI. It does not generate photorealistic video yet.
+Plus four hook variants for A/B testing, a one-page infographic, captions, six looks, three formats, your logo and
+brand colour, music, an English AI voice-over, and a photo or AI-generated backdrop.
+It does not generate photorealistic video.
 
 ![The studio](docs/studio.png)
 
@@ -88,6 +89,13 @@ The solution should be able to:
 
 ---
 
+## Research
+
+Data-video research such as [Data Player](https://arxiv.org/abs/2308.04703),
+[Data Director](https://arxiv.org/abs/2408.03876) and [DataReel](https://arxiv.org/pdf/2604.25220) points to the same
+recipe: analyse, plan, generate, then verify. Commercial tools already turn text into videos, so our bet is narrower:
+**figures you can trace to your data**. Sources, related tools and open questions are in [docs/RESEARCH.md](docs/RESEARCH.md).
+
 ## Architecture
 
 ```mermaid
@@ -108,6 +116,22 @@ flowchart LR
   S -. next .-> M[Ad-script model<br/>spec 003]
 ```
 
+## Model training
+
+```mermaid
+flowchart LR
+  B[1,800 briefs<br/>from the app's engine] --> T[Teacher<br/>Qwen2.5-7B]
+  T --> F{Grounding filter}
+  F -- pass --> D[(Training pairs)]
+  F -- fail --> X[Rejected]
+  D --> L[LoRA on<br/>Qwen2.5-0.5B]
+  L --> E[Evaluate on 200<br/>held-out briefs]
+```
+
+Run [training/train_ad_script.ipynb](training/train_ad_script.ipynb) on a free T4
+([open in Colab](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/train_ad_script.ipynb)).
+**Status:** ready to run, no results yet. The app does not use this model yet.
+
 ## Quick start
 
 ```bash
@@ -123,6 +147,7 @@ npm run build
 |---|---|
 | `src/engine/` | Parsing, scene planning, rendering, audio, export |
 | `src/components/` | Landing, pricing and studio (React) |
+| `training/` | Ad-script model: briefs and notebook |
 | `docs/specs/` | Spec-driven plan: what is built next and why |
 | `adstudio/` | Python skeleton for the video-model pipeline ([plan](docs/PLAN.md)) |
 | `Code-notebooks/` | Model experiments ([audit](docs/NOTEBOOK_AUDIT.md)) |
@@ -316,6 +341,10 @@ flowchart TD
 
 ## Code notebooks
 
+<details>
+<summary>Show code notebooks</summary>
+
+
 ### **🧠 Model Development Notebooks**
 
 <div align="center">
@@ -368,7 +397,13 @@ flowchart TD
 - **Error Handling** - Robust implementation for production use
 - **Scalability** - Designing for enterprise-level usage
 
+</details>
+
 ## 🎯 **Impact & Applications**
+
+<details>
+<summary>Show impact and applications</summary>
+
 
 ### 📚 **Education & Learning**
 - **Enhanced Comprehension** - Visual learning for complex data concepts
@@ -391,6 +426,8 @@ flowchart TD
 - **Visual Learning** - Support for different learning styles
 - **Multilingual Support** - Global accessibility
 - **Mobile Optimization** - On-the-go content creation
+
+</details>
 
 ## Contributing
 
