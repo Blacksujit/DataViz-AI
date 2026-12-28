@@ -37,7 +37,7 @@ function brief() {
     const total = cuts.reduce((a, b) => a + b);
     const values = cuts.map((c) => Math.round((c / total) * 100));
     values[0] += 100 - values.reduce((a, b) => a + b);
-    text = "option,share\n" + labels.slice(0, n).map((l, i) => `${l},${values[i]}%`).join("\n") + (n < 3 ? "\nOther,0%" : "");
+    text = "option,share\n" + labels.slice(0, n).map((l, i) => `${l},${values[i]}%`).join("\n");
   } else if (kind === "rank") {
     let labels;
     [business, topic, labels] = pick(rank);
