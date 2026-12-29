@@ -1,6 +1,6 @@
 # 020 Smaller models on the phone
 
-Status: plan, 2026-12-30. Only the first row of "Voice" is built.
+Status: plan, 2026-12-30. The first row of "Voice" is built. The distillation code is written and has not been run.
 
 ## Problem
 The one large download is the voice (Kokoro-82M). Figures and, today, the script come from code, which downloads nothing.
@@ -21,10 +21,15 @@ Only worth shipping if it beats the code's own lines, because it adds a download
 
 1. **Teacher:** the tuned writer of spec 010, only if it passes its gate (95% of 200 held-out briefs).
 2. **Data:** 20,000 briefs made by code. The teacher writes each; lines that fail `training/story_data.py` are dropped.
-3. **Students to compare:** SmolLM2-135M and SmolLM2-360M (Apache 2.0).
+3. **Student:** SmolLM2-135M (Apache 2.0). SmolLM2-360M is 271 MB at 4-bit (Q4_K_M), over the 150 MB gate below, so the
+   notebook does not train it. `distill.py` still accepts `--student 360M`.
 4. **Training:** first on the teacher's kept lines. Add logit matching only if that falls short.
 5. **Export:** GGUF, 4-bit and 8-bit, checked again after quantising.
 6. **Run:** llama.cpp (wllama in the browser; the native library in an Android app).
+
+Code: `training/distill.py` and `training/train_distill.ipynb`. The run stops unless the saved held-out answers of
+spec 010 pass at 95%. Unit-tested on 2026-12-30; no training run yet. The blind choice and the phone timing in the
+gate are measured by people, not by the script.
 
 ## Gate, fixed before training
 | Measure | Ship if |
