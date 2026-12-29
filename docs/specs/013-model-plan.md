@@ -28,6 +28,10 @@ Order: A and B now. C starts now that its checkers run on the shipped scenes. D 
 - Passing means the script is correct. It does not yet mean people find it good.
 - The adapter is in the output of Kaggle notebook `dataviz-story-writer-v2`, version 1.
 
+## Track C baseline (2026-12-29, `training/scene_baseline.ipynb`, Kaggle T4 x2, 1,109 s)
+Qwen2.5-Coder-7B-Instruct, untrained, 16 programs: pass rate 0%, mean score 25.6%. The reference template passes.
+10 crashed; the rest mostly missed figures, had no motion or drew bars off scale. This is the number to beat.
+
 ## Track C checkers (`src/engine/checks.js`)
 A scene is canvas drawing code. It draws on a recorder, so no pixels are rendered and one scene scores in
 milliseconds on a CPU. Rules: figures come from the data, text stays in frame, is large enough, has contrast and

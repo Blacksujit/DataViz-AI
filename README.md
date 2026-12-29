@@ -120,6 +120,7 @@ Thresholds are fixed before training. Method and all tracks: [spec 009](docs/spe
 | Data reading, held-out (20) | same, unseen inputs | **11 pass, 0 wrong charts** | >= 90% |
 | Story model scripts that break no rule, unseen business types | 200 cases | 78.5% (untrained: 5.0%) | beat untrained |
 | Data fidelity of generated bars | bar height against data | first run pending | median <= 1% |
+| Scene programs, untrained Qwen2.5-Coder-7B (16) | checker pass rate | 0% (mean score 25.6%) | beat this |
 | IGenBench Q-ACC / I-ACC | whole-infographic checks | not run | report |
 | Blind preference, 20 people | generated against template | not run | >= 65% |
 

@@ -15,7 +15,7 @@ Same prompt, 16 programs per model, mean pass rate (`training/scene_baseline.ipy
 | Model | Pass rate | Best program |
 |---|---|---|
 | Shipped templates (written by hand) | 1.00 | |
-| Qwen2.5-Coder-7B, untrained | not run | |
+| Qwen2.5-Coder-7B, untrained (16 programs, Kaggle T4) | 0% | mean score 25.6%; 10 of 16 crashed outright |
 | Ours, after training | not run | |
 
 ## Level 2: video generators, scored by people
@@ -35,7 +35,7 @@ One attempt each, prompt `bench/scene-prompt.txt` sent as a single line, 1,200 s
 | ChatGPT (Think, Go plan) | 90.7% | 99.8% |
 | Gemini (Auto, free plan) | 88.5% | 97.3% |
 | Our hand-written templates | 100% | 100% |
-| Open model, untrained (Qwen2.5-Coder-7B) | not run yet | |
+| Open model, untrained (Qwen2.5-Coder-7B), 16 programs | pass rate 0%, mean score 25.6% | |
 
 Most failures are one convention: they write 16.7K where the checker wants 17K. The prompt did not say which.
 The templates were written with an AI assistant (Claude) and revised against this checker, so their 100% is not a
