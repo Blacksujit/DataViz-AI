@@ -1,0 +1,19 @@
+Write a JavaScript ES module, with no imports, that exports
+  export function drawSeason(ctx, facts, scene, t, { accent, brand, w, h })
+It draws one frame, at t seconds, of a short animated data video on an HTML canvas of w by h pixels (9:16, 1:1 or 16:9).
+
+facts = { year, months: [12 numbers, January first], before: [last year's 12 numbers], peak: index of the best month,
+  value: months[peak], unit: '' or '$' or a rupee sign, multiple, repeats: boolean, category: { top: 'name', share: percent } }
+scene = { type, seconds, voice }. type is one of:
+  'season-hook'   a headline that makes the viewer curious
+  'season-peak'   the month name (English, e.g. 'March') and the peak figure, with twelve bars for the months drawn to scale
+  'season-share'  the leading product's name and its share as e.g. '42%'
+  'season-action' the name of the month before the peak month, as the month to be ready by
+
+Figures are written short: values from 10,000 as '25K', from 1,000,000 as '1.09M', smaller ones with thousands commas;
+the unit goes in front. With the rupee sign write the number in full with Indian commas.
+Rules: every number shown comes from facts. All text stays inside the frame, is at least 3% of the short side,
+does not overlap other text, and has high contrast. Colours are #rrggbb only. Things move during the scene and have
+arrived by the end. brand.captions is true: keep the bottom fifth free.
+Use only: fillRect, beginPath, roundRect, fill, fillText, measureText, font ('800 40px sans-serif'), fillStyle, textAlign, globalAlpha.
+Fill the background with a dark colour first. Return only the code.

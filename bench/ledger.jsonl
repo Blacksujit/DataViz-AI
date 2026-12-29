@@ -1,0 +1,9 @@
+{"track":"csv","case":"day/month, no day above 12","mistake":"dates could be read two ways","fix":"ask the user","found":"2026-12-29","status":"fixed"}
+{"track":"csv","case":"12-Jan-25","mistake":"two-digit year not read","fix":"parser","found":"2026-12-29","status":"fixed"}
+{"track":"csv","case":"Excel serial dates","mistake":"serial numbers not read as dates","fix":"parser","found":"2026-12-29","status":"fixed"}
+{"track":"csv","case":"title lines above the header","mistake":"title taken as the header","fix":"parser","found":"2026-12-29","status":"fixed"}
+{"track":"csv","case":"quantity and unit price only","mistake":"no amount column","fix":"multiply the two","found":"2026-12-29","status":"fixed"}
+{"track":"csv","case":"Bill Date and Bill Amt","mistake":"'Amt' not recognised","fix":"parser","found":"2026-12-29","status":"fixed"}
+{"track":"csv","case":"subtotal, tax and total","mistake":"wrong figure: used subtotal","fix":"prefer total","found":"2026-12-29","status":"fixed"}
+{"track":"csv","case":"cancelled orders in a status column","mistake":"wrong figure: counted cancelled orders","fix":"drop them","found":"2026-12-29","status":"fixed"}
+{"track":"csv","case":"two currencies","mistake":"wrong figure: added dollars to euros","fix":"refuse with a message","found":"2026-12-29","status":"fixed"}

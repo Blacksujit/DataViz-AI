@@ -4,7 +4,7 @@ import { fmt } from "./story.js";
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const DATE_HEADER = /date|day|time|month/i;
-const AMOUNT = [/sales|revenue|amount|turnover|total|net|gross/i, /value|paid|income/i];
+const AMOUNT = [/sales|revenue|amount|\bamt\b|turnover|total|net|gross/i, /value|paid|income/i];
 const NOT_AMOUNT = /price|msrp|number|code|\bid\b|_id|line|rank|year|qtr|quarter|zip|postal|phone|date|month|tax|discount/i;
 const CATEGORY = [/product.?line|category|segment|department/i, /^product|item|brand|channel|type/i, /region|territory|country|state|city/i];
 
@@ -16,18 +16,36 @@ const number = (s) => {
 // Returns [year, monthIndex] or null. dayFirst is decided once for the whole column.
 function monthOf(cell, dayFirst) {
   const s = String(cell ?? "").trim();
+  // Excel stores a date as days since 1899-12-30; this range is 2000 to 2099
+  if (/^\d{5}$/.test(s) && +s >= 36526 && +s <= 73050) {
+    const d = new Date((+s - 25569) * 864e5);
+    return [d.getUTCFullYear(), d.getUTCMonth()];
+  }
   let m = s.match(/^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?(?:$|[T\s])/);
   if (m) return valid(+m[1], +m[2]);
   m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?:$|\s)/);
   if (m) return valid(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[dayFirst ? 2 : 1]);
-  m = s.match(/^(?:(\d{1,2})[-\s])?([a-z]{3,9})\.?[-\s,]+(?:(\d{1,2}),?\s+)?(\d{4})/i);
+  m = s.match(/^(?:(\d{1,2})[-\s])?([a-z]{3,9})\.?[-\s,]+(?:(\d{1,2}),?\s+)?(\d{4}|(?<=-)\d{2}(?!\d))/i);
   if (m) {
     const month = MONTHS.findIndex((name) => name.toLowerCase().startsWith(m[2].toLowerCase()));
-    return month < 0 ? null : [+m[4], month];
+    return month < 0 ? null : [m[4].length === 2 ? 2000 + +m[4] : +m[4], month];
   }
   return null;
 }
 const valid = (year, month) => (month >= 1 && month <= 12 ? [year, month - 1] : null);
+
+// 03/04/2025 can be read two ways. A day above 12 settles it, as does a column where one part never changes
+// (month starts). Otherwise the user is asked, because guessing would move sales into the wrong month.
+function dayFirstOf(cells) {
+  const parts = cells.map((c) => String(c ?? "").trim().match(/^(\d{1,2})([-/.])(\d{1,2})[-/.]\d{2,4}/)).filter(Boolean);
+  if (!parts.length) return false;
+  if (parts.some((m) => +m[1] > 12)) return true;
+  if (parts.some((m) => +m[3] > 12) || parts.every((m) => +m[1] === +m[3])) return false;
+  if (new Set(parts.map((m) => +m[1])).size === 1) return true;
+  if (new Set(parts.map((m) => +m[3])).size === 1) return false;
+  if (parts.every((m) => m[2] === ".")) return true;
+  throw new Error("These dates could be day/month or month/day. Write them as 2025-03-31.");
+}
 
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const cents = (v) => Math.round(v * 100) / 100;
@@ -35,20 +53,41 @@ const cents = (v) => Math.round(v * 100) / 100;
 // Needs one full calendar year and a month that clearly stands out; otherwise null and the ordinary ad is used.
 export function seasonFacts(header, body) {
   if (body.length < 24) return null;
-  const slashed = (i) => body.map((r) => String(r[i] ?? "").match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/)).filter(Boolean);
+  // orders that never happened are not sales
+  const status = header.findIndex((h) => /status/i.test(h));
+  if (status >= 0) body = body.filter((r) => !/cancel|void|declined|failed/i.test(r[status] ?? ""));
   const dateCol = header.findIndex((h, i) => {
     if (!DATE_HEADER.test(h)) return false;
-    const dayFirst = slashed(i).some((m) => +m[1] > 12);
+    const dayFirst = body.some((r) => +(String(r[i] ?? "").match(/^(\d{1,2})[-/.]\d{1,2}[-/.]/)?.[1] ?? 0) > 12);
     return body.filter((r) => monthOf(r[i], dayFirst)).length >= body.length * 0.9;
   });
   if (dateCol < 0) return null;
-  const dayFirst = slashed(dateCol).some((m) => +m[1] > 12);
+  const dayFirst = dayFirstOf(body.map((r) => r[dateCol]));
+  const numbers = (i) => body.filter((r) => number(r[i]) !== null).length >= body.length * 0.9;
   let amountCol = -1;
   for (const pattern of AMOUNT) {
-    amountCol = header.findIndex((h, i) => pattern.test(h) && !NOT_AMOUNT.test(h) && body.filter((r) => number(r[i]) !== null).length >= body.length * 0.9);
+    const found = header.map((_, i) => i).filter((i) => pattern.test(header[i]) && !NOT_AMOUNT.test(header[i]) && numbers(i));
+    // a total includes what a subtotal leaves out
+    amountCol = found.find((i) => !/sub.?total/i.test(header[i])) ?? found[0] ?? -1;
     if (amountCol >= 0) break;
   }
+  if (amountCol < 0) {
+    // order lines often carry only how many and at what price
+    const quantity = header.findIndex((h, i) => /quantity|\bqty\b|units/i.test(h) && numbers(i));
+    const price = header.findIndex((h, i) => /unit.?price|price.?each|^price$|\brate\b/i.test(h) && numbers(i));
+    if (quantity >= 0 && price >= 0) {
+      amountCol = header.length;
+      header = [...header, "Sales"];
+      body = body.map((r) => {
+        const a = number(r[quantity]), b = number(r[price]);
+        const row = header.slice(0, -1).map((_, i) => r[i] ?? "");
+        return [...row, a === null || b === null ? "" : `${String(r[price]).match(/[$₹€£]/)?.[0] ?? ""}${cents(a * b)}`];
+      });
+    }
+  }
   if (amountCol < 0) return null;
+  const currencies = new Set(body.flatMap((r) => String(r[amountCol] ?? "").match(/[$₹€£]/g) ?? []));
+  if (currencies.size > 1) throw new Error(`The amounts mix ${[...currencies].join(" and ")}. Use one currency.`);
 
   const years = new Map(); // year -> 12 monthly totals, null where the month has no rows
   let rows = 0;

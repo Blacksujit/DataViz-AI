@@ -5,7 +5,7 @@ const TIME = /^(q[1-4]\b.*|(19|20)\d{2}([-/]\d{1,2}([-/]\d{1,2})?)?|jan|feb|mar|
 const TIME_HEADER = /\b(year|date|month|quarter|period|week)\b/i;
 
 export function parseCSV(text) {
-  const first = text.split(/\r?\n/)[0];
+  const first = text.split(/\r?\n/, 10).join("\n"); // title lines may sit above the header
   const sep = [",", "\t", ";"].sort((a, b) => first.split(b).length - first.split(a).length)[0];
   const rows = [];
   let row = [], cell = "", quoted = false;
@@ -164,7 +164,10 @@ function parseTable(rows) {
 export function parseInput(text) {
   const source = text.trim();
   if (!source) throw new Error("Add some data first.");
-  const rows = joinThousands(parseCSV(source));
+  let rows = joinThousands(parseCSV(source));
+  // report titles above the header: drop leading one-cell lines when a clean table follows
+  const start = rows.findIndex((r) => r.filter(Boolean).length > 1);
+  if (start > 0 && rows.length - start >= 3 && rows.slice(start).every((r) => r.length === rows[start].length)) rows = rows.slice(start);
   const looksTabular = rows.length >= 3 && rows[0].length >= 2 && rows.every((r) => r.length === rows[0].length);
   const data = looksTabular ? parseTable(rows) : parseChange(source) ?? parseNamed(source) ?? parseSentence(source);
   if (data.items.length < 2) throw new Error("Need at least two values. Try a CSV, or “60% phones and 40% laptops”.");
