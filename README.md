@@ -44,7 +44,7 @@ coding model passed **0 of 16** programs. That is why code draws the video today
 
 - **Drop in a CSV or Excel file.** If the columns are unfamiliar, you point at the date and the amount.
 - **It finds the story.** Best month, how far above the others it was, whether it happened the year before, and what sold most.
-- **Four video styles**, one of them light,, previewed with your own figures before you edit.
+- **Six video styles**, two of them light, previewed with your own figures before you edit.
 - **You control it.** Script, voice, music, colour, logo and scene length. A figure that is not in your data blocks the export.
 - **Music made from your numbers**, plus an AI voice-over that runs in your browser.
 - **Ready to post.** 9:16, 1:1 or 16:9 video, a PNG infographic and a caption.
@@ -170,8 +170,9 @@ Runs from 29 December 2026, all on free GPUs. Full numbers: [docs/NOTEBOOKS.md](
 **Working today**
 
 - [x] Sales-year story from CSV or Excel, with a column picker
-- [x] Four styles, editor, saved brand, caption and export
+- [x] Editor, saved brand, caption and export
 - [x] Voice-over and music composed from the data
+- [x] Six styles, including ledger paper and blueprint
 - [x] My videos: the last eight exports, kept on your device
 - [x] Opens offline after one visit, and installs from the browser
 - [x] Stories for a falling three months, a new best seller and steady growth
@@ -179,8 +180,8 @@ Runs from 29 December 2026, all on free GPUs. Full numbers: [docs/NOTEBOOKS.md](
 **Next** (help welcome)
 
 - [ ] Generated backing tracks as a music option
-- [ ] More styles
-- [ ] A listening test for the voice, and more languages
+- [ ] Run the voice [listening test](https://dataviz-ai-sujit.fly.dev/listen) with at least 10 people
+- [ ] Voices in more languages (the voice library in use speaks English only)
 - [ ] Data-locked AI visuals ([spec 008](docs/specs/008-data-locked-generation.md))
 
 ## How we build

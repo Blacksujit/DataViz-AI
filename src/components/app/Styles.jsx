@@ -7,7 +7,7 @@ export default function Styles({ s }) {
   const current = draft.style ?? "cinematic";
   const brand = { name: draft.brand.trim(), color: draft.color, logo: s.logo };
   return (
-    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Video style">
+    <div className="grid grid-cols-3 gap-2" role="group" aria-label="Video style">
       {Object.entries(SEASON_STYLES).map(([id, [name, , hint]]) => (
         <button type="button" key={id} disabled={busy} aria-pressed={current === id} onClick={() => set({ style: id })}
           className={"flex flex-col items-center gap-1 rounded-lg border p-1.5 text-xs [&_canvas]:h-auto [&_canvas]:w-full [&_canvas]:rounded-md " + (current === id ? "ring-2 ring-primary" : "")}>

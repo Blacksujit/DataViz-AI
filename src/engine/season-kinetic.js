@@ -3,7 +3,11 @@ import { MONTHS, shortFigure } from "./season.js";
 import { INK, box, caption, clamp, ease, font, layout, sentences, wrap, write } from "./season-render.js";
 
 const DARK = { sky: "#1b2140", edge: "#07080d", grid: "#8aa0ff", text: "#f4f1ea", cell: "#141828", off: "#69708c", soft: "#aab0c4", bar: "#4350a8", empty: "#1b1f33", step1: "#323b8f", step2: "#5663d6", outline: "#ffffff", onAccent: INK, onStep: "#f4f1ea" };
-export const LIGHT = { sky: "#ffffff", edge: "#eef0f6", grid: "#3b4a9c", text: "#10131f", cell: "#e2e5f0", off: "#6a7090", soft: "#565d7a", bar: "#8b97dc", empty: "#dde0ec", step1: "#c3caf0", step2: "#8b97dc", outline: "#10131f", onAccent: "#ffffff", onStep: "#10131f" };
+export const LIGHT = { light: true, sky: "#ffffff", edge: "#eef0f6", grid: "#3b4a9c", text: "#10131f", cell: "#e2e5f0", off: "#6a7090", soft: "#565d7a", bar: "#8b97dc", empty: "#dde0ec", step1: "#c3caf0", step2: "#8b97dc", outline: "#10131f", onAccent: "#ffffff", onStep: "#10131f" };
+// Accounting paper: pale green, ruled, dark green ink.
+export const LEDGER = { sky: "#f4f9ef", edge: "#e3efdc", grid: "#2f7d4f", text: "#12261a", cell: "#d5e6cf", off: "#4f6b57", soft: "#3f5c49", bar: "#86b596", empty: "#d5e6cf", step1: "#bcd9bf", step2: "#86b596", outline: "#12261a", onAccent: "#ffffff", onStep: "#12261a", light: true, ruled: 0.16 };
+// A drawing office sheet: deep blue with a white grid.
+export const BLUEPRINT = { sky: "#14509e", edge: "#0a2c61", grid: "#ffffff", text: "#ffffff", cell: "#1b5296", off: "#a9c4ea", soft: "#d3e2f7", bar: "#6f9bd8", empty: "#1b5296", step1: "#2d66ac", step2: "#4a82c6", outline: "#ffffff", onAccent: INK, onStep: "#ffffff", ruled: 0.14 };
 let C = DARK; // set at the start of each frame
 
 // Contrast between two #rrggbb colours, as WCAG defines it.
@@ -15,6 +19,13 @@ export const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)
 export function readable(accent, on = LIGHT.edge) {
   let hex = accent;
   while (contrast(hex, on) < 3) hex = "#" + [1, 3, 5].map((i) => Math.floor(parseInt(hex.slice(i, i + 2), 16) * 0.9).toString(16).padStart(2, "0")).join("");
+  return hex;
+}
+
+// The other way round: a brand colour is lightened until it shows on a dark blue sheet.
+export function lifted(accent, on) {
+  let hex = accent;
+  while (contrast(hex, on) < 3 && hex !== "#ffffff") hex = "#" + [1, 3, 5].map((i) => Math.min(255, Math.ceil(parseInt(hex.slice(i, i + 2), 16) * 0.9 + 25.5)).toString(16).padStart(2, "0")).join("");
   return hex;
 }
 
@@ -38,7 +49,7 @@ export function backdrop(ctx, w, h, u, t, accent, heat) {
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = C.grid;
   ctx.lineWidth = 0.1 * u;
-  ctx.globalAlpha = 0.05;
+  ctx.globalAlpha = C.ruled ?? 0.05;
   const step = 11 * u, drift = (t * 1.4 * u) % step;
   for (let x = 0; x <= w; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
   for (let y = drift - step; y <= h; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
@@ -171,9 +182,10 @@ function stairs(ctx, f, v, u, t, accent, at) {
   });
 }
 
-export function drawSeason(ctx, f, scene, t, { accent: chosen, brand, w, h, light = false }) {
-  C = light ? LIGHT : DARK;
-  const accent = light ? readable(chosen) : chosen;
+export function drawSeason(ctx, f, scene, t, { accent: chosen, brand, w, h, palette = DARK }) {
+  C = palette;
+  // a dark sheet needs a light accent, a light sheet a dark one
+  const accent = C.light ? readable(chosen, C.edge) : C === BLUEPRINT ? lifted(chosen, C.sky) : chosen;
   const { u, head, viz } = layout(w, h);
   const spoken = scene.spokenFor ?? scene.seconds - 0.6, at = beats(scene.voice, spoken);
   const wide = w > h, low = w === h ? 7 * u : 0;
@@ -223,9 +235,10 @@ export function drawSeason(ctx, f, scene, t, { accent: chosen, brand, w, h, ligh
   }
 }
 
-// The same motion on a light frame, for brands and feeds where a dark video looks heavy.
+// The same motion on other sheets: light for brands where a dark video looks heavy, ledger and blueprint for shops and builders.
 // The cinematic style borrows this file's helpers, so the palette goes back to dark afterwards.
-export function drawDaylight(ctx, f, scene, t, options) {
-  try { drawSeason(ctx, f, scene, t, { ...options, light: true }); }
+const sheet = (palette) => (ctx, f, scene, t, options) => {
+  try { drawSeason(ctx, f, scene, t, { ...options, palette }); }
   finally { C = DARK; }
-}
+};
+export const drawDaylight = sheet(LIGHT), drawLedger = sheet(LEDGER), drawBlueprint = sheet(BLUEPRINT);

@@ -22,3 +22,9 @@ contrast, so it reuses the Kinetic drawing code.
 
 ## Out of scope
 A different voice model, other languages.
+
+## Added 2026-12-30
+- Ledger (pale green ruled paper) and Blueprint (deep blue) styles, drawn by the same motion code with their own colours.
+  The brand colour is darkened or lightened until it has a contrast of 3 against the sheet.
+- `/listen` is the blind listening test: five voices, the same two lines, scores 1 to 5, names shown afterwards.
+  It has not been run with listeners.
