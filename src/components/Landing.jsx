@@ -8,7 +8,7 @@ const scenes = planAd(story, {});
 const FEATURES = [
   ["Figures you can defend", "Every number is calculated from your data and drawn as text and shapes, so a video model never invents one."],
   ["Your data stays with you", "Parsing, animation, voice and export all run in your browser. No upload, no account."],
-  ["Ready for every feed", "Vertical, square and landscape, three looks, your logo and brand colour."],
+  ["Ready for every feed", "Vertical, square and landscape, six looks, your logo, brand colour and product photo."],
 ];
 
 function Demo() {

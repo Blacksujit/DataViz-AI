@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildStory, numbersAreGrounded, parseCSV, parseInput } from "../src/engine/story.js";
+import { buildStory, numbersAreGrounded, parseCSV, parseInput, tween } from "../src/engine/story.js";
 import { planAd } from "../src/engine/ad.js";
 
 test("reads a plain sentence", () => {
@@ -67,4 +67,29 @@ test("years and quarters are labels, never values", () => {
     assert.equal(story.chart, "line");
     assert.deepEqual(story.items.map((d) => [d.label, d.value]), [["2022", 13750], ["2023", 18893], ["2024", 20198]]);
   }
+});
+test("reads money and magnitude suffixes and keeps the currency", () => {
+  const s = buildStory("region,revenue\nNorth,$1.2M\nSouth,$900k\nEast,\"$450,000\"");
+  assert.equal(s.title, "North leads at $1.2M");
+  assert.equal(s.takeaway, "$750,000 between North and East");
+});
+test("reads unquoted Indian amounts", () => {
+  assert.equal(buildStory("city,sales\nPune,₹2,00,000\nMumbai,₹5,50,000").title, "Mumbai leads at ₹5,50,000");
+});
+test("states the amount, not a percentage, when a trend starts below zero", () => {
+  assert.equal(buildStory("month,profit\nJan,-200\nFeb,-50\nApr,-10").title, "Profit rose by 190");
+});
+test("does not round a figure below a million", () => {
+  assert.equal(buildStory("item,sales\nA,123456\nB,10").title, "A leads at 123,456");
+});
+test("reads a change written as a sentence", () => {
+  assert.equal(buildStory("Sales grew from 200 in 2024 to 450 in 2025").title, "Sales rose 125%");
+});
+test("words equal values plainly", () => {
+  assert.equal(buildStory("item,sales\nA,0\nB,0").takeaway, "Each one is 0");
+});
+test("counting up shows no extra decimals", () => {
+  assert.equal(tween(123456, 0.19), 23457);
+  assert.equal(tween(12.5, 0.5), 6.3);
+  assert.equal(tween(7, 1), 7);
 });

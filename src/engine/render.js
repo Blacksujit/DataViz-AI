@@ -1,5 +1,5 @@
 // Deterministic canvas renderer: the same (story, time) always draws the same frame.
-import { fmt } from "./story.js";
+import { fmt, tween } from "./story.js";
 
 export const FORMATS = { "16:9": [1280, 720], "9:16": [720, 1280], "1:1": [1080, 1080] };
 export const THEMES = {
@@ -40,7 +40,19 @@ function wrap(ctx, text, maxWidth) {
     if (ctx.measureText(next).width > maxWidth && lines.at(-1)) lines.push(word);
     else lines[lines.length - 1] = next;
   }
-  return lines.slice(0, 3);
+  return lines;
+}
+
+// Shrinks the type until the whole text fits in `max` lines, so no word of a headline is dropped.
+function block(ctx, text, maxWidth, size, { weight = 800, max = 3 } = {}) {
+  let lines;
+  for (;;) {
+    ctx.font = font(size, weight);
+    lines = wrap(ctx, text, maxWidth);
+    if (lines.length <= max && lines.every((l) => ctx.measureText(l).width <= maxWidth)) return { lines, size };
+    if (size <= 14) return { lines: lines.slice(0, max), size };
+    size *= 0.92;
+  }
 }
 
 function fit(ctx, text, maxWidth) {
@@ -67,13 +79,13 @@ function bars(ctx, story, theme, box, t) {
     ctx.textAlign = "left";
     ctx.fillText(fit(ctx, d.label, w * 0.7), x, top + size);
     ctx.textAlign = "right";
-    ctx.fillText(fmt(d.value * p, story.unit), x + w, top + size);
+    ctx.fillText(fmt(tween(d.value, p), story.unit), x + w, top + size);
     const bh = Math.min(42, row * 0.38);
     ctx.shadowColor = color;
     ctx.shadowBlur = i === story.highlight ? 30 : 12;
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(x, top + size + 12, Math.max(bh, (Math.abs(d.value) / max) * w * p), bh, bh / 2);
+    ctx.roundRect(x, top + size + 12, d.value ? Math.max(bh, (Math.abs(d.value) / max) * w * p) : 0, bh, bh / 2);
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
@@ -162,7 +174,7 @@ function line(ctx, story, theme, box, t) {
 }
 
 export const CHARTS = { bars, donut, line };
-export { background, wrap, fit, ease, font };
+export { background, block, fit, ease, font };
 
 export function drawFrame(ctx, story, themeName, t) {
   const theme = THEMES[themeName];
@@ -171,9 +183,7 @@ export function drawFrame(ctx, story, themeName, t) {
   ctx.save();
   background(ctx, w, h, theme, t);
   ctx.textAlign = "left";
-  const size = Math.round(Math.min(w, h) * 0.072);
-  ctx.font = font(size, 800);
-  const lines = wrap(ctx, story.title, w - pad * 2);
+  const { lines, size } = block(ctx, story.title, w - pad * 2, Math.round(Math.min(w, h) * 0.072));
   const rise = ease(t / 0.9);
   ctx.globalAlpha = rise;
   ctx.fillStyle = theme.text;

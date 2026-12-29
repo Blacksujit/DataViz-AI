@@ -24,10 +24,36 @@ export function parseCSV(text) {
   return rows.filter((r) => r.some(Boolean));
 }
 
+const SCALE = { k: 1e3, m: 1e6, b: 1e9, bn: 1e9, lakh: 1e5, lakhs: 1e5, cr: 1e7, crore: 1e7, crores: 1e7 };
+
+// "$1.2M", "₹2,00,000", "450k", "3.5 crore", "12%"
 const toNumber = (s) => {
-  const t = String(s).replace(/[,$₹€£%\s]/g, "");
-  return t !== "" && Number.isFinite(Number(t)) ? Number(t) : null;
+  const t = String(s).replace(/[,$₹€£%\s]/g, "").match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))([a-z]*)$/i);
+  if (!t) return null;
+  const scale = t[2] ? SCALE[t[2].toLowerCase()] : 1;
+  return scale ? Math.round(Number(t[1]) * scale * 1e6) / 1e6 : null;
 };
+
+// Two columns, but "₹2,00,000" typed without quotes splits into several cells: put the amount back together.
+function joinThousands(rows) {
+  if (rows[0]?.length !== 2) return rows;
+  return rows.map((r) => {
+    const amount = r.slice(1);
+    const grouped = amount.length > 1 && /^-?[$₹€£]?\s?\d{1,3}$/.test(amount[0]) &&
+      amount.slice(1, -1).every((c) => /^\d{2,3}$/.test(c)) && /^\d{3}(\.\d+)?$/.test(amount.at(-1));
+    return grouped ? [r[0], amount.join(",")] : r;
+  });
+}
+
+// "Sales grew from 200 in 2024 to 450 in 2025"
+function parseChange(text) {
+  const m = text.match(/^(.*?)\s*\b(?:grew|rose|increased|fell|dropped|decreased|went)\b\s+from\s+([$₹€£]?[\d.,]+[a-z%]*)\s+in\s+([\w'-]+)\s+to\s+([$₹€£]?[\d.,]+[a-z%]*)\s+in\s+([\w'-]+)\.?$/i);
+  if (!m) return null;
+  const values = [m[2], m[4]].map((v) => toNumber(v.replace(/[.,]$/, "")));
+  if (values.includes(null)) return null;
+  const unit = /%$/.test(m[4]) ? "%" : (m[4].match(/^[$₹€£]/)?.[0] ?? "");
+  return { items: [{ label: m[3], value: values[0] }, { label: m[5], value: values[1] }], unit, name: m[1] || "Value", time: true };
+}
 
 // "60% use phones and 40% use laptops", "20% of users own an iPhone ... and the rest own other brands"
 function parseSentence(text) {
@@ -58,23 +84,33 @@ function parseTable(rows) {
   const items = body
     .map((r, n) => ({ label: labelCol < 0 ? `Row ${n + 1}` : r[li] ?? "", value: toNumber(r[valueCol] ?? "") }))
     .filter((d) => d.value !== null);
-  const percent = body.some((r) => String(r[valueCol]).includes("%"));
+  const cells = body.map((r) => String(r[valueCol] ?? ""));
+  const unit = cells.some((c) => c.includes("%")) ? "%" : (cells.join(" ").match(/[$₹€£]/)?.[0] ?? "");
   const time = TIME_HEADER.test(header[li]) || items.every((d) => TIME.test(d.label));
-  return { items, unit: percent ? "%" : "", name: header[valueCol], time };
+  return { items, unit, name: header[valueCol], time };
 }
 
 export function parseInput(text) {
   const source = text.trim();
   if (!source) throw new Error("Add some data first.");
-  const rows = parseCSV(source);
+  const rows = joinThousands(parseCSV(source));
   const looksTabular = rows.length >= 3 && rows[0].length >= 2 && rows.every((r) => r.length === rows[0].length);
-  const data = looksTabular ? parseTable(rows) : parseSentence(source);
+  const data = looksTabular ? parseTable(rows) : parseChange(source) ?? parseSentence(source);
   if (data.items.length < 2) throw new Error("Need at least two values. Try a CSV, or “60% phones and 40% laptops”.");
   return data;
 }
 
-export const fmt = (v, unit = "") =>
-  new Intl.NumberFormat("en", { maximumFractionDigits: 1, notation: Math.abs(v) >= 1e5 ? "compact" : "standard" }).format(v) + unit;
+const CURRENCY = /^[$₹€£]$/;
+
+// Figures are written out in full below a million, so none is silently rounded.
+export const fmt = (v, unit = "") => {
+  const money = CURRENCY.test(unit);
+  const locale = unit === "₹" ? "en-IN" : "en";
+  const compact = unit !== "₹" && Math.abs(v) >= 1e6;
+  const digits = new Intl.NumberFormat(locale, { maximumFractionDigits: 2, notation: compact ? "compact" : "standard" }).format(Math.abs(v));
+  const sign = v < 0 && /[1-9]/.test(digits) ? "-" : "";
+  return money ? sign + unit + digits : sign + digits + unit;
+};
 
 export function buildStory(text) {
   const data = parseInput(text);
@@ -90,13 +126,16 @@ export function buildStory(text) {
   if (time) {
     const diff = last.value - first.value;
     const verb = diff > 0 ? "rose" : diff < 0 ? "fell" : "held";
-    const by = unit === "%" ? `${fmt(Math.abs(diff))} points` : first.value ? `${fmt(Math.abs((diff / first.value) * 100))}%` : fmt(Math.abs(diff));
+    // a percentage change means nothing from zero or a negative start, so state the amount instead
+    const by = unit === "%" ? `${fmt(Math.abs(diff))} points`
+      : first.value > 0 && last.value >= 0 ? `${fmt(Math.round(Math.abs((diff / first.value) * 1000)) / 10)}%` : `by ${fmt(Math.abs(diff), unit)}`;
     title = diff === 0 ? `${name} held at ${fmt(last.value, unit)}` : `${name} ${verb} ${by}`;
     takeaway = `Peak: ${fmt(top.value, unit)} in ${top.label}`;
     chart = "line";
   } else {
     title = top.value === low.value ? `${name} is level across the board` : `${top.label} leads at ${fmt(top.value, unit)}`;
-    takeaway = `${fmt(top.value - low.value, unit === "%" ? " points" : "")} between ${top.label} and ${low.label}`;
+    takeaway = top.value === low.value ? `Each one is ${fmt(top.value, unit)}`
+      : `${fmt(top.value - low.value, unit === "%" ? " points" : unit)} between ${top.label} and ${low.label}`;
     const total = shown.reduce((s, d) => s + d.value, 0);
     chart = unit === "%" && !hidden && shown.length <= 5 && Math.abs(total - 100) < 1 && low.value >= 0 ? "donut" : "bars";
   }
@@ -105,9 +144,15 @@ export function buildStory(text) {
   return { items: shown, unit, name, chart, title, takeaway, note, highlight: shown.indexOf(top), duration: 8 };
 }
 
+// A counting-up figure never shows more decimals than the final one, so no invented precision appears on screen.
+export const tween = (value, p) => {
+  const decimals = String(value).split(".")[1]?.length ?? 0;
+  return p >= 1 ? value : Number((value * p).toFixed(decimals));
+};
+
 // Guard for AI rewrites: every number in the new text must already exist in the story.
 export function numbersAreGrounded(rewrite, story) {
   const extract = (s) => (String(s).match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, ""));
-  const known = new Set(extract([story.title, story.takeaway, ...story.items.flatMap((d) => [d.label, d.value, fmt(d.value)])].join(" ")));
+  const known = new Set(extract([story.title, story.takeaway, ...story.items.flatMap((d) => [d.label, d.value, fmt(d.value), fmt(d.value, story.unit)])].join(" ")));
   return extract(rewrite).every((n) => known.has(n));
 }

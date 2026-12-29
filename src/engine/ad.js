@@ -1,11 +1,11 @@
 // Data-story ad: a timed sequence of scenes. Every figure on screen comes from buildStory().
-import { fmt } from "./story.js";
+import { fmt, tween } from "./story.js";
 import { coverRect } from "./backdrop.js";
-import { CHARTS, THEMES, background, wrap, fit, ease, font } from "./render.js";
+import { CHARTS, THEMES, background, block, fit, ease, font } from "./render.js";
 
 export function planAd(story, brand = {}) {
   const top = story.items[story.highlight];
-  const spoken = (v) => fmt(v) + (story.unit === "%" ? " percent" : "");
+  const spoken = (v) => (story.unit === "%" ? `${fmt(v)} percent` : fmt(v, story.unit));
   const ranked = [...story.items].sort((a, b) => b.value - a.value).slice(0, 3);
   const name = (brand.name || "").trim();
   const cta = (brand.cta || "").trim() || "See the full story";
@@ -32,8 +32,9 @@ export function sceneAt(scenes, t) {
 }
 
 function headline(ctx, text, theme, { w, cy, size, t, accent, cx = w / 2 }) {
-  ctx.font = font(size, 800);
-  const lines = wrap(ctx, text, w * 0.84);
+  const fitted = block(ctx, text, w * 0.84, size);
+  const { lines } = fitted;
+  size = fitted.size;
   ctx.textAlign = "center";
   lines.forEach((l, i) => {
     const p = ease((t - i * 0.18) / 0.55);
@@ -63,10 +64,9 @@ export function brandTheme(themeName, color) {
 
 // Burned-in captions for the scenes whose narration is not already on screen.
 function caption(ctx, text, theme, { w, h, unit }) {
-  ctx.font = font(unit * 0.036, 600);
   ctx.textAlign = "center";
-  const lines = wrap(ctx, text, w * 0.84);
-  const lh = unit * 0.05;
+  const { lines, size } = block(ctx, text, w * 0.84, unit * 0.036, { weight: 600 });
+  const lh = size * 1.4;
   const top = h - unit * 0.11 - lines.length * lh;
   ctx.globalAlpha = 0.78;
   ctx.fillStyle = theme.bg[0];
@@ -139,21 +139,22 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
     const cy = share ? (landscape ? h * 0.52 : h * 0.27) : h * 0.48;
     ctx.textAlign = "center";
     ctx.fillStyle = accent;
-    ctx.font = font(unit * (share ? 0.22 : 0.26), 800);
-    ctx.fillText(fmt(item.value * ease(local / 1.4), story.unit), cx, cy);
+    // sized from the final figure, so the number fits the frame and does not jump while counting
+    block(ctx, fmt(item.value, story.unit), landscape && share ? w * 0.45 : w * 0.86, unit * (share ? 0.22 : 0.26), { max: 1 });
+    ctx.fillText(fmt(tween(item.value, ease(local / 1.4)), story.unit), cx, cy);
     ctx.fillStyle = theme.text;
     ctx.font = font(unit * 0.065, 700);
-    ctx.fillText(fit(ctx, item.label, landscape && share ? w * 0.45 : w * 0.86), cx, cy + unit * 0.11);
+    const label = block(ctx, item.label, landscape && share ? w * 0.45 : w * 0.86, unit * 0.065, { weight: 700, max: 2 });
+    label.lines.forEach((l, i) => ctx.fillText(l, cx, cy + unit * 0.11 + i * label.size * 1.2));
     if (share) {
       const side = landscape ? h * 0.66 : w * 0.66;
       pictogram(ctx, item.value, theme, accent, { x: landscape ? w * 0.57 : (w - side) / 2, y: landscape ? (h - side) / 2 : h * 0.43, side, t: local });
     }
   } else if (scene.type === "chart") {
     const pad = unit * 0.08;
-    ctx.font = font(unit * 0.062, 800);
     ctx.textAlign = "left";
     ctx.fillStyle = theme.text;
-    const lines = wrap(ctx, scene.text, w - pad * 2);
+    const { lines } = block(ctx, scene.text, w - pad * 2, unit * 0.062);
     lines.forEach((l, i) => ctx.fillText(l, pad, h * 0.1 + unit * 0.05 + i * unit * 0.075));
     const top = h * 0.1 + unit * 0.075 * lines.length + pad;
     CHARTS[story.chart](ctx, story, theme, { x: pad, y: top, w: w - pad * 2, h: h - top - pad * 2 - (brand.captions ? unit * 0.14 : 0) }, local * 1.3 + 0.8);
@@ -201,5 +202,6 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   ctx.textAlign = "left";
   ctx.fillStyle = theme.muted;
   if (scene.type !== "cta" && brand.name) ctx.fillText(brand.name, unit * 0.06, h - unit * 0.05);
-  if (scene.type === "chart" && story.note) ctx.fillText(story.note, unit * 0.06, h - unit * 0.09);
+  // the note sits above the progress bar when captions use the space over it
+  if (scene.type === "chart" && story.note) ctx.fillText(story.note, unit * 0.06, h - unit * (brand.captions ? 0.02 : 0.09));
 }

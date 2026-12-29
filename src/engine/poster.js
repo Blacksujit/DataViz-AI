@@ -1,6 +1,6 @@
 // One-page infographic (4:5) from the same facts as the video.
 import { fmt } from "./story.js";
-import { CHARTS, THEMES, background, wrap, fit, font } from "./render.js";
+import { CHARTS, THEMES, background, block, fit, font } from "./render.js";
 import { brandTheme } from "./ad.js";
 import { coverRect } from "./backdrop.js";
 
@@ -23,10 +23,9 @@ export function drawPoster(ctx, story, themeName, brand = {}) {
   ctx.fillStyle = accent;
   ctx.fillRect(pad, pad, 96, 10);
   ctx.fillStyle = theme.text;
-  ctx.font = font(68, 800);
-  const lines = wrap(ctx, (brand.hook || "").trim() || story.title, w - pad * 2);
-  lines.forEach((l, i) => ctx.fillText(l, pad, pad + 96 + i * 78));
-  let y = pad + 96 + (lines.length - 1) * 78;
+  const { lines, size } = block(ctx, (brand.hook || "").trim() || story.title, w - pad * 2, 68);
+  lines.forEach((l, i) => ctx.fillText(l, pad, pad + 96 + i * size * 1.15));
+  let y = pad + 96 + (lines.length - 1) * size * 1.15;
 
   const top = story.items[story.highlight];
   ctx.fillStyle = accent;
@@ -36,15 +35,27 @@ export function drawPoster(ctx, story, themeName, brand = {}) {
   const used = ctx.measureText(figure).width;
   ctx.fillStyle = theme.muted;
   ctx.font = font(34, 600);
-  ctx.fillText(fit(ctx, top.label, w - pad * 2 - used - 32), pad + used + 32, y + 190);
-  y += 240;
+  // beside the figure if it fits there, otherwise on its own line
+  const beside = ctx.measureText(top.label).width <= w - pad * 2 - used - 32;
+  if (beside) ctx.fillText(top.label, pad + used + 32, y + 190);
+  else ctx.fillText(fit(ctx, top.label, w - pad * 2), pad, y + 244);
+  y += beside ? 240 : 290;
 
-  CHARTS[story.chart](ctx, story, theme, { x: pad, y, w: w - pad * 2, h: h - y - 260 }, 20);
+  // the product takes a column beside the chart
+  let chartWidth = w - pad * 2;
+  if (brand.product) {
+    const column = w * 0.32, room = h - y - 270;
+    const s = Math.min(column / brand.product.width, room / brand.product.height);
+    ctx.drawImage(brand.product, w - pad - column + (column - brand.product.width * s) / 2, y + (room - brand.product.height * s) / 2,
+      brand.product.width * s, brand.product.height * s);
+    chartWidth -= column + 32;
+  }
+  CHARTS[story.chart](ctx, story, theme, { x: pad, y, w: chartWidth, h: h - y - 260 }, 20);
 
   ctx.textAlign = "left";
   ctx.fillStyle = theme.text;
-  ctx.font = font(36, 700);
-  wrap(ctx, (brand.insight || "").trim() || story.takeaway, w - pad * 2).slice(0, 2).forEach((l, i) => ctx.fillText(l, pad, h - 200 + i * 46));
+  const note = block(ctx, (brand.insight || "").trim() || story.takeaway, w - pad * 2, 36, { weight: 700, max: 2 });
+  note.lines.forEach((l, i) => ctx.fillText(l, pad, h - 200 + i * note.size * 1.28));
 
   const cta = (brand.cta || "").trim();
   if (cta) {
