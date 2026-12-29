@@ -1,5 +1,6 @@
 "use client"
 import { Clapperboard, FileSpreadsheet, ListChecks, Download, Star } from "lucide-react"
+import Github from "./Github.jsx"
 import { Button } from "@/ui/button"
 import Top from "./Top.jsx"
 import Player from "./Player.jsx"
@@ -14,7 +15,7 @@ const STEPS = [
 export default function Landing() {
   return (
     <>
-      <Top><Button variant="ghost" size="sm" asChild><a href={REPO} aria-label="GitHub"><Star /><span className="hidden sm:inline">GitHub</span></a></Button><Button variant="ghost" size="sm" asChild><a href="/pricing">Pricing</a></Button><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
+      <Top><Button variant="ghost" size="sm" asChild><a href={REPO} aria-label="GitHub"><Github /><span className="hidden sm:inline">GitHub</span></a></Button><Button variant="ghost" size="sm" asChild><a href="/pricing">Pricing</a></Button><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
       <main className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-10 md:grid-cols-[1.2fr_1fr] md:py-16">
         <div className="flex flex-col items-start gap-5">
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">Your sales file, told as a video</h1>
@@ -33,7 +34,7 @@ export default function Landing() {
         </ol>
         <div className="mt-10 flex flex-col items-start gap-3 border-t pt-8">
           <p className="max-w-md text-muted-foreground">DataViz AI is open source under the MIT licence. If it is useful to you, a star helps other people find it.</p>
-          <Button variant="outline" asChild><a href={REPO}><Star />Star on GitHub</a></Button>
+          <Button variant="outline" asChild><a href={REPO}><Github />Star on GitHub</a></Button>
         </div>
       </section>
     </>

@@ -1,6 +1,6 @@
 # Spec-driven development
 
-Every change starts as a spec here: problem, behaviour, acceptance checks, then tasks. A spec is
+Every change starts as a spec here: problem, behaviour, acceptance checks, then tasks. Start from the [template](000-template.md). A spec is
 "shipped" only when its acceptance checks have been run.
 
 | Spec | Status |
@@ -13,8 +13,14 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [006 Model system](006-model-system.md) | Design; data gate and eval script in place |
 | [007 Bounded colour matching](007-bounded-harmonization.md) | Plan; nothing built or measured |
 | [008 Data-locked generation](008-data-locked-generation.md) | Plan; probe next |
-| [009](009-benchmarks-and-roadmap.md) | Benchmarks and roadmap | Track A run; B to D pending |
-| [010](010-story-director.md) | Story director: code-writing model for data ads | Plan |
-| [011](011-who-pays.md) | Buyers, their needs, and the voice pipeline | Hypothesis |
+| [009 Benchmarks and roadmap](009-benchmarks-and-roadmap.md) | Track A run; B to D pending |
+| [010 Story director](010-story-director.md) | Plan; a first training run scored 78.5% |
+| [011 Who pays](011-who-pays.md) | Hypothesis |
+| [012 Positioning](012-positioning.md) | Plan |
+| [013 Model plan](013-model-plan.md) | Track A has a first result |
+| [014 Benchmark](014-benchmark.md) | Test set and checks run; no model scored |
+| [015 Goal and learning loop](015-goal-and-plan.md) | Active |
+| [016 Motion design](016-motion-design.md) | In progress |
+| [017 Next.js and phones](017-next-and-mobile.md) | Web app shipped; phone app not started |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.

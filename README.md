@@ -10,7 +10,7 @@
 [![License](https://img.shields.io/badge/license-MIT-3B82F6?style=for-the-badge&labelColor=1a1a1a)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-35e0a1?style=for-the-badge&labelColor=1a1a1a)](CONTRIBUTING.md)
 
-**[Why](#why-this-exists)** &nbsp;·&nbsp; **[Features](#features)** &nbsp;·&nbsp; **[Quick start](#quick-start)** &nbsp;·&nbsp; **[Architecture](#architecture)** &nbsp;·&nbsp; **[Models](#models-and-benchmarks)** &nbsp;·&nbsp; **[Roadmap](#roadmap)** &nbsp;·&nbsp; **[Contributing](#contributing)**
+**[Why](#why-this-exists)** &nbsp;·&nbsp; **[First principles](#the-problem-from-first-principles)** &nbsp;·&nbsp; **[Features](#features)** &nbsp;·&nbsp; **[Quick start](#quick-start)** &nbsp;·&nbsp; **[Architecture](#architecture)** &nbsp;·&nbsp; **[Models](#models-and-benchmarks)** &nbsp;·&nbsp; **[Notebooks](#notebooks)** &nbsp;·&nbsp; **[Roadmap](#roadmap)** &nbsp;·&nbsp; **[Contributing](#contributing)**
 
 <img src="docs/demo.gif" width="300" alt="A 25-second sales video made from the sample sales file">
 
@@ -23,6 +23,22 @@ to be read, and image and video models can draw the wrong number. In [IGenBench]
 best model tested passed every check on only 49% of images.
 
 So DataViz AI splits the job. **Code owns the data. Models own the look.**
+
+## The problem, from first principles
+
+A sales video is four things: facts, a story, pictures and sound. For each one we ask what has to be true, then give
+the job to the simplest tool that can guarantee it.
+
+| What has to be true | What follows | How it is checked |
+|---|---|---|
+| A wrong number is worse than no video | Arithmetic is plain code, never a model | A figure that is not in your data blocks the export |
+| Digits on screen must be exact | Code draws every chart and label | [Spec 008](docs/specs/008-data-locked-generation.md) sets the gate for letting a model restyle them |
+| A model may word a story but may invent | Its lines pass a grounding filter or are dropped | Held-out businesses in [training](docs/BENCHMARKS.md) |
+| Sales files are private | Everything that reads the file runs in your browser | No upload endpoint exists |
+| A small business cannot pay for GPUs per video | Render on the viewer's device; train on free tiers | The app is a static site |
+
+We test a model before trusting it. Asked to write the drawing code for our scenes without any training, an open 7B
+coding model passed **0 of 16** programs. That is why code draws the video today.
 
 ## Features
 
@@ -138,6 +154,17 @@ Method, targets, training notes and what has not been run: **[docs/BENCHMARKS.md
 A quality reference, not a like-for-like benchmark: our row is code written with an AI assistant (Claude) and revised
 many times against a checker, while ChatGPT and Gemini had one attempt each. [Method](docs/specs/014-benchmark.md).
 
+## Notebooks
+
+Runs from 29 December 2026, all on free GPUs. Full numbers: [docs/NOTEBOOKS.md](docs/NOTEBOOKS.md).
+
+| Notebook | What the run showed | Open |
+|---|---|---|
+| [Story writer](training/train_story_writer.ipynb) | Scripts passing every rule: 5% untrained, **78.5%** after training; hooks became less varied | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/train_story_writer.ipynb) [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/Blacksujit/DataViz-AI/blob/master/training/train_story_writer.ipynb) |
+| [Ad copy](training/train_ad_script.ipynb) | **97%** of 200 held-out outputs pass the checks | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/train_ad_script.ipynb) [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/Blacksujit/DataViz-AI/blob/master/training/train_ad_script.ipynb) |
+| [Scene coder baseline](training/scene_baseline.ipynb) | Untrained coder model: 0 of 16 programs pass | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/scene_baseline.ipynb) [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/Blacksujit/DataViz-AI/blob/master/training/scene_baseline.ipynb) |
+| [Music library](training/music_library.ipynb) | Nine 30-second tracks in under five minutes | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/music_library.ipynb) [![Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/Blacksujit/DataViz-AI/blob/master/training/music_library.ipynb) |
+
 ## Roadmap
 
 **Working today**
@@ -156,6 +183,13 @@ many times against a checker, while ChatGPT and Gemini had one attempt each. [Me
 - [ ] Stories for other patterns: steady growth, a falling quarter, a new best seller
 - [ ] Data-locked AI visuals ([spec 008](docs/specs/008-data-locked-generation.md))
 
+## How we build
+
+- **Spec first.** Every change starts as a [spec](docs/specs/): problem, behaviour, acceptance checks.
+- **Test before GPU.** No training run starts until its data and its test exist.
+- **Written procedures.** Features, wrong figures, training runs and releases each follow an [SOP](docs/SOP.md).
+- **Mistakes are recorded.** [`bench/ledger.jsonl`](bench/ledger.jsonl) keeps each one, its fix and whether it is open.
+
 ## Project layout
 
 | Path | What it is |
@@ -172,6 +206,13 @@ many times against a checker, while ChatGPT and Gemini had one attempt each. [Me
 | `data/`, `example-prompts/`, `assets-of-app/` | Sample data, prompts and screenshots |
 | `legacy/` | The original Flask app |
 | `docs/HISTORY.md` | Hackathon brief, first version and notebooks |
+
+## Limitations
+
+- The full story needs at least one calendar year and a month that stands out.
+- The AI voice downloads 90 to 330 MB on first use and sounds flat on some lines.
+- Trained models are not in the app yet.
+- Not tested on a range of real phones or real business exports.
 
 ## Contributing
 
@@ -204,3 +245,7 @@ MIT, see [LICENSE](LICENSE).
 | [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples) (freesound.org contributors and Arovane) | CC0 1.0 | drums, melody key and effects in the mixer |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | voice-over |
 | [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5) | MIT | backing-track library (`training/music_library.ipynb`, not yet in the app) |
+
+## Star history
+
+[![Star history](https://api.star-history.com/svg?repos=Blacksujit/DataViz-AI&type=Date)](https://star-history.com/#Blacksujit/DataViz-AI&Date)
