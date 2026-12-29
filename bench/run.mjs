@@ -17,7 +17,7 @@ for (const { facts, business } of briefs) {
       let failures;
       try {
         failures = checkScene((ctx, t) => drawSeason(ctx, facts, scene, t, { accent: "#ffb020", brand: { name: business, captions: true }, w, h }),
-          { w, h, seconds: scene.seconds, facts, series: scene.type === "season-peak" ? facts.months : undefined });
+          { w, h, seconds: scene.seconds, facts, scene: scene.type, series: scene.type === "season-peak" ? facts.months : undefined });
       } catch (error) {
         failures = [{ rule: "crash", detail: error.message }];
       }

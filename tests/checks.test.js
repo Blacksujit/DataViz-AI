@@ -12,7 +12,7 @@ const brand = { name: "Toy shop", accent: "#ffb020", captions: true };
 
 const check = (scene, [w, h], extra) => checkScene(
   (ctx, t) => { drawSeason(ctx, facts, scene, t, { accent: brand.accent, brand, w, h }); extra?.(ctx, w, h); },
-  { w, h, seconds: scene.seconds, facts, series: scene.type === "season-peak" ? months : undefined });
+  { w, h, seconds: scene.seconds, facts, scene: scene.type, series: scene.type === "season-peak" ? months : undefined });
 
 for (const [format, size] of Object.entries(FORMATS)) {
   test(`the shipped scenes pass every check at ${format}`, () => {
@@ -31,5 +31,7 @@ test("broken copies are caught", () => {
   assert.ok(rules((ctx) => { say("First", 40, 100, 40)(ctx); say("Second", 60, 105, 40)(ctx); }).includes("text_overlap"));
   const flat = checkScene((ctx) => say("Still", 40, 100, 40)(ctx), { w: 720, h: 1280, seconds: 5, facts, series: months });
   assert.deepEqual(flat.map((f) => f.rule), ["chart_not_to_scale", "no_motion"]);
+  const blank = checkScene(() => {}, { w: 720, h: 1280, seconds: 5, facts, scene: "season-peak", series: months }).map((f) => f.rule);
+  assert.deepEqual(blank, ["missing_fact", "chart_not_to_scale", "no_motion"]);
   assert.ok(score(flat) < 1);
 });

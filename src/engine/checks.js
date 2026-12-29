@@ -1,6 +1,6 @@
 // Scores a canvas scene without rendering pixels: the scene draws on a recorder, and the rules read what it drew.
 // The same result is a pass/fail gate for the studio and a reward for a model that writes drawing code.
-import { unknownFigures } from "./season.js";
+import { MONTHS, shortFigure, unknownFigures } from "./season.js";
 
 const INK = "#0b0d16";
 
@@ -8,6 +8,7 @@ const INK = "#0b0d16";
 export function recorder() {
   const texts = [], boxes = [];
   let path = null;
+  const stack = [], STATE = ["font", "fillStyle", "strokeStyle", "textAlign", "globalAlpha", "lineWidth"];
   const ctx = {
     font: "800 10px x", fillStyle: INK, strokeStyle: INK, textAlign: "left", globalAlpha: 1, lineWidth: 1,
     get size() { return Number(this.font.match(/([\d.]+)px/)[1]); },
@@ -26,7 +27,9 @@ export function recorder() {
     fill() { if (path) this.add(...path); },
     createLinearGradient: () => ({ addColorStop() {} }),
     createRadialGradient: () => ({ addColorStop() {} }),
-    strokeRect() {}, setLineDash() {}, drawImage() {}, save() {}, restore() {},
+    strokeRect() {}, setLineDash() {}, drawImage() {}, moveTo() {}, lineTo() {}, arc() {}, closePath() {}, stroke() {},
+    save() { stack.push(STATE.map((k) => this[k])); },
+    restore() { stack.pop()?.forEach((v, i) => { this[STATE[i]] = v; }); },
   };
   return { ctx, texts, boxes };
 }
@@ -57,8 +60,15 @@ function chartsValues(boxes, values) {
   });
 }
 
+// What each scene type has to tell the viewer.
+const required = (scene, f) => ({
+  "season-peak": [shortFigure(f.value, f.unit), MONTHS[f.peak]],
+  "season-share": f.category ? [`${f.category.share}%`, f.category.top] : [],
+  "season-action": [MONTHS[(f.peak + 11) % 12]],
+})[scene] ?? [];
+
 // draw(ctx, t) is one scene. series: values the scene must chart truthfully, if it charts them.
-export function checkScene(draw, { w, h, seconds, facts, series }) {
+export function checkScene(draw, { w, h, seconds, facts, series, scene }) {
   const at = (t) => { const r = recorder(); draw(r.ctx, t); return r; };
   const end = at(seconds - 0.05), failures = [];
   const fail = (rule, detail) => failures.push({ rule, detail });
@@ -71,11 +81,14 @@ export function checkScene(draw, { w, h, seconds, facts, series }) {
     if (t.size < short * 0.028) fail("too_small", `${t.text} (${((t.size / short) * 100).toFixed(1)}% of the short side)`);
     const behind = end.boxes.slice(0, t.under).reverse().find((b) => t.x + t.w / 2 >= b.x && t.x + t.w / 2 <= b.x + b.w && t.y + t.h / 2 >= b.y && t.y + t.h / 2 <= b.y + b.h);
     const color = behind && /^#[0-9a-f]{6}$/i.test(behind.color) ? behind.color : INK;
-    if (/^#[0-9a-f]{6}$/i.test(t.color)) {
-      const ratio = contrast(t.color, color);
-      if (ratio < 3) fail("low_contrast", `${t.text} ${ratio.toFixed(1)}:1`);
-    }
+    // only #rrggbb can be measured, so any other text colour counts as unreadable
+    const ratio = /^#[0-9a-f]{6}$/i.test(t.color) ? contrast(t.color, color) : 0;
+    if (ratio < 3) fail("low_contrast", `${t.text} ${ratio.toFixed(1)}:1`);
   }
+  // without this a blank scene would pass almost everything
+  const said = end.texts.map((t) => t.text).join(" ").toLowerCase();
+  const missing = required(scene, facts).filter((part) => !said.includes(String(part).toLowerCase()));
+  if (!end.texts.length || missing.length) fail("missing_fact", missing.join(", ") || "no text");
   end.texts.forEach((a, i) => end.texts.slice(i + 1).forEach((b) => {
     if (overlap(a, b) > 0.08 * Math.min(a.w * a.h, b.w * b.h)) fail("text_overlap", `"${a.text}" and "${b.text}"`);
   }));
@@ -89,4 +102,4 @@ export function checkScene(draw, { w, h, seconds, facts, series }) {
   return failures;
 }
 
-export const score = (failures, rules = 8) => 1 - new Set(failures.map((f) => f.rule)).size / rules;
+export const score = (failures, rules = 9) => 1 - new Set(failures.map((f) => f.rule)).size / rules;
