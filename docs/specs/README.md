@@ -7,9 +7,10 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 |---|---|
 | [001 Data ad studio](001-data-ad-studio.md) | Shipped |
 | [002 Backdrops](002-backdrops.md) | Shipped |
-| [003 Ad-script model](003-script-model.md) | Trained once; not saved or wired in |
+| [003 Ad-script model](003-script-model.md) | Retrained on a clean split and saved; not wired in |
 | [004 Video shots](004-video-shots.md) | Uploading a clip as a backdrop ships; generating one in the app does not |
 | [005 Photoreal quality](005-model-quality.md) | Plan; first tests run |
 | [006 Model system](006-model-system.md) | Design; data gate and eval script in place |
+| [007 Bounded colour matching](007-bounded-harmonization.md) | Plan; nothing built or measured |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
