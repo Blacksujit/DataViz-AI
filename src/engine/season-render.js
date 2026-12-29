@@ -182,7 +182,7 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
     box(ctx, head.x, head.y + 10 * u, width, 7.5 * u, 4 * u, accent);
     write(ctx, note, head.x + 3 * u, head.y + 15 * u, 3.8 * u, { color: INK, max: width - 6 * u });
     ctx.globalAlpha = 1;
-    bars(ctx, f, wide ? viz : { ...viz, y: viz.y + 2 * u }, u, t, accent);
+    bars(ctx, f, wide ? viz : { ...viz, y: viz.y + 2 * u, h: viz.h - (w === h ? 7 * u : 0) }, u, t, accent);
   } else if (scene.type === "season-share") {
     kicker(f.category.name.replace(/productline/i, "product line").replace(/_/g, " "));
     write(ctx, `${Math.round(f.category.share * ease((t - 0.6) / 1.6))}%`, head.x, head.y + 6 * u, 18 * u, { color: accent });
