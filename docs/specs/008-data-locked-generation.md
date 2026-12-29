@@ -69,6 +69,9 @@ generated in two passes.
   accepted, 50 of 50 charts with one bar wrong by 6% rejected. Not yet tested on model outputs.
 - `training/train_stage1.ipynb` renders, trains and evaluates. It has not been run.
 
+- First probe run on a T4 (2026-12-30) ran out of GPU memory at 768x1024, before a full result. The probe now runs at
+  576x768 with the chart scaled to match. The shipped size is not decided by this.
+
 ## Prior work
 
 Chart-conditioned diffusion is an active area: [ChArtist](https://arxiv.org/abs/2603.14209),
