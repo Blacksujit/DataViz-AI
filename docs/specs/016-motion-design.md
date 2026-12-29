@@ -27,6 +27,18 @@ is never uploaded, so the patterns are ported to the canvas renderer (`src/engin
 
 Beats follow the sentences of the voice line.
 
+## Style 2 ("cinematic"), `src/engine/season-cinematic.js`
+Review of style 1: every cut moves upward. Style 2 makes each cut different and keeps one object on screen across it.
+
+| Cut | What happens |
+|---|---|
+| hook to peak | the lit month swells to fill the frame, then pours into its bar, with a shockwave on landing |
+| peak to share | the peak bar breaks into 100 squares that fly into the grid |
+| share to action | the lit squares fly apart and rebuild as the run-up columns |
+
+Headlines also differ by scene: drop in from close, or cross from both sides. The variety goal came from reading the
+transition and motion lists of Opus Motion Library (MIT). No code from it is copied.
+
 ## Gates
 1. `node bench/run.mjs src/engine/season-kinetic.js` passes every scene.
 2. The owner prefers it to the current style. Only then does the studio use it.
@@ -48,7 +60,9 @@ data shape, motion pattern, aspect ratio, source and licence.
 | [YouTube AI Motion Graphics](https://github.com/sirioberati/YouTube-AI-Motion-Graphics) | 74 animated explainer boards | MIT | layout and timing |
 | [MotionGraphicsBench](https://huggingface.co/datasets/figma-ai/motion-graphics-bench) | motion-graphics benchmark | data CC BY-NC-SA 4.0 | not for training a sold product |
 
-Videos scraped from social sites or company ads are left out: we would have no right to train a sold product on them.
+Videos scraped from social sites or company ads are left out. Being open source and citing a source does not give a
+licence to copy its work, YouTube's terms forbid scraping, and the product is meant to be sold. Ads may be watched and
+their techniques described by hand; a creator or company may also give written permission.
 
 ## Not doing now
 Training our own video or scene model (spec 015 step 3 gate still applies). The image LoRA run was cancelled: it makes

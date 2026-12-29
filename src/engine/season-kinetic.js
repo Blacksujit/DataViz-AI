@@ -4,19 +4,19 @@ import { INK, box, caption, clamp, ease, font, layout, sentences, wrap, write } 
 
 const AMBER_DIM = "#141828", OFF = "#69708c", SOFT = "#aab0c4";
 
-const span = (t, at, dur) => clamp((t - at) / dur);
+export const span = (t, at, dur) => clamp((t - at) / dur);
 // past the target, then settle
-const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2);
-const spring = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 1 - 2 ** (-9 * p) * Math.cos(p * 11));
+export const pop = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2);
+export const spring = (p) => (p <= 0 ? 0 : p >= 1 ? 1 : 1 - 2 ** (-9 * p) * Math.cos(p * 11));
 
 // When each sentence of the voice line starts, matching the captions.
-function beats(line, spokenFor) {
+export function beats(line, spokenFor) {
   const parts = sentences(line), total = parts.reduce((n, s) => n + s.length, 0);
   let at = 0.25;
   return parts.map((part) => { const start = at; at += (part.length / total) * spokenFor; return start; });
 }
 
-function backdrop(ctx, w, h, u, t, accent, heat) {
+export function backdrop(ctx, w, h, u, t, accent, heat) {
   const bg = ctx.createRadialGradient(w * 0.5, h * 0.3, 0, w * 0.5, h * 0.3, Math.max(w, h) * 0.75);
   bg.addColorStop(0, "#1b2140");
   bg.addColorStop(1, "#07080d");
@@ -37,7 +37,7 @@ function backdrop(ctx, w, h, u, t, accent, heat) {
   ctx.fillRect(0, 0, w, h);
 }
 
-function kicker(ctx, text, head, u, t, accent) {
+export function kicker(ctx, text, head, u, t, accent) {
   const p = ease(span(t, 0.1, 0.4));
   ctx.globalAlpha = p;
   write(ctx, text.toUpperCase(), head.x - (1 - p) * 5 * u, head.y - 11 * u, 3.4 * u, { color: accent, max: head.w });
@@ -63,7 +63,7 @@ function headline(ctx, parts, { x, y, w }, size, t, at, accent) {
   return line;
 }
 
-function glowing(ctx, accent, blur, paint) {
+export function glowing(ctx, accent, blur, paint) {
   ctx.save();
   ctx.shadowColor = accent;
   ctx.shadowBlur = blur;
@@ -72,7 +72,7 @@ function glowing(ctx, accent, blur, paint) {
 }
 
 // Cells pop in; then the peak month grows and glows while the others dim.
-function calendar(ctx, f, v, u, t, accent, spotAt) {
+export function calendar(ctx, f, v, u, t, accent, spotAt) {
   const cols = v.w / v.h > 1.4 ? 4 : 3, rows = 12 / cols, gap = 2.2 * u;
   const cw = (v.w - gap * (cols - 1)) / cols, ch = Math.min(cw * 0.72, (v.h - gap * (rows - 1)) / rows);
   const spot = span(t, spotAt, 0.45);
@@ -92,7 +92,7 @@ function calendar(ctx, f, v, u, t, accent, spotAt) {
 }
 
 // Every other month grows first; the peak springs up when it is named. Last year arrives as a dashed outline.
-function bars(ctx, f, v, u, t, accent, heroAt, againAt) {
+export function bars(ctx, f, v, u, t, accent, heroAt, againAt) {
   const max = Math.max(...f.months, ...(f.before ?? [0]));
   const slot = v.w / 12, base = v.y + v.h - 6 * u, height = (n) => (n / max) * (v.h - 10 * u);
   f.months.forEach((value, i) => {
@@ -123,7 +123,7 @@ function bars(ctx, f, v, u, t, accent, heroAt, againAt) {
   }
 }
 
-function pill(ctx, text, x, y, size, u, color, scale, max) {
+export function pill(ctx, text, x, y, size, u, color, scale, max) {
   if (!scale) return;
   ctx.font = font(size, 900);
   const width = Math.min(max, ctx.measureText(text).width + 8 * u), height = size * 2.1;
