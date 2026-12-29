@@ -12,7 +12,7 @@ sys.path.insert(0, HERE)
 from story_data import facts, failures, prompt
 
 OUT = os.path.join(HERE, "out")
-TEACHER, STUDENT = "Qwen/Qwen2.5-3B-Instruct", "Qwen/Qwen2.5-1.5B-Instruct"
+TEACHER, STUDENT = "Qwen/Qwen3-4B", "Qwen/Qwen2.5-1.5B-Instruct"
 PAIRS_WANTED, TEST_CASES, BATCH = 600, 100, 4
 # GTX 16xx cards produce NaN in half precision, so the maths runs in float32 and there is no fp16 training
 QUANT = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float32)
@@ -25,7 +25,7 @@ def load(name):
 
 def generate(tok, model, items, temperature):
     model.eval()
-    texts = [tok.apply_chat_template([{"role": "user", "content": prompt(f)}], tokenize=False, add_generation_prompt=True) for f in items]
+    texts = [tok.apply_chat_template([{"role": "user", "content": prompt(f)}], tokenize=False, add_generation_prompt=True, enable_thinking=False) for f in items]
     enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
     with torch.no_grad():
         ids = model.generate(**enc, max_new_tokens=200, do_sample=temperature > 0, temperature=temperature or None,
