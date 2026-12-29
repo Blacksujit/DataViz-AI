@@ -2,7 +2,21 @@
 import { MONTHS, shortFigure } from "./season.js";
 import { INK, box, caption, clamp, ease, font, layout, sentences, wrap, write } from "./season-render.js";
 
-const AMBER_DIM = "#141828", OFF = "#69708c", SOFT = "#aab0c4";
+const DARK = { sky: "#1b2140", edge: "#07080d", grid: "#8aa0ff", text: "#f4f1ea", cell: "#141828", off: "#69708c", soft: "#aab0c4", bar: "#4350a8", empty: "#1b1f33", step1: "#323b8f", step2: "#5663d6", outline: "#ffffff", onAccent: INK, onStep: "#f4f1ea" };
+export const LIGHT = { sky: "#ffffff", edge: "#eef0f6", grid: "#3b4a9c", text: "#10131f", cell: "#e2e5f0", off: "#6a7090", soft: "#565d7a", bar: "#8b97dc", empty: "#dde0ec", step1: "#c3caf0", step2: "#8b97dc", outline: "#10131f", onAccent: "#ffffff", onStep: "#10131f" };
+let C = DARK; // set at the start of each frame
+
+// Contrast between two #rrggbb colours, as WCAG defines it.
+const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+export const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
+// A brand colour picked for a dark frame is darkened until it can be read on the light one.
+export function readable(accent, on = LIGHT.edge) {
+  let hex = accent;
+  while (contrast(hex, on) < 3) hex = "#" + [1, 3, 5].map((i) => Math.floor(parseInt(hex.slice(i, i + 2), 16) * 0.9).toString(16).padStart(2, "0")).join("");
+  return hex;
+}
 
 export const span = (t, at, dur) => clamp((t - at) / dur);
 // past the target, then settle
@@ -18,11 +32,11 @@ export function beats(line, spokenFor) {
 
 export function backdrop(ctx, w, h, u, t, accent, heat) {
   const bg = ctx.createRadialGradient(w * 0.5, h * 0.3, 0, w * 0.5, h * 0.3, Math.max(w, h) * 0.75);
-  bg.addColorStop(0, "#1b2140");
-  bg.addColorStop(1, "#07080d");
+  bg.addColorStop(0, C.sky);
+  bg.addColorStop(1, C.edge);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#8aa0ff";
+  ctx.strokeStyle = C.grid;
   ctx.lineWidth = 0.1 * u;
   ctx.globalAlpha = 0.05;
   const step = 11 * u, drift = (t * 1.4 * u) % step;
@@ -55,7 +69,7 @@ export function headline(ctx, parts, { x, y, w }, size, t, at, accent) {
       ctx.beginPath();
       ctx.rect(x - size, line - size * 0.95, w + 2 * size, size * 1.22);
       ctx.clip();
-      write(ctx, row, x, line + (1 - p) * size * 1.2, size, { color: hot ? accent : "#f4f1ea", weight: 900, max: w });
+      write(ctx, row, x, line + (1 - p) * size * 1.2, size, { color: hot ? accent : C.text, weight: 900, max: w });
       ctx.restore();
       line += size * 1.02;
     }
@@ -82,11 +96,11 @@ export function calendar(ctx, f, v, u, t, accent, spotAt) {
     const size = pop(span(t, 0.55 + i * 0.05, 0.4)) * (hot ? 1 + 0.16 * pop(spot) : 1);
     if (!size) continue;
     const cx = v.x + (i % cols) * (cw + gap) + cw / 2, cy = v.y + Math.floor(i / cols) * (ch + gap) + ch / 2;
-    const paint = () => box(ctx, cx - (cw * size) / 2, cy - (ch * size) / 2, cw * size, ch * size, 2.6 * u, hot && spot > 0.3 ? accent : AMBER_DIM);
+    const paint = () => box(ctx, cx - (cw * size) / 2, cy - (ch * size) / 2, cw * size, ch * size, 2.6 * u, hot && spot > 0.3 ? accent : C.cell);
     ctx.globalAlpha = hot ? 1 : 1 - 0.65 * ease(spot);
     if (hot && spot > 0.3) glowing(ctx, accent, 7 * u * spot, paint);
     else paint();
-    write(ctx, MONTHS[i].slice(0, 3).toUpperCase(), cx, cy + 1.5 * u, 4.2 * u * Math.min(1, size), { align: "center", color: hot && spot > 0.3 ? INK : OFF });
+    write(ctx, MONTHS[i].slice(0, 3).toUpperCase(), cx, cy + 1.5 * u, 4.2 * u * Math.min(1, size), { align: "center", color: hot && spot > 0.3 ? C.onAccent : C.off });
   }
   ctx.globalAlpha = 1;
 }
@@ -99,13 +113,13 @@ export function bars(ctx, f, v, u, t, accent, heroAt, againAt) {
     const hot = i === f.peak;
     const p = hot ? spring(span(t, heroAt, 1.1)) : ease(span(t, 0.25 + i * 0.06, 0.6));
     const x = v.x + i * slot;
-    const paint = () => box(ctx, x + slot * 0.12, base - height(value) * p, slot * 0.76, height(value) * p, 1.2 * u, hot ? accent : "#4350a8");
+    const paint = () => box(ctx, x + slot * 0.12, base - height(value) * p, slot * 0.76, height(value) * p, 1.2 * u, hot ? accent : C.bar);
     if (!hot) paint();
     else if (p) glowing(ctx, accent, 6 * u * clamp(p), paint);
     if (f.before && f.repeats) {
       const q = ease(span(t, againAt + i * 0.04, 0.5));
       if (q) {
-        ctx.strokeStyle = "#ffffff";
+        ctx.strokeStyle = C.outline;
         ctx.lineWidth = 0.35 * u;
         ctx.globalAlpha = 0.65 * q;
         ctx.setLineDash([1.2 * u, 0.9 * u]);
@@ -114,22 +128,22 @@ export function bars(ctx, f, v, u, t, accent, heroAt, againAt) {
         ctx.globalAlpha = 1;
       }
     }
-    write(ctx, MONTHS[i][0], x + slot / 2, base + 4.5 * u, 3.2 * u, { align: "center", color: hot ? accent : OFF });
+    write(ctx, MONTHS[i][0], x + slot / 2, base + 4.5 * u, 3.2 * u, { align: "center", color: hot ? accent : C.off });
   });
   if (f.before && f.repeats) {
     ctx.globalAlpha = ease(span(t, againAt + 0.4, 0.4));
-    write(ctx, `dashed: ${f.year - 1}`, v.x, v.y, 3.2 * u, { color: SOFT, weight: 600 });
+    write(ctx, `dashed: ${f.year - 1}`, v.x, v.y, 3.2 * u, { color: C.soft, weight: 600 });
     ctx.globalAlpha = 1;
   }
 }
 
-export function pill(ctx, text, x, y, size, u, color, scale, max) {
+export function pill(ctx, text, x, y, size, u, color, scale, max, ink = C.onAccent) {
   if (!scale) return;
   ctx.font = font(size, 900);
   const width = Math.min(max, ctx.measureText(text).width + 8 * u), height = size * 2.1;
   const cx = x + width / 2, cy = y + height / 2;
   box(ctx, cx - (width * scale) / 2, cy - (height * scale) / 2, width * scale, height * scale, height, color);
-  write(ctx, text, cx, cy + size * 0.36 * scale, size * scale, { align: "center", color: INK, weight: 900, max: (width - 6 * u) * scale });
+  write(ctx, text, cx, cy + size * 0.36 * scale, size * scale, { align: "center", color: ink, weight: 900, max: (width - 6 * u) * scale });
 }
 
 function waffle(ctx, f, v, u, t, accent, fillAt) {
@@ -138,7 +152,7 @@ function waffle(ctx, f, v, u, t, accent, fillAt) {
   for (let i = 0; i < 100; i++) {
     const s = pop(span(t, 0.3 + i * 0.005, 0.3));
     const cell = gap * 0.84 * s, cx = x + (i % 10) * gap + gap * 0.42, cy = v.y + Math.floor(i / 10) * gap + gap * 0.42;
-    if (s) box(ctx, cx - cell / 2, cy - cell / 2, cell, cell, gap * 0.18, i < lit ? accent : "#1b1f33");
+    if (s) box(ctx, cx - cell / 2, cy - cell / 2, cell, cell, gap * 0.18, i < lit ? accent : C.empty);
   }
 }
 
@@ -150,14 +164,16 @@ function stairs(ctx, f, v, u, t, accent, at) {
     const hot = from + i === f.peak;
     const height = (value / max) * (v.h - 2 * u) * pop(span(t, at + i * 0.35, 0.55));
     const x = left + i * (width + gap), y = v.y + v.h - height;
-    const paint = () => box(ctx, x, y, width, height, 2.4 * u, hot ? accent : i ? "#5663d6" : "#323b8f");
+    const paint = () => box(ctx, x, y, width, height, 2.4 * u, hot ? accent : i ? C.step2 : C.step1);
     if (hot) glowing(ctx, accent, 6 * u * clamp(height / v.h), paint);
     else paint();
-    if (height > 7 * u) write(ctx, MONTHS[from + i].slice(0, 3).toUpperCase(), x + width / 2, y + 5.5 * u, 4 * u, { align: "center", weight: 900, color: hot ? INK : "#f4f1ea" });
+    if (height > 7 * u) write(ctx, MONTHS[from + i].slice(0, 3).toUpperCase(), x + width / 2, y + 5.5 * u, 4 * u, { align: "center", weight: 900, color: hot ? C.onAccent : C.onStep });
   });
 }
 
-export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
+export function drawSeason(ctx, f, scene, t, { accent: chosen, brand, w, h, light = false }) {
+  C = light ? LIGHT : DARK;
+  const accent = light ? readable(chosen) : chosen;
   const { u, head, viz } = layout(w, h);
   const spoken = scene.spokenFor ?? scene.seconds - 0.6, at = beats(scene.voice, spoken);
   const wide = w > h, low = w === h ? 7 * u : 0;
@@ -193,7 +209,7 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
     const cta = brand.cta?.trim() || "See your own peak month";
     ctx.font = font(4.4 * u, 900);
     const width = Math.min(viz.w, ctx.measureText(cta).width + 8 * u);
-    pill(ctx, cta, viz.x + (viz.w - width) / 2, tall.y + tall.h + 3 * u, 4.4 * u, u, "#f4f1ea", pop(span(t, at[1] ?? 2.2, 0.5)), viz.w);
+    pill(ctx, cta, viz.x + (viz.w - width) / 2, tall.y + tall.h + 3 * u, 4.4 * u, u, C.text, pop(span(t, at[1] ?? 2.2, 0.5)), viz.w, C.edge);
     if (brand.logo) {
       const s = Math.min((22 * u) / brand.logo.width, (9 * u) / brand.logo.height);
       ctx.drawImage(brand.logo, head.x, head.y - 24 * u, brand.logo.width * s, brand.logo.height * s);
@@ -205,4 +221,11 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
     ctx.fillStyle = accent;
     ctx.fillRect(0, 0, w, h * (1 - ease(t / 0.35)));
   }
+}
+
+// The same motion on a light frame, for brands and feeds where a dark video looks heavy.
+// The cinematic style borrows this file's helpers, so the palette goes back to dark afterwards.
+export function drawDaylight(ctx, f, scene, t, options) {
+  try { drawSeason(ctx, f, scene, t, { ...options, light: true }); }
+  finally { C = DARK; }
 }

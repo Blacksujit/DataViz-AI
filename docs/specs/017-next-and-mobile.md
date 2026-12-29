@@ -1,6 +1,6 @@
 # 017 · Next.js front end, phones first
 
-Status: in progress on branch `next`. The live site stays on the Vite build until this is approved.
+Status: steps 1 to 4 are live (2026-12-30). Offline use and the Android package are not started.
 
 ## Why
 Most of the videos are for phones, and the people who post them work on phones.

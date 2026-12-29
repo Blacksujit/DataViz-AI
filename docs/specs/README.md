@@ -22,5 +22,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [015 Goal and learning loop](015-goal-and-plan.md) | Active |
 | [016 Motion design](016-motion-design.md) | In progress |
 | [017 Next.js and phones](017-next-and-mobile.md) | Web app shipped; phone app not started |
+| [018 Voice and Daylight](018-voice-and-daylight.md) | Built; listening test not run |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.

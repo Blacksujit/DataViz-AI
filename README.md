@@ -44,7 +44,7 @@ coding model passed **0 of 16** programs. That is why code draws the video today
 
 - **Drop in a CSV or Excel file.** If the columns are unfamiliar, you point at the date and the amount.
 - **It finds the story.** Best month, how far above the others it was, whether it happened the year before, and what sold most.
-- **Three video styles**, previewed with your own figures before you edit.
+- **Four video styles**, one of them light,, previewed with your own figures before you edit.
 - **You control it.** Script, voice, music, colour, logo and scene length. A figure that is not in your data blocks the export.
 - **Music made from your numbers**, plus an AI voice-over that runs in your browser.
 - **Ready to post.** 9:16, 1:1 or 16:9 video, a PNG infographic and a caption.
@@ -56,7 +56,7 @@ coding model passed **0 of 16** programs. That is why code draws the video today
 </div>
 
 <details>
-<summary><b>See the three styles</b> (top to bottom: Cinematic, Kinetic, Classic)</summary>
+<summary><b>See three of the styles</b> (top to bottom: Cinematic, Kinetic, Classic)</summary>
 <br>
 <img src="docs/images/styles.png" width="600" alt="Four scenes in each of the three styles">
 </details>
@@ -95,7 +95,7 @@ flowchart LR
     IN --> SF[season.js<br/>sales-year facts and script]
     S --> P[ad.js<br/>scene plan]
     SF --> P
-    P --> R[canvas renderers<br/>three sales-year styles]
+    P --> R[canvas renderers<br/>four sales-year styles]
     PH[Your photo] --> R
     P --> TTS[Kokoro-82M<br/>voice in a web worker]
     SF --> M[mixer.js<br/>music composed from your numbers]
@@ -170,14 +170,14 @@ Runs from 29 December 2026, all on free GPUs. Full numbers: [docs/NOTEBOOKS.md](
 **Working today**
 
 - [x] Sales-year story from CSV or Excel, with a column picker
-- [x] Three styles, editor, saved brand, caption and export
+- [x] Four styles, editor, saved brand, caption and export
 - [x] Voice-over and music composed from the data
 
 **Next** (help welcome)
 
 - [ ] Generated backing tracks as a music option
-- [ ] More styles, including a light one
-- [ ] A more natural voice, and more languages
+- [ ] More styles
+- [ ] A listening test for the voice, and more languages
 - [ ] Install on a phone and work offline
 - [ ] Save and reopen past videos
 - [ ] Stories for other patterns: steady growth, a falling quarter, a new best seller

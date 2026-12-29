@@ -47,7 +47,7 @@ export function useStudio() {
   const stopper = useRef(null);
 
   const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, color: draft.color, logo, backdrop, product, captions: draft.captions };
-  const key = (scenes) => JSON.stringify([draft.voice, scenes.map((s) => s.voice)]);
+  const key = (scenes) => JSON.stringify([draft.voice, draft.pace, scenes.map((s) => s.voice)]);
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
     if (clips && draft.voice && clips.key === key(scenes)) scenes.forEach((s, i) => { s.spokenFor = clips.list[i].duration; s.seconds = Math.max(s.seconds, s.spokenFor + 0.6); });
@@ -84,7 +84,7 @@ export function useStudio() {
     let id, shown = 0;
     const loop = (now) => {
       const c = clock.current;
-      if (c.playing) c.at = ((now - c.began) / 1000) % (total + 1);
+      if (c.playing) c.at = Math.max(0, (now - c.began) / 1000) % (total + 1); // a frame can be stamped just before play was pressed
       const t = Math.min(c.at, total);
       drawAd(ctx, story, scenes, draft.theme, brand, t);
       if (now - shown > 100) { shown = now; setTime(t); }
@@ -124,7 +124,7 @@ export function useStudio() {
     if (!draft.voice) return { list: null, planned };
     let clips = voices;
     if (!clips || clips.key !== key(planned)) {
-      clips = { key: key(planned), list: await synthesize(planned.map((s) => speakable(s.voice)), draft.voice, say) };
+      clips = { key: key(planned), list: await synthesize(planned.map((s) => speakable(s.voice)), draft.voice, say, draft.pace) };
       setVoices(clips);
     }
     return { list: clips.list, planned: fitVoice(planned, clips) };

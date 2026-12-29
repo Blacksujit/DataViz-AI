@@ -55,7 +55,7 @@ export default function Editor({ s, restart }) {
               const from = adLength(s.scenes.slice(0, i));
               const current = s.time >= from && s.time < from + scene.seconds;
               return (
-                <li key={scene.type} className="min-w-0 flex-1 sm:min-w-24">
+                <li key={scene.type} className="min-w-0 flex-1 sm:min-w-20">
                   <button type="button" disabled={busy} aria-current={current || undefined} onClick={() => s.seek(from + Math.min(1.8, scene.seconds - 0.1))}
                     className={"flex w-full items-center gap-2 sm:flex-col sm:gap-1 sm:text-center rounded-md border bg-card p-1.5 text-left [&_canvas]:hidden [&_canvas]:h-11 [&_canvas]:w-auto [&_canvas]:rounded-sm sm:[&_canvas]:block " + (current ? "ring-2 ring-primary" : "")}>
                     <Frame story={story} scenes={s.scenes} index={i} format={draft.format} theme={draft.theme} brand={brand} />

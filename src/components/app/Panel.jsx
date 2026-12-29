@@ -88,7 +88,8 @@ function Sound({ s }) {
   const change = (patch) => set({ sound: { ...sound, ...patch } });
   return (
     <>
-      <Pick label="Voice" value={draft.voice} disabled={busy} onChange={(voice) => set({ voice })} options={[["af_heart", "Heart (female, US)"], ["am_michael", "Michael (male, US)"], ["bf_emma", "Emma (female, UK)"], ["", "No voice"]]} />
+      <Pick label="Voice" value={draft.voice} disabled={busy} onChange={(voice) => set({ voice })} options={[["af_heart", "Heart (female, US)"], ["am_michael", "Michael (male, US)"], ["bf_emma", "Emma (female, UK)"], ["af_bella", "Bella (female, US)"], ["am_fenrir", "Fenrir (male, US)"], ["", "No voice"]]} />
+      {draft.voice && <Pick label="Pace" value={String(draft.pace ?? 1)} disabled={busy} onChange={(pace) => set({ pace: Number(pace) })} options={[["0.9", "Calm"], ["1", "Normal"], ["1.12", "Brisk"]]} />}
       {draft.voice && <p className="text-xs text-muted-foreground">The first play downloads the voice once: about 330 MB with a graphics chip, 90 MB without.</p>}
       <Toggle label="Captions" checked={draft.captions} disabled={busy} onChange={(captions) => set({ captions })} />
       <Toggle label="Music" checked={draft.music} disabled={busy} onChange={(music) => set({ music })} />

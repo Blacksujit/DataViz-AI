@@ -172,6 +172,9 @@ export function unknownFigures(line, f) {
   return found(line).filter((n) => !known.has(n));
 }
 
+// One clip per sentence leaves a breath between ideas. A dot inside a number is not an end.
+export const spoken = (line) => line.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+
 // The voice model reads "1.09M" badly, so it is given words.
 export const speakable = (s) => s
   .replace(/([$₹€£])(\d[\d,.]*)\s?([KMB])?\b/g, (_, c, n, k) => `${n}${k ?? ""} ${{ $: "dollars", "₹": "rupees", "€": "euros", "£": "pounds" }[c]}`)

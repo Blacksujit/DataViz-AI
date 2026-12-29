@@ -6,20 +6,21 @@ let samples;
 // call before playing; without the recordings the mixer falls back to synthesised instruments
 export const loadInstruments = async () => { try { samples ??= await loadSamples(); } catch {} };
 let worker, context;
-const spoken = new Map(); // voice + line -> clip, so editing one line regenerates only that line
+const spoken = new Map(); // voice + pace + line -> clip, so editing one line regenerates only that line
 
 export const audioContext = () => (context ??= new AudioContext());
 
-export async function synthesize(lines, voice, onStatus) {
-  const missing = lines.filter((line) => !spoken.has(`${voice}|${line}`));
+export async function synthesize(lines, voice, onStatus, speed = 1) {
+  const id = (line) => `${voice}|${speed}|${line}`;
+  const missing = lines.filter((line) => !spoken.has(id(line)));
   if (missing.length) {
-    const clips = await generate(missing, voice, onStatus);
-    missing.forEach((line, i) => spoken.set(`${voice}|${line}`, clips[i]));
+    const clips = await generate(missing, voice, speed, onStatus);
+    missing.forEach((line, i) => spoken.set(id(line), clips[i]));
   }
-  return lines.map((line) => spoken.get(`${voice}|${line}`));
+  return lines.map((line) => spoken.get(id(line)));
 }
 
-function generate(lines, voice, onStatus) {
+function generate(lines, voice, speed, onStatus) {
   worker ??= new Worker(new URL("./tts-worker.js", import.meta.url), { type: "module" });
   return new Promise((resolve, reject) => {
     const fail = (message) => {
@@ -37,7 +38,7 @@ function generate(lines, voice, onStatus) {
         return buffer;
       }));
     };
-    worker.postMessage({ lines, voice });
+    worker.postMessage({ lines, voice, speed });
   });
 }
 

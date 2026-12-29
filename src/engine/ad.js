@@ -3,7 +3,7 @@ import { fmt, tween } from "./story.js";
 import { coverRect } from "./backdrop.js";
 import { planSeason } from "./season.js";
 import { drawSeason as cinematic } from "./season-cinematic.js";
-import { drawSeason as kinetic } from "./season-kinetic.js";
+import { drawSeason as kinetic, drawDaylight } from "./season-kinetic.js";
 import { drawSeason as classic } from "./season-render.js";
 import { pulseAt } from "./mixer.js";
 import { CHARTS, THEMES, background, block, fit, ease, font } from "./render.js";
@@ -138,8 +138,8 @@ function product(ctx, image, { w, h, unit, scene, t }) {
   ctx.restore();
 }
 
-// three ready-made styles for the sales-year story; the first is the default
-export const SEASON_STYLES = { cinematic: ["Cinematic", cinematic, "Particles"], kinetic: ["Kinetic", kinetic, "Clean motion"], classic: ["Classic", classic, "Simple"] };
+// ready-made styles for the sales-year story; the first is the default
+export const SEASON_STYLES = { cinematic: ["Cinematic", cinematic, "Particles"], kinetic: ["Kinetic", kinetic, "Clean motion"], classic: ["Classic", classic, "Simple"], daylight: ["Daylight", drawDaylight, "Light"] };
 
 export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const { theme, accent } = brandTheme(themeName, brand.color);
