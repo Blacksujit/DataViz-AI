@@ -106,7 +106,7 @@ export function StyleStep({ s, next }) {
           <option value="af_heart">Heart (female, US)</option><option value="am_michael">Michael (male, US)</option><option value="bf_emma">Emma (female, UK)</option><option value="">No voice</option>
         </select>
       </label>
-      <small className="muted">The voice runs on your device. The first play downloads about 90 MB.</small>
+      <small className="muted">The voice runs on your device. The first play downloads the model once: about 330 MB with a graphics chip, 90 MB without.</small>
       <label className="check"><input type="checkbox" checked={draft.music} disabled={busy} onChange={(e) => set({ music: e.target.checked })} /> Music under the voice</label>
       <label className="check"><input type="checkbox" checked={draft.captions} disabled={busy} onChange={(e) => set({ captions: e.target.checked })} /> Captions</label>
       <button type="button" disabled={busy} onClick={s.play}>Play with sound</button>

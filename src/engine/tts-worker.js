@@ -7,7 +7,11 @@ onmessage = async ({ data: { lines, voice } }) => {
   try {
     if (!model) {
       postMessage({ status: "Downloading the voice model (about 90 MB, first time only)…" });
-      model = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "q8", device: "wasm" });
+      // the graphics chip is many times faster but needs the full-precision weights (about 330 MB)
+      const gpu = await navigator.gpu?.requestAdapter().catch(() => null);
+      if (gpu) postMessage({ status: "Downloading the voice model for your graphics chip (about 330 MB, first time only)…" });
+      const load = (device, dtype) => KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { device, dtype });
+      model = gpu ? await load("webgpu", "fp32").catch(() => load("wasm", "q8")) : await load("wasm", "q8");
     }
     const clips = [];
     for (const [i, line] of lines.entries()) {
