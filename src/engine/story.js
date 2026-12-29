@@ -119,8 +119,43 @@ function summarise(header, body, numeric) {
   return { items, unit, name, time, summary: `${name} by ${readable(header[group]).toLowerCase()}, ${body.length.toLocaleString("en")} rows added up` };
 }
 
+// Statistical exports write periods as 2011.06, which looks like a number, and keep the scale in its own column.
+const PERIOD = /^(?:19|20)\d\d\.(?:0[1-9]|1[0-2])$/;
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function parsePeriods(header, body) {
+  const col = header.findIndex((_, i) => {
+    const cells = body.map((r) => r[i]).filter(Boolean);
+    return cells.length >= body.length * 0.9 && cells.every((c) => PERIOD.test(c));
+  });
+  if (col < 0) return null;
+  const value = header.findIndex((h) => /(^|_|\s)value$/i.test(h));
+  if (value < 0) return null;
+  if (new Set(body.map((r) => r[col])).size < body.length)
+    throw new Error("Each period is on several rows, so this file mixes several series. Keep the rows for one series and add it again.");
+  const scale = header.findIndex((h) => /^magnitude$/i.test(h));
+  const items = body
+    .map((r) => {
+      const v = toNumber(r[value] ?? "");
+      const [year, month] = String(r[col]).split(".");
+      return { order: r[col], label: `${SHORT_MONTHS[month - 1]} ${year}`, value: v === null ? null : v * 10 ** Number(r[scale] || 0) };
+    })
+    .filter((d) => d.value !== null)
+    .sort((a, b) => a.order.localeCompare(b.order))
+    .map(({ label, value }) => ({ label, value }));
+  const titles = header.map((h, i) => (/series.?title/i.test(h) && new Set(body.map((r) => r[i])).size === 1 ? body[0][i] : "")).filter(Boolean);
+  // start on the same month as the latest figure, so the change shown is not just the season
+  const last = items.at(-1)?.label.slice(0, 3);
+  const from = items.findIndex((d, i) => i >= items.length - 24 && d.label.startsWith(last));
+  const window = from >= 0 && from < items.length - 1 ? items.slice(from) : items;
+  const summary = `${window[0]?.label} to ${window.at(-1)?.label}`;
+  return { items: window, unit: "", name: titles.slice(0, 2).join(", ") || readable(header[value]), time: true, summary };
+}
+
 function parseTable(rows) {
   const [header, ...body] = rows;
+  const periods = parsePeriods(header, body);
+  if (periods) return periods;
   // "1.200,50": a column whose commas are all followed by one or two digits uses the comma as its decimal mark
   header.forEach((_, i) => {
     const cells = body.map((r) => r[i] ?? "").filter((c) => c.includes(","));

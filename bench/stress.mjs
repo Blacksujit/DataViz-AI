@@ -48,12 +48,20 @@ const cases = {
 };
 cases["monthly summary, Jan-2025"] = [cases["monthly summary, Jan-2025"], truth(orders.filter((o) => o.item === "Bike"))];
 
+// statistical exports: periods such as 2025.06, the scale in its own column, one series or many
+const periods = (ref, scale) => [2024, 2025].flatMap((y) => ["03", "06", "09", "12"].map((m, q) => `${ref},${y}.${m},${100 + q * 10 + (y - 2024)},${scale}`));
+const stats = (lines) => ["Series_reference,Period,Data_value,Magnitude", ...lines].join("\n");
+cases["periods, figures in millions"] = [stats(periods("A", 6)), (story) => story?.items.at(-1).value === 131e6 && story.items[0].label === "Dec 2024"];
+cases["several series mixed"] = [stats([...periods("A", 0), ...periods("B", 0)]), (story, error) => /several series/.test(error ?? "")];
+
 const results = Object.entries(cases).map(([name, spec]) => {
   const [text, want] = Array.isArray(spec) ? spec : [spec, truth(orders)];
-  let season, error;
-  try { season = buildStory(text).season; } catch (e) { error = e.message; }
+  let story, error;
+  try { story = buildStory(text); } catch (e) { error = e.message; }
+  const season = story?.season;
   let outcome;
-  if (want === "error") outcome = error && /day\/month|currency/.test(error) ? "pass" : "wrong";
+  if (typeof want === "function") outcome = want(story, error) ? "pass" : "wrong";
+  else if (want === "error") outcome = error && /day\/month|currency/.test(error) ? "pass" : "wrong";
   else if (want === "refuse") outcome = season ? "wrong" : "pass";
   else if (!season) outcome = "no story";
   else outcome = season.year === want.year && season.peak === want.peak && Math.abs(season.value - want.value) < 0.01 ? "pass" : "wrong";
