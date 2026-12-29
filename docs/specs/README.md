@@ -15,5 +15,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [008 Data-locked generation](008-data-locked-generation.md) | Plan; probe next |
 | [009](009-benchmarks-and-roadmap.md) | Benchmarks and roadmap | Track A run; B to D pending |
 | [010](010-story-director.md) | Story director: code-writing model for data ads | Plan |
+| [011](011-who-pays.md) | Buyers, their needs, and the voice pipeline | Hypothesis |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
