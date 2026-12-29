@@ -24,5 +24,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [017 Next.js and phones](017-next-and-mobile.md) | Web app shipped; phone app not started |
 | [018 Voice and Daylight](018-voice-and-daylight.md) | Built; listening test not run |
 | [019 Trends, saved videos, offline](019-trends-and-saved.md) | Built; real phones untested |
+| [020 Smaller models on the phone](020-on-device.md) | Plan; phone voice download built |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.

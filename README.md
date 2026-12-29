@@ -211,7 +211,7 @@ Runs from 29 December 2026, all on free GPUs. Full numbers: [docs/NOTEBOOKS.md](
 ## Limitations
 
 - The full story needs at least one calendar year and a month that stands out.
-- The AI voice downloads 90 to 330 MB on first use and sounds flat on some lines.
+- The AI voice downloads about 92 MB on phones and up to 330 MB on computers on first use and sounds flat on some lines.
 - Trained models are not in the app yet.
 - Not tested on a range of real phones or real business exports.
 
