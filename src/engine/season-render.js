@@ -167,6 +167,7 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
 
   const kicker = (text) => write(ctx, text.toUpperCase(), head.x, head.y - 11 * u, 3.4 * u, { color: accent, max: head.w });
   const wide = w > h;
+  const low = w === h ? 7 * u : 0; // square frames: keep charts above the caption
   if (scene.type === "season-hook") {
     kicker(brand.name ? `${brand.name} · ${f.year}` : `Your ${f.year} sales`);
     title(ctx, [["One month"], ["carries it.", true]], head, 10 * u, t, accent);
@@ -182,13 +183,13 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
     box(ctx, head.x, head.y + 10 * u, width, 7.5 * u, 4 * u, accent);
     write(ctx, note, head.x + 3 * u, head.y + 15 * u, 3.8 * u, { color: INK, max: width - 6 * u });
     ctx.globalAlpha = 1;
-    bars(ctx, f, wide ? viz : { ...viz, y: viz.y + 2 * u, h: viz.h - (w === h ? 7 * u : 0) }, u, t, accent);
+    bars(ctx, f, wide ? viz : { ...viz, y: viz.y + 2 * u, h: viz.h - low }, u, t, accent);
   } else if (scene.type === "season-share") {
     kicker(f.category.name.replace(/productline/i, "product line").replace(/_/g, " "));
     write(ctx, `${Math.round(f.category.share * ease((t - 0.6) / 1.6))}%`, head.x, head.y + 6 * u, 18 * u, { color: accent });
     title(ctx, [[`of all sales come from ${f.category.top}.`]], { ...head, y: head.y + 14 * u }, 5.4 * u, t, accent);
     const top = wide ? viz.y : viz.y + 6 * u;
-    waffle(ctx, f, { ...viz, y: top, h: viz.h - (top - viz.y) }, u, t, accent);
+    waffle(ctx, f, { ...viz, y: top, h: viz.h - (top - viz.y) - low }, u, t, accent);
   } else {
     kicker(`Next ${MONTHS[f.peak]}`);
     title(ctx, [["Be ready by"], [`${MONTHS[(f.peak + 11) % 12]}.`, true]], head, 9 * u, t, accent);

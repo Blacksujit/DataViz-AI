@@ -16,9 +16,10 @@ Order: A and B now. C starts now that its checkers run on the shipped scenes. D 
 ## Track C checkers (`src/engine/checks.js`)
 A scene is canvas drawing code. It draws on a recorder, so no pixels are rendered and one scene scores in
 milliseconds on a CPU. Rules: figures come from the data, text stays in frame, is large enough, has contrast and
-does not overlap, bars are to scale, and something moves. The share of rules passed is the reward. Text width is
+does not overlap, no shape is hidden, bars are to scale, and something moves. The share of rules passed is the reward. Text width is
 estimated, not measured from the font. This replaces HTML and GSAP in spec 010 as the first target for the model.
-On its first run it found captions covering the month labels in the 1:1 video, now fixed.
+On its first run it found captions covering the month labels in the 1:1 video. Looking at the frames then showed a hidden part of the
+share grid, which added the hidden-shape rule. Both are fixed.
 
 ## What the tests do not measure yet
 - Whether a passing script is *good*. Track A needs blind preference on pairs of scripts.

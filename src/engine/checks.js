@@ -79,10 +79,14 @@ export function checkScene(draw, { w, h, seconds, facts, series }) {
   end.texts.forEach((a, i) => end.texts.slice(i + 1).forEach((b) => {
     if (overlap(a, b) > 0.08 * Math.min(a.w * a.h, b.w * b.h)) fail("text_overlap", `"${a.text}" and "${b.text}"`);
   }));
+  // a much larger shape drawn later over a small one hides it: a caption over the chart, say
+  const area = (b) => b.w * b.h;
+  const hidden = end.boxes.filter((a, i) => end.boxes.slice(i + 1).some((b) => area(b) > 6 * area(a) && overlap(a, b) > 0.25 * area(a)));
+  if (hidden.length) fail("shape_hidden", `${hidden.length} shapes are covered by a later one`);
   if (series && !chartsValues(end.boxes, series)) fail("chart_not_to_scale", "no bars in proportion to the data");
   const shape = (r) => JSON.stringify([r.texts.map((t) => [t.text, Math.round(t.y)]), r.boxes.map((b) => [Math.round(b.x), Math.round(b.h)])]);
   if (shape(at(0.4)) === shape(end)) fail("no_motion", "the frame at 0.4s matches the last frame");
   return failures;
 }
 
-export const score = (failures, rules = 7) => 1 - new Set(failures.map((f) => f.rule)).size / rules;
+export const score = (failures, rules = 8) => 1 - new Set(failures.map((f) => f.rule)).size / rules;
