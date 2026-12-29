@@ -132,10 +132,10 @@ function flyer(ctx, from, to, p, size, color, bend) {
   ctx.globalAlpha = 1;
 }
 
-export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
+export function drawSeason(ctx, f, scene, t, { accent, brand, w, h, pulse = 0 }) {
   const l = layoutFor(w, h), { u, head, viz } = l;
   const spoken = scene.spokenFor ?? scene.seconds - 0.6, at = beats(scene.voice, spoken);
-  backdrop(ctx, w, h, u, t, accent, scene.type === "season-peak" ? ease(span(t, 0.6, 0.4)) : 0.35);
+  backdrop(ctx, w, h, u, t, accent, scene.type === "season-peak" ? ease(span(t, 0.6, 0.4)) : 0.35 + 0.4 * pulse); // the glow hits with the kick drum
 
   dust(ctx, w, h, u, t, accent);
 

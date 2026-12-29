@@ -1,4 +1,5 @@
-// Narration (Kokoro-82M, runs in the browser) and a synthesized music bed. No files are uploaded.
+// Narration (Kokoro-82M, runs in the browser) and music composed from the data by the mixer. No files are uploaded.
+import { mix } from "./mixer.js";
 let worker, context;
 const spoken = new Map(); // voice + line -> clip, so editing one line regenerates only that line
 
@@ -36,7 +37,7 @@ function generate(lines, voice, onStatus) {
 }
 
 // Schedules music and narration; returns the audio track for recording and a stop function.
-export function playSoundtrack(scenes, voices, { music = true, audible = true } = {}) {
+export function playSoundtrack(scenes, voices, { music = true, audible = true, data } = {}) {
   const ac = audioContext();
   ac.resume();
   const master = ac.createGain();
@@ -47,25 +48,17 @@ export function playSoundtrack(scenes, voices, { music = true, audible = true } 
   bed.connect(master);
   const nodes = [];
   const t0 = ac.currentTime + 0.05;
-  const total = scenes.reduce((sum, s) => sum + s.seconds, 0);
-  if (music) {
-    const chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
-    const level = 0.055;
-    for (let bar = 0; bar * 2 < total; bar++) {
-      for (const [n, freq] of chords[bar % chords.length].entries()) {
-        const osc = ac.createOscillator(), gain = ac.createGain();
-        const at = t0 + bar * 2, end = t0 + Math.min(total, bar * 2 + 2);
-        osc.type = n ? "sine" : "triangle";
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0, at);
-        gain.gain.linearRampToValueAtTime(level, at + 0.15);
-        gain.gain.linearRampToValueAtTime(0, end);
-        osc.connect(gain).connect(bed);
-        osc.start(at);
-        osc.stop(end);
-        nodes.push(osc);
-      }
-    }
+  if (music && data) {
+    // the studio's pictures have their own timing, so it takes the music without the style 2 effects
+    const { left, right, rate } = mix(scenes, data, { effects: false });
+    const buffer = ac.createBuffer(2, left.length, rate), src = ac.createBufferSource(), level = ac.createGain();
+    buffer.copyToChannel(left, 0);
+    buffer.copyToChannel(right, 1);
+    src.buffer = buffer;
+    level.gain.value = 0.5;
+    src.connect(level).connect(bed);
+    src.start(t0);
+    nodes.push(src);
   }
   let start = 0;
   scenes.forEach((scene, i) => {

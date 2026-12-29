@@ -50,8 +50,20 @@ checker; a vision model ranks contact sheets against a written rubric (one focal
 nothing covered); keep the best and vary again. The owner picks between finalists now and then, and those picks test
 whether the model's ranking can be trusted. The picks and renders are our own training data.
 
-## Sound
-`src/engine/sfx.js` synthesises a whoosh on each cut, a low hit on each landing and ticks under counts.
+## Sound: the DJ mixer
+`src/engine/mixer.js` composes a track per dataset. `src/engine/sfx.js` supplies the effects. All synthesised.
+
+| From the data | In the music |
+|---|---|
+| each value in the series | one melody note, higher for more |
+| peak over median | tempo, 92 to 126 bpm |
+| year up or down on the one before | major or minor |
+| total | key |
+
+Scenes set the arrangement: sparse opening, drums from the second scene, busiest last scene, a riser into each cut.
+The music pumps around the kick, drops under the voice, and the backdrop glow follows the beat.
+
+Not yet done: listening test by the owner; a browser check of the studio path; style 2 pictures in the studio.
 
 ## Outside models and code
 | Source | Licence | What we take |

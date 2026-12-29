@@ -96,6 +96,9 @@ export function useStudio() {
     return true;
   }
 
+  // the numbers the mixer turns into music
+  const series = () => (story.season ? { values: story.season.months, before: story.season.before } : { values: story.items.map((d) => d.value) });
+
   // A browser keeps audio off until a real click, which would cut the recording short.
   async function startAudio() {
     const ac = audioContext();
@@ -123,7 +126,7 @@ export function useStudio() {
   const play = () => run(async () => {
     await startAudio();
     const { list, planned } = await narrated();
-    sound.current = playSoundtrack(planned, list, { music: draft.music });
+    sound.current = playSoundtrack(planned, list, { music: draft.music, data: series() });
     say("Playing.");
     resume(0);
   });
@@ -135,7 +138,7 @@ export function useStudio() {
     say(`Recording ${Math.round(seconds)} seconds. Keep this tab open and visible.`);
     let track;
     if (list || draft.music) {
-      sound.current = playSoundtrack(planned, list, { music: draft.music });
+      sound.current = playSoundtrack(planned, list, { music: draft.music, data: series() });
       track = sound.current.track;
     }
     setProgress(0);
