@@ -134,9 +134,9 @@ The screens are in `src/components/app`.
 - Don't show model names or parse details.
 
 ## Status and next steps
-Working on branch `next`: landing, upload, findings, editor, export, ready and pricing, wired to the engine. Not deployed.
+Live at dataviz-ai-sujit.fly.dev: landing, upload, findings with a style picker, editor, export, ready and pricing.
 The previous studio stays at `/classic` until the new one is proven, then gets removed.
-My videos, saved brand kits and accounts are not built, so they are not in the menu.
+The brand name, colour and logo are saved on the device. My videos and accounts are not built, so they are not in the menu.
 Export has no cancel button, because the recorder cannot be stopped yet.
 
 Done when a person who has never seen it goes from file to shared video on their own phone without help.
