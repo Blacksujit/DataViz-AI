@@ -39,5 +39,11 @@ It does not measure whether the copy is good. In five samples some lines read ba
 
 The weights are in a private Hugging Face repo. The app does not use them.
 
+**Next run: hook styles (plan, 2026-12-29).** Cause of the repetition: every example asks for the same kind of
+hook, and greedy decoding picks the commonest one. Each brief now asks for one of four styles (statement,
+question, number first, comparison), given to the teacher and the student alike; samples that ignore the
+style are dropped. Same data split and test set. **Keep the new model if** distinct hooks exceed 60% and all
+`eval.py` checks stay at 95% or more.
+
 **Acceptance:** on held-out briefs, zero invented figures (`numbersAreGrounded`), and people prefer
 its hooks to the rule-based ones.
