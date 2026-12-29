@@ -39,6 +39,17 @@ Review of style 1: every cut moves upward. Style 2 makes each cut different and 
 Headlines also differ by scene: drop in from close, or cross from both sides. The variety goal came from reading the
 transition and motion lists of Opus Motion Library (MIT). No code from it is copied.
 
+## Iteration 2 of style 2
+Chosen as the lead style. Added: sales raining into the peak bar, run-up columns built from falling bricks, specks at
+three depths, style 1's rising headline. Fixed: on a phone, app buttons cover about the top 220 and bottom 320 px of a
+1080 x 1920 frame, so captions and charts now sit inside that.
+
+## Design critic loop (planned, not built)
+Tuning by eye does not scale. Loop: render many variants of one scene from our own code; drop any that fail the
+checker; a vision model ranks contact sheets against a written rubric (one focal point, readable, the eye is led,
+nothing covered); keep the best and vary again. The owner picks between finalists now and then, and those picks test
+whether the model's ranking can be trusted. The picks and renders are our own training data.
+
 ## Gates
 1. `node bench/run.mjs src/engine/season-kinetic.js` passes every scene.
 2. The owner prefers it to the current style. Only then does the studio use it.

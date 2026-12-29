@@ -45,7 +45,7 @@ export function kicker(ctx, text, head, u, t, accent) {
 }
 
 // Lines rise out of a hidden strip, one after another.
-function headline(ctx, parts, { x, y, w }, size, t, at, accent) {
+export function headline(ctx, parts, { x, y, w }, size, t, at, accent) {
   let line = y, i = 0;
   for (const [text, hot] of parts) {
     ctx.font = font(size, 900);
@@ -100,8 +100,8 @@ export function bars(ctx, f, v, u, t, accent, heroAt, againAt) {
     const p = hot ? spring(span(t, heroAt, 1.1)) : ease(span(t, 0.25 + i * 0.06, 0.6));
     const x = v.x + i * slot;
     const paint = () => box(ctx, x + slot * 0.12, base - height(value) * p, slot * 0.76, height(value) * p, 1.2 * u, hot ? accent : "#4350a8");
-    if (hot) glowing(ctx, accent, 6 * u * clamp(p), paint);
-    else paint();
+    if (!hot) paint();
+    else if (p) glowing(ctx, accent, 6 * u * clamp(p), paint);
     if (f.before && f.repeats) {
       const q = ease(span(t, againAt + i * 0.04, 0.5));
       if (q) {
