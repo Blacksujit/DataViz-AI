@@ -1,5 +1,10 @@
 // Narration (Kokoro-82M, runs in the browser) and music composed from the data by the mixer. No files are uploaded.
 import { mix } from "./mixer.js";
+import { loadSamples } from "./samples.js";
+
+let samples;
+// call before playing; without the recordings the mixer falls back to synthesised instruments
+export const loadInstruments = async () => { try { samples ??= await loadSamples(); } catch {} };
 let worker, context;
 const spoken = new Map(); // voice + line -> clip, so editing one line regenerates only that line
 
@@ -50,7 +55,7 @@ export function playSoundtrack(scenes, voices, { music = true, audible = true, d
   const t0 = ac.currentTime + 0.05;
   if (music && data) {
     // the studio's pictures have their own timing, so it takes the music without the style 2 effects
-    const { left, right, rate } = mix(scenes, data, { effects: false });
+    const { left, right, rate } = mix(scenes, data, { effects: false, samples });
     const buffer = ac.createBuffer(2, left.length, rate), src = ac.createBufferSource(), level = ac.createGain();
     buffer.copyToChannel(left, 0);
     buffer.copyToChannel(right, 1);

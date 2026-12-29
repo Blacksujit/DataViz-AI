@@ -1,6 +1,7 @@
 // The DJ mixer: composes a music track from the user's own numbers and mixes it with effects and voice.
 // Everything is synthesised here, so there are no samples or songs to license.
 import { sceneCues, VOICES } from "./sfx.js";
+import { KITS } from "./samples.js";
 
 export const RATE = 44100;
 const TAU = 2 * Math.PI;
@@ -24,7 +25,8 @@ export function scoreFor({ values, before }) {
     const step = Math.round(((v - low) / span) * 9);
     return root + 24 + 12 * Math.floor(step / 5) + mode.scale[step % 5];
   });
-  return { bpm: Math.round(92 + Math.min(34, Math.max(0, lift - 1) * 10)), up, root, mode, melody };
+  const bpm = Math.round(92 + Math.min(34, Math.max(0, lift - 1) * 10));
+  return { bpm, up, root, mode, melody, kit: !up ? "deep" : bpm >= 115 ? "club" : "bright" };
 }
 
 const INSTRUMENTS = {
@@ -40,6 +42,22 @@ const INSTRUMENTS = {
   }],
   riser: [1.6, (x, i, s, f, length) => { const k = (x / length) ** 2; s.low += (noise(i) - s.low) * (0.02 + 0.5 * k); return (s.low + 0.15 * Math.sin(TAU * (200 + 500 * k) * x)) * k; }],
 };
+
+// a recording played as an instrument voice; speed changes its pitch
+const recorded = (data, speed = 1) => [data.length / speed / RATE, (x) => {
+  const at = x * speed * RATE, i = Math.floor(at);
+  return (data[i] ?? 0) + ((data[i + 1] ?? 0) - (data[i] ?? 0)) * (at - i);
+}];
+
+// Picks the recorded instrument for an event, falling back to the synthesised one.
+function voiceFor(name, freq, kit, samples) {
+  if (!samples) return INSTRUMENTS[name];
+  if (name === "kick") return recorded(samples[kit.kick]);
+  if (name === "clap") return recorded(samples[kit.snare]);
+  if (name === "hat") return recorded(samples[kit.hat]);
+  if (name === "pluck") return recorded(samples.tbd_highkey_c4, freq / hz(60));
+  return INSTRUMENTS[name];
+}
 
 function bus(length) {
   return [new Float32Array(length), new Float32Array(length)];
@@ -94,17 +112,38 @@ export const pulseAt = (kicks, t) => {
   return last === undefined ? 0 : Math.exp(-(t - last) * 12);
 };
 
+// Every track comes out equally loud, whatever instruments the data picked.
+function level(out, loudness, ceiling) {
+  let power = 0;
+  for (const side of out) for (const v of side) power += v * v;
+  const gain = loudness / Math.max(Math.sqrt(power / (2 * out[0].length)), 1e-6);
+  for (const side of out) for (let i = 0; i < side.length; i++) {
+    const v = side[i] * gain, over = Math.abs(v) - 0.6;
+    if (over > 0) side[i] = Math.sign(v) * (0.6 + (ceiling - 0.6) * Math.tanh(over / (ceiling - 0.6)));
+    else side[i] = v;
+  }
+}
+
 // voices: [{ at, seconds }] spoken stretches, under which the music drops.
-export function mix(scenes, data, { effects = true, voices = [] } = {}) {
+export function mix(scenes, data, { effects = true, voices = [], samples } = {}) {
   const { score, events, kicks, seconds } = arrange(scenes, data);
   const length = Math.ceil(seconds * RATE), music = bus(length), drums = bus(length), fx = bus(length);
-  for (const e of events) play(["kick", "clap", "hat"].includes(e.name) ? drums : music, INSTRUMENTS[e.name], e.at, e.gain, e);
+  const kit = KITS[score.kit];
+  for (const e of events) {
+    const voice = voiceFor(e.name, e.freq, kit, samples);
+    play(["kick", "clap", "hat"].includes(e.name) ? drums : music, voice, e.at, e.gain, samples && e.name !== "pad" && e.name !== "bass" && e.name !== "riser" ? { pan: e.pan } : e);
+  }
   const echo = Math.round((60 / score.bpm) * 0.75 * RATE);
   for (let i = echo; i < length; i++) { music[0][i] += 0.22 * music[1][i - echo]; music[1][i] += 0.22 * music[0][i - echo]; }
   if (effects) {
     let start = 0;
-    for (const scene of scenes) {
-      for (const [name, at] of sceneCues(scene)) play(fx, VOICES[name], start + at, 0.55);
+    const real = samples && { whoosh: ["perc_swoosh", 0.5], boom: ["misc_cineboom", 0.6], pop: ["elec_chime", 0.3] };
+    for (const [n, scene] of scenes.entries()) {
+      if (samples && n) play(fx, recorded(samples.drum_splash_soft), start, 0.35);
+      for (const [name, at] of sceneCues(scene)) {
+        const swap = real?.[name];
+        play(fx, swap ? recorded(samples[swap[0]]) : VOICES[name], start + at, swap ? swap[1] : 0.55);
+      }
       start += scene.seconds;
     }
   }
@@ -118,5 +157,6 @@ export function mix(scenes, data, { effects = true, voices = [] } = {}) {
     const fade = Math.min(1, t / 0.2, (seconds - t) / 0.5);
     for (const side of [0, 1]) out[side][i] = Math.tanh(1.1 * ((music[side][i] * pump + drums[side][i]) * spoken + fx[side][i])) * fade;
   }
+  level(out, 0.17, 0.89);
   return { left: out[0], right: out[1], rate: RATE, score };
 }

@@ -198,3 +198,10 @@ Started at the 100x Engineers GenAI Buildathon. The brief, the first Flask versi
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Credits
+
+| Work | Licence | How it is used |
+|---|---|---|
+| [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples) (freesound.org contributors and Arovane) | CC0 1.0 | drums, melody key and effects in the mixer |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | voice-over |

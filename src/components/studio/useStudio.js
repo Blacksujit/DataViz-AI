@@ -4,7 +4,7 @@ import { buildStory } from "../../engine/story.js";
 import { speakable } from "../../engine/season.js";
 import { FORMATS } from "../../engine/render.js";
 import { planAd, adLength, drawAd } from "../../engine/ad.js";
-import { synthesize, playSoundtrack, audioContext } from "../../engine/audio.js";
+import { synthesize, playSoundtrack, audioContext, loadInstruments } from "../../engine/audio.js";
 import { recordVideo } from "../../engine/export.js";
 import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
 import { generateBackdrop } from "../../engine/backdrop.js";
@@ -104,6 +104,7 @@ export function useStudio() {
     const ac = audioContext();
     await Promise.race([ac.resume(), new Promise((r) => setTimeout(r, 1500))]);
     if (ac.state !== "running") throw new Error("Your browser blocked audio. Click the button again.");
+    if (draft.music) await loadInstruments();
   }
 
   async function narrated() {
