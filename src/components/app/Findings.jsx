@@ -4,12 +4,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { SidebarTrigger } from "@/ui/sidebar";
 import { MONTHS, shortFigure } from "../../engine/season.js";
 import Frame from "../Frame.jsx";
+import Styles from "./Styles.jsx";
 
 export default function Findings({ s, next, back }) {
   const { story, scenes, draft } = s;
   const f = story.season;
   const top = f && Math.max(...f.months);
-  const brand = { name: draft.brand.trim(), color: draft.color, logo: s.logo };
+  const brand = { name: draft.brand.trim(), color: draft.color, logo: s.logo, style: draft.style };
   return (
     <>
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3"><SidebarTrigger /><div className="flex-1 font-medium">What we found</div><Button variant="outline" size="sm" onClick={back}><Upload />Another file</Button></header>
@@ -39,9 +40,13 @@ export default function Findings({ s, next, back }) {
           )}
         </div>
         <Card className="self-start">
-          <CardHeader><CardTitle>Your video</CardTitle><CardDescription>{Math.round(s.total)} seconds{draft.voice ? ", with voice-over" : ""}</CardDescription></CardHeader>
-          <CardContent className="flex justify-center [&_canvas]:max-h-80 [&_canvas]:max-w-full [&_canvas]:rounded-lg [&_canvas]:border">
-            <Frame story={story} scenes={scenes} index={Math.min(1, scenes.length - 1)} format={draft.format} theme={draft.theme} brand={brand} label="First look at your video" />
+          <CardHeader><CardTitle>{f ? "Pick a style" : "Your video"}</CardTitle><CardDescription>{Math.round(s.total)} seconds{draft.voice ? ", with voice-over" : ""}</CardDescription></CardHeader>
+          <CardContent>
+            {f ? <Styles s={s} /> : (
+              <div className="flex justify-center [&_canvas]:max-h-80 [&_canvas]:max-w-full [&_canvas]:rounded-lg [&_canvas]:border">
+                <Frame story={story} scenes={scenes} index={Math.min(1, scenes.length - 1)} format={draft.format} theme={draft.theme} brand={brand} label="First look at your video" />
+              </div>
+            )}
           </CardContent>
           <CardFooter><Button size="lg" className="w-full" onClick={() => { s.resume(0); next(); }}><Clapperboard />Make my video</Button></CardFooter>
         </Card>

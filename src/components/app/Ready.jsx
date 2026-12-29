@@ -17,8 +17,8 @@ export default function Ready({ s, restart }) {
   return (
     <>
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3"><SidebarTrigger /><div className="flex-1" /><Button variant="ghost" size="sm" onClick={s.clearResult}>Back to editing</Button></header>
-      <main className="mx-auto flex w-full max-w-3xl flex-col items-center gap-8 p-6 md:flex-row md:py-12">
-        {url && <video src={url} controls playsInline className="max-h-[65svh] max-w-full rounded-lg border" />}
+      <main className={"mx-auto flex w-full max-w-3xl flex-col items-center gap-8 p-6 md:py-12 " + (s.draft.format === "16:9" ? "" : "md:flex-row")}>
+        {url && <video src={url} controls playsInline className="max-h-[65svh] min-w-0 max-w-full rounded-lg border" />}
         <div className="flex w-full flex-col gap-3 md:max-w-xs">
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Check className="text-primary" />Your video is ready</h1>
           <p className="text-sm text-muted-foreground">{s.draft.format}, {Math.round(seconds)} seconds. A copy is in your downloads.</p>

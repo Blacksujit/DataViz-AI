@@ -15,6 +15,6 @@ export default function Frame({ story, scenes, index, format, theme = "aurora", 
     };
     draw();
     document.fonts?.ready.then(draw);
-  }, [story, scenes, index, width, height, theme, brand.color, brand.name, brand.logo, brand.backdrop, brand.product]);
+  }, [story, scenes, index, width, height, theme, brand.color, brand.name, brand.logo, brand.backdrop, brand.product, brand.style]);
   return <canvas ref={ref} width={width / 3} height={height / 3} aria-label={label} />;
 }

@@ -2,7 +2,9 @@
 import { fmt, tween } from "./story.js";
 import { coverRect } from "./backdrop.js";
 import { planSeason } from "./season.js";
-import { drawSeason } from "./season-cinematic.js";
+import { drawSeason as cinematic } from "./season-cinematic.js";
+import { drawSeason as kinetic } from "./season-kinetic.js";
+import { drawSeason as classic } from "./season-render.js";
 import { pulseAt } from "./mixer.js";
 import { CHARTS, THEMES, background, block, fit, ease, font } from "./render.js";
 
@@ -136,13 +138,16 @@ function product(ctx, image, { w, h, unit, scene, t }) {
   ctx.restore();
 }
 
+// three ready-made styles for the sales-year story; the first is the default
+export const SEASON_STYLES = { cinematic: ["Cinematic", cinematic, "Particles"], kinetic: ["Kinetic", kinetic, "Clean motion"], classic: ["Classic", classic, "Simple"] };
+
 export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const { theme, accent } = brandTheme(themeName, brand.color);
   const { width: w, height: h } = ctx.canvas;
   const unit = Math.min(w, h);
   const { scene, local, start } = sceneAt(scenes, t);
   if (story.season) {
-    drawSeason(ctx, story.season, scene, local, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
+    (SEASON_STYLES[brand.style] ?? SEASON_STYLES.cinematic)[1](ctx, story.season, scene, local, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
     ctx.fillStyle = accent;
     ctx.fillRect(0, h - 8, w * Math.min(1, t / adLength(scenes)), 8);
     return;

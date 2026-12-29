@@ -45,7 +45,7 @@ export function useStudio() {
   const clock = useRef({ began: performance.now(), at: 0, playing: true });
   const sound = useRef(null);
 
-  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, color: draft.color, logo, backdrop, product, captions: draft.captions };
+  const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, color: draft.color, logo, backdrop, product, captions: draft.captions };
   const key = (scenes) => JSON.stringify([draft.voice, scenes.map((s) => s.voice)]);
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
@@ -71,6 +71,11 @@ export function useStudio() {
   const seek = (t) => { pause(); clock.current.at = t; };
 
   useEffect(() => saveDraft(draft), [draft]);
+  // the logo is kept on this device, so the brand is set up once
+  useEffect(() => {
+    const saved = localStorage.getItem("dataviz-logo");
+    if (saved) fetch(saved).then((r) => r.blob()).then(createImageBitmap).then(setLogo).catch(() => {});
+  }, []);
   useEffect(() => { localModelAvailable().then(setCanRewrite); }, []);
   useEffect(() => {
     if (!story || busy && progress !== null) return;
@@ -206,7 +211,17 @@ export function useStudio() {
     }),
     build, pause, resume, seek, play, exportVideo, poster, rewrite,
     toggle: () => (playing ? pause() : resume(clock.current.at >= total ? 0 : clock.current.at)),
-    setLogoFile: async (file) => setLogo(file ? await createImageBitmap(file) : null),
+    setLogoFile: async (file) => {
+      if (!file) { setLogo(null); try { localStorage.removeItem("dataviz-logo"); } catch {} return; }
+      try {
+        const image = await createImageBitmap(file);
+        setLogo(image);
+        const k = Math.min(1, 400 / Math.max(image.width, image.height));
+        const small = Object.assign(document.createElement("canvas"), { width: Math.round(image.width * k), height: Math.round(image.height * k) });
+        small.getContext("2d").drawImage(image, 0, 0, small.width, small.height);
+        localStorage.setItem("dataviz-logo", small.toDataURL("image/png"));
+      } catch { say("That logo could not be read or saved.", true); }
+    },
     openFile: async (file) => {
       if (!file) return false;
       if (file.size > 1e7) { say("Please use a CSV under 10 MB.", true); return false; }

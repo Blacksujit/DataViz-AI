@@ -10,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
 import { THEMES } from "../../engine/render.js";
 import { seasonScript, unknownFigures } from "../../engine/season.js";
 import Variants from "../studio/Variants.jsx";
+import Styles from "./Styles.jsx";
+import { adLength } from "../../engine/ad.js";
 
 const BEATS = { "season-hook": "Opening", "season-peak": "Peak month", "season-share": "Leader", "season-action": "What to do" };
 
@@ -42,8 +44,12 @@ function Script({ s }) {
   return Object.entries(seasonScript(story.season, script.lines)).map(([type, line]) => {
     const unknown = unknownFigures(line, story.season);
     const longer = draft.longer?.[type] ?? 0;
+    const at = s.scenes.findIndex((scene) => scene.type === type);
+    const from = adLength(s.scenes.slice(0, at));
+    const playingNow = s.time >= from && s.time < from + (s.scenes[at]?.seconds ?? 0);
     return (
-      <div key={type} className="grid gap-2">
+      <div key={type} className={"grid gap-2 border-l-2 pl-3 " + (playingNow ? "border-primary" : "border-transparent")}
+        onFocus={() => !playingNow && at >= 0 && s.seek(from + 1.8)}>
         <Field label={BEATS[type]}><Textarea rows={3} disabled={busy} aria-invalid={unknown.length > 0} value={script.lines?.[type] ?? line} onChange={(e) => setScript({ ...script, lines: { ...script.lines, [type]: e.target.value } })} /></Field>
         {unknown.length > 0 && <p className="text-sm text-destructive">Not in your data: {unknown.join(", ")}</p>}
         <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="w-24 shrink-0">{longer ? `${longer} s longer` : "Normal length"}</span>
@@ -59,7 +65,7 @@ function Look({ s }) {
   return (
     <>
       <Field label="Accent colour"><Input type="color" className="h-10 p-1" value={draft.color} disabled={busy} onChange={(e) => set({ color: e.target.value })} /></Field>
-      {story.season ? <p className="text-sm text-muted-foreground">The sales-year story has one look so far, shown in the preview.</p> : (
+      {story.season ? <Styles s={s} /> : (
         <>
           <div className="flex flex-wrap gap-2">{Object.keys(THEMES).map((name) => <Button key={name} size="sm" variant={draft.theme === name ? "default" : "outline"} aria-pressed={draft.theme === name} disabled={busy} onClick={() => set({ theme: name })}>{name}</Button>)}</div>
           <div className="[&_canvas]:w-full [&_canvas]:rounded-md [&_button]:rounded-md [&_button]:border [&_button]:p-1 [&_button]:text-xs [&>div]:grid [&>div]:grid-cols-3 [&>div]:gap-2"><Variants s={s} /></div>
@@ -106,6 +112,8 @@ function Brand({ s }) {
     <>
       <Field label="Name"><Input value={draft.brand} maxLength={30} disabled={busy} placeholder="Your company" onChange={(e) => set({ brand: e.target.value })} /></Field>
       <File label="Logo" accept="image/*" disabled={busy} onPick={s.setLogoFile} />
+      {s.logo && <Button variant="outline" disabled={busy} onClick={() => s.setLogoFile(null)}>Remove logo</Button>}
+      <p className="text-xs text-muted-foreground">Your name, colour and logo are saved on this device for your next video.</p>
       <Field label="Call to action"><Input value={draft.cta} maxLength={40} disabled={busy} placeholder="See your own peak month" onChange={(e) => set({ cta: e.target.value })} /></Field>
     </>
   );

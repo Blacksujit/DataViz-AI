@@ -18,7 +18,7 @@ export default function Editor({ s, restart }) {
   const unknown = !story ? [] : story.season
     ? Object.values(seasonScript(story.season, script.lines)).flatMap((line) => unknownFigures(line, story.season))
     : [script.hook, script.insight].filter((line) => !numbersAreGrounded(line, story));
-  const brand = { name: draft.brand.trim(), color: draft.color, logo: s.logo, backdrop: s.backdrop, product: s.product, hook: script.hook, insight: script.insight, cta: draft.cta, captions: false };
+  const brand = { style: draft.style, name: draft.brand.trim(), color: draft.color, logo: s.logo, backdrop: s.backdrop, product: s.product, hook: script.hook, insight: script.insight, cta: draft.cta, captions: false };
   const exporting = s.progress !== null;
   const shapes = (
     <ToggleGroup type="single" variant="outline" size="sm" value={draft.format} disabled={busy} onValueChange={(v) => v && set({ format: v })} aria-label="Video shape">
@@ -57,9 +57,9 @@ export default function Editor({ s, restart }) {
               return (
                 <li key={scene.type} className="min-w-0 flex-1 sm:min-w-24">
                   <button type="button" disabled={busy} aria-current={current || undefined} onClick={() => s.seek(from + Math.min(1.8, scene.seconds - 0.1))}
-                    className={"flex w-full items-center gap-2 rounded-md border bg-card p-1.5 text-left [&_canvas]:hidden [&_canvas]:h-11 [&_canvas]:w-auto [&_canvas]:rounded-sm sm:[&_canvas]:block " + (current ? "ring-2 ring-primary" : "")}>
+                    className={"flex w-full items-center gap-2 sm:flex-col sm:gap-1 sm:text-center rounded-md border bg-card p-1.5 text-left [&_canvas]:hidden [&_canvas]:h-11 [&_canvas]:w-auto [&_canvas]:rounded-sm sm:[&_canvas]:block " + (current ? "ring-2 ring-primary" : "")}>
                     <Frame story={story} scenes={s.scenes} index={i} format={draft.format} theme={draft.theme} brand={brand} />
-                    <span className="min-w-0"><span className="block truncate text-xs font-medium">{NAMES[scene.type]}</span><span className="block text-xs text-muted-foreground">{scene.seconds.toFixed(1)} s</span></span>
+                    <span className="min-w-0"><span className="block truncate text-xs font-medium">{NAMES[scene.type]}</span><span className="block whitespace-nowrap text-xs text-muted-foreground">{scene.seconds.toFixed(1)} s</span></span>
                   </button>
                 </li>
               );
