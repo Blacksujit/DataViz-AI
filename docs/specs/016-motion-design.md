@@ -50,6 +50,15 @@ checker; a vision model ranks contact sheets against a written rubric (one focal
 nothing covered); keep the best and vary again. The owner picks between finalists now and then, and those picks test
 whether the model's ranking can be trusted. The picks and renders are our own training data.
 
+## Sound
+`src/engine/sfx.js` synthesises a whoosh on each cut, a low hit on each landing and ticks under counts.
+
+## Outside models and code
+| Source | Licence | What we take |
+|---|---|---|
+| [SenseNova Code2Video](https://huggingface.co/sensenova/SenseNova-6.8-Code2Video), 27B | weights Apache-2.0 (model card); no licence file in the GitHub repo | candidate scene coder; safe-margin advice |
+| [AdProducer](https://github.com/lky-ang/AdProducer) | code Apache-2.0; datasets CC BY-NC 4.0 | reward design for later training; not its data |
+
 ## Gates
 1. `node bench/run.mjs src/engine/season-kinetic.js` passes every scene.
 2. The owner prefers it to the current style. Only then does the studio use it.
