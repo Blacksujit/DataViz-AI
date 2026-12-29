@@ -127,6 +127,15 @@ Thresholds are fixed before training. Method and all tracks: [spec 009](docs/spe
 npm run bench
 ```
 
+### Where the look stands
+
+![Last frame of each scene: our templates, ChatGPT and Gemini](docs/images/scene-comparison.png)
+
+The same facts and brief, last frame of each scene. This is a quality reference, not a like-for-like benchmark: our
+row is code written with an AI assistant (Claude) and revised many times against the checker, while ChatGPT and Gemini
+had one attempt each. Claude was not compared on the same one-attempt terms. Method and scores:
+[spec 014](docs/specs/014-benchmark.md). Next work on motion: [spec 016](docs/specs/016-motion-design.md).
+
 ## Roadmap
 
 | | Stage | Gate to pass | State |

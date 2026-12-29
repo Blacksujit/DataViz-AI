@@ -38,6 +38,7 @@ One attempt each, prompt `bench/scene-prompt.txt` sent as a single line, 1,200 s
 | Open model, untrained (Qwen2.5-Coder-7B) | not run yet | |
 
 Most failures are one convention: they write 16.7K where the checker wants 17K. The prompt did not say which.
-The templates were written by hand against this checker, so their 100% is not a model result. The checker tests
+The templates were written with an AI assistant (Claude) and revised against this checker, so their 100% is not a
+one-attempt model result. The checker tests
 figures and layout, not design or motion; see `bench/frontier/side-by-side.png` (last frame of each scene).
 The saved code was copied from the chat pages with comments and line breaks condensed.

@@ -27,7 +27,7 @@ export function recorder() {
     fill() { if (path) this.add(...path); },
     createLinearGradient: () => ({ addColorStop() {} }),
     createRadialGradient: () => ({ addColorStop() {} }),
-    strokeRect() {}, setLineDash() {}, drawImage() {}, moveTo() {}, lineTo() {}, arc() {}, closePath() {}, stroke() {},
+    strokeRect() {}, setLineDash() {}, drawImage() {}, clip() {}, moveTo() {}, lineTo() {}, arc() {}, closePath() {}, stroke() {},
     save() { stack.push(STATE.map((k) => this[k])); },
     restore() { stack.pop()?.forEach((v, i) => { this[STATE[i]] = v; }); },
   };

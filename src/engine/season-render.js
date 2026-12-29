@@ -1,12 +1,12 @@
 // Canvas scenes for the sales-year story. Laid out from the frame size, so 9:16, 1:1 and 16:9 all work.
 import { MONTHS, shortFigure } from "./season.js";
 
-const clamp = (v) => Math.min(1, Math.max(0, v));
-const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
-const font = (size, weight = 800) => `${weight} ${size}px "Archivo Variable", Archivo, system-ui, sans-serif`;
-const INK = "#0b0d16", TEXT = "#f5f6fb", MUTED = "#8f96b3", BLUE = "#7c8cff", CELL = "#1b1f33";
+export const clamp = (v) => Math.min(1, Math.max(0, v));
+export const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
+export const font = (size, weight = 800) => `${weight} ${size}px "Archivo Variable", Archivo, system-ui, sans-serif`;
+export const INK = "#0b0d16", TEXT = "#f5f6fb", MUTED = "#8f96b3", BLUE = "#7c8cff", CELL = "#1b1f33";
 
-function write(ctx, text, x, y, size, { color = TEXT, weight = 800, align = "left", max } = {}) {
+export function write(ctx, text, x, y, size, { color = TEXT, weight = 800, align = "left", max } = {}) {
   ctx.font = font(size, weight);
   if (max && ctx.measureText(text).width > max) ctx.font = font((size * max) / ctx.measureText(text).width, weight);
   ctx.fillStyle = color;
@@ -14,14 +14,14 @@ function write(ctx, text, x, y, size, { color = TEXT, weight = 800, align = "lef
   ctx.fillText(text, x, y);
 }
 
-function box(ctx, x, y, w, h, r, color) {
+export function box(ctx, x, y, w, h, r, color) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.roundRect(x, y, w, Math.max(0, h), Math.min(r, w / 2, Math.max(0, h) / 2));
   ctx.fill();
 }
 
-function wrap(ctx, text, width) {
+export function wrap(ctx, text, width) {
   const lines = [""];
   for (const word of text.split(/\s+/)) {
     const next = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;
@@ -32,7 +32,7 @@ function wrap(ctx, text, width) {
 }
 
 // head: where the words go. viz: where the picture goes. u: 1% of the short side.
-function layout(w, h) {
+export function layout(w, h) {
   const u = Math.min(w, h) / 100;
   if (w > h) return { u, head: { x: 6 * u, y: 24 * u, w: w * 0.4 }, viz: { x: w * 0.52, y: 10 * u, w: w * 0.43, h: h - 30 * u } };
   if (w === h) return { u, head: { x: 7 * u, y: 16.5 * u, w: w - 14 * u }, viz: { x: 7 * u, y: 42 * u, w: w - 14 * u, h: h - 60 * u } };
@@ -134,7 +134,7 @@ function steps(ctx, f, v, u, t, accent, cta) {
 // Captions show one sentence at a time, timed by its share of the line, in step with the voice. Splitting on sentence ends "1.09M" whole.
 export const sentences = (line) => line.split(/(?<=[.!?])\s+/).filter(Boolean);
 
-function caption(ctx, line, t, spokenFor, w, h, u) {
+export function caption(ctx, line, t, spokenFor, w, h, u) {
   const parts = sentences(line);
   const total = parts.reduce((n, s) => n + s.length, 0);
   let at = 0.25, text = parts.at(-1);
