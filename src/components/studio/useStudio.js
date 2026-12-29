@@ -1,6 +1,7 @@
 // Studio state. React owns the form; the canvas is redrawn every frame from a ref.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildStory } from "../../engine/story.js";
+import { speakable } from "../../engine/season.js";
 import { FORMATS } from "../../engine/render.js";
 import { planAd, adLength, drawAd } from "../../engine/ad.js";
 import { synthesize, playSoundtrack, audioContext } from "../../engine/audio.js";
@@ -9,7 +10,7 @@ import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
 import { generateBackdrop } from "../../engine/backdrop.js";
 import { cutoutProduct } from "../../engine/cutout.js";
 import { drawPoster, POSTER_SIZE } from "../../engine/poster.js";
-import { loadDraft, saveDraft, download } from "./samples.js";
+import { DEFAULTS, loadDraft, saveDraft, download } from "./samples.js";
 
 // A muted looping <video> can be drawn on the canvas like an image.
 async function loadVideo(file) {
@@ -42,11 +43,11 @@ export function useStudio() {
   const clock = useRef({ began: performance.now(), at: 0, playing: true });
   const sound = useRef(null);
 
-  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, color: draft.color, logo, backdrop, product, captions: draft.captions };
+  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, color: draft.color, logo, backdrop, product, captions: draft.captions };
   const key = (scenes) => JSON.stringify([draft.voice, scenes.map((s) => s.voice)]);
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
-    if (clips && draft.voice && clips.key === key(scenes)) scenes.forEach((s, i) => (s.seconds = Math.max(s.seconds, clips.list[i].duration + 0.6)));
+    if (clips && draft.voice && clips.key === key(scenes)) scenes.forEach((s, i) => { s.spokenFor = clips.list[i].duration; s.seconds = Math.max(s.seconds, s.spokenFor + 0.6); });
     return scenes;
   };
   const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices, logo, backdrop, product]);
@@ -85,11 +86,14 @@ export function useStudio() {
     pause();
     const next = tryStory(text);
     set({ data: text });
-    if (next.error) return say(next.error, true);
+    if (next.error) { say(next.error, true); return false; }
+    // the sales-year story is designed around amber on navy
+    if (next.story.season && draft.color === DEFAULTS.color) set({ color: "#ffa826" });
     setBuilt(next);
     setScript({ hook: next.story.title, insight: next.story.takeaway });
-    say(`${next.story.items.length} values · ${next.story.chart} chart`);
+    say(next.story.season ? "" : `${next.story.items.length} values · ${next.story.chart} chart`);
     resume(0);
+    return true;
   }
 
   // A browser keeps audio off until a real click, which would cut the recording short.
@@ -104,7 +108,7 @@ export function useStudio() {
     if (!draft.voice) return { list: null, planned };
     let clips = voices;
     if (!clips || clips.key !== key(planned)) {
-      clips = { key: key(planned), list: await synthesize(planned.map((s) => s.voice), draft.voice, say) };
+      clips = { key: key(planned), list: await synthesize(planned.map((s) => speakable(s.voice)), draft.voice, say) };
       setVoices(clips);
     }
     return { list: clips.list, planned: fitVoice(planned, clips) };
@@ -193,9 +197,9 @@ export function useStudio() {
     toggle: () => (playing ? pause() : resume(clock.current.at >= total ? 0 : clock.current.at)),
     setLogoFile: async (file) => setLogo(file ? await createImageBitmap(file) : null),
     openFile: async (file) => {
-      if (!file) return;
-      if (file.size > 2e6) return say("Please use a CSV under 2 MB.", true);
-      build(await file.text());
+      if (!file) return false;
+      if (file.size > 1e7) { say("Please use a CSV under 10 MB.", true); return false; }
+      return build(await file.text());
     },
   };
 }

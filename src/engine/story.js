@@ -1,4 +1,5 @@
 // Story engine: turns text or CSV into facts and scenes. Every number is computed here.
+import { seasonFacts } from "./season.js";
 const TIME = /^(q[1-4]\b.*|(19|20)\d{2}([-/]\d{1,2}([-/]\d{1,2})?)?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(\s*\d{2,4})?$/i;
 
 const TIME_HEADER = /\b(year|date|month|quarter|period|week)\b/i;
@@ -130,6 +131,13 @@ function parseTable(rows) {
     const cells = body.map((r) => r[i] ?? "").filter((c) => !MISSING.test(c));
     return cells.length > 0 && cells.filter((c) => toNumber(c) !== null).length >= cells.length * 0.8;
   });
+  // a dated sales export with a standout month gets the sales-year story
+  const season = seasonFacts(header, body);
+  if (season) {
+    const items = season.category?.items ?? season.months.map((value, i) => ({ label: String(i + 1), value }));
+    const summary = `${readable(season.name)} from ${season.rows.toLocaleString("en")} dated rows`;
+    return { items, unit: season.unit, name: readable(season.name), time: !season.category, summary, season };
+  }
   const summary = summarise(header, body, numeric);
   if (summary) return summary;
   let labelCol = header.findIndex((h, i) => !numeric[i] || TIME_HEADER.test(h));
@@ -205,7 +213,7 @@ export function buildStory(text) {
   const cut = hidden ? `Showing ${time ? "latest" : "top"} ${shown.length} of ${items.length}` : "";
   const note = [data.summary, cut].filter(Boolean).join(". ");
   title = title.charAt(0).toUpperCase() + title.slice(1);
-  return { items: shown, unit, name, chart, title, takeaway, note, highlight: shown.indexOf(top), duration: 8 };
+  return { items: shown, unit, name, chart, title, takeaway, note, highlight: shown.indexOf(top), duration: 8, ...(data.season && { season: data.season }) };
 }
 
 // A counting-up figure never shows more decimals than the final one, so no invented precision appears on screen.

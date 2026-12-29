@@ -1,0 +1,140 @@
+// The sales-year story: facts and script computed from a dated sales export. No model writes a figure.
+import { fmt } from "./story.js";
+
+export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+const DATE_HEADER = /date|day|time|month/i;
+const AMOUNT = [/sales|revenue|amount|turnover|total|net|gross/i, /value|paid|income/i];
+const NOT_AMOUNT = /price|msrp|number|code|\bid\b|_id|line|rank|year|qtr|quarter|zip|postal|phone|date|month|tax|discount/i;
+const CATEGORY = [/product.?line|category|segment|department/i, /^product|item|brand|channel|type/i, /region|territory|country|state|city/i];
+
+const number = (s) => {
+  const t = String(s ?? "").replace(/[,$₹€£\s]/g, "").replace(/^\((.+)\)$/, "-$1");
+  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+};
+
+// Returns [year, monthIndex] or null. dayFirst is decided once for the whole column.
+function monthOf(cell, dayFirst) {
+  const s = String(cell ?? "").trim();
+  let m = s.match(/^(\d{4})[-/](\d{1,2})(?:[-/]\d{1,2})?(?:$|[T\s])/);
+  if (m) return valid(+m[1], +m[2]);
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?:$|\s)/);
+  if (m) return valid(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[dayFirst ? 2 : 1]);
+  m = s.match(/^(?:(\d{1,2})[-\s])?([a-z]{3,9})\.?[-\s,]+(?:(\d{1,2}),?\s+)?(\d{4})/i);
+  if (m) {
+    const month = MONTHS.findIndex((name) => name.toLowerCase().startsWith(m[2].toLowerCase()));
+    return month < 0 ? null : [+m[4], month];
+  }
+  return null;
+}
+const valid = (year, month) => (month >= 1 && month <= 12 ? [year, month - 1] : null);
+
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+const cents = (v) => Math.round(v * 100) / 100;
+
+// Needs one full calendar year and a month that clearly stands out; otherwise null and the ordinary ad is used.
+export function seasonFacts(header, body) {
+  if (body.length < 24) return null;
+  const slashed = (i) => body.map((r) => String(r[i] ?? "").match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/)).filter(Boolean);
+  const dateCol = header.findIndex((h, i) => {
+    if (!DATE_HEADER.test(h)) return false;
+    const dayFirst = slashed(i).some((m) => +m[1] > 12);
+    return body.filter((r) => monthOf(r[i], dayFirst)).length >= body.length * 0.9;
+  });
+  if (dateCol < 0) return null;
+  const dayFirst = slashed(dateCol).some((m) => +m[1] > 12);
+  let amountCol = -1;
+  for (const pattern of AMOUNT) {
+    amountCol = header.findIndex((h, i) => pattern.test(h) && !NOT_AMOUNT.test(h) && body.filter((r) => number(r[i]) !== null).length >= body.length * 0.9);
+    if (amountCol >= 0) break;
+  }
+  if (amountCol < 0) return null;
+
+  const years = new Map(); // year -> 12 monthly totals, null where the month has no rows
+  let rows = 0;
+  for (const r of body) {
+    const when = monthOf(r[dateCol], dayFirst), value = number(r[amountCol]);
+    if (!when || value === null) continue;
+    const [year, month] = when;
+    if (!years.has(year)) years.set(year, Array(12).fill(null));
+    years.get(year)[month] = (years.get(year)[month] ?? 0) + value;
+    rows++;
+  }
+  const full = [...years.keys()].filter((y) => years.get(y).every((v) => v !== null)).sort((a, b) => a - b);
+  if (!full.length) return null;
+  const year = full.at(-1);
+  const months = years.get(year).map(cents);
+  const value = Math.max(...months);
+  const peak = months.indexOf(value);
+  const others = (sum(months) - value) / 11;
+  if (!(others > 0) || value < 1.3 * others) return null;
+  const before = full.includes(year - 1) ? years.get(year - 1).map(cents) : null;
+
+  let category = null;
+  for (const pattern of CATEGORY) {
+    const col = header.findIndex((h, i) => i !== dateCol && i !== amountCol && pattern.test(h) && !/code|\bid\b/i.test(h));
+    if (col < 0) continue;
+    const totals = new Map();
+    for (const r of body) {
+      const v = number(r[amountCol]);
+      if (v !== null && r[col] && monthOf(r[dateCol], dayFirst)) totals.set(r[col], (totals.get(r[col]) ?? 0) + v);
+    }
+    const all = sum([...totals.values()]);
+    if (totals.size < 2 || totals.size > 40 || !(all > 0)) continue;
+    const items = [...totals].map(([label, v]) => ({ label, value: cents(v) })).sort((a, b) => b.value - a.value);
+    category = { items, name: header[col], top: items[0].label, share: Math.round((items[0].value / all) * 100) };
+    break;
+  }
+  const unit = body.map((r) => r[amountCol]).join(" ").match(/[$₹€£]/)?.[0] ?? "";
+  return {
+    year, months, before, peak, value, unit, rows, category,
+    // one decimal, rounded down, so "3.3 times" is never an overstatement
+    multiple: Math.floor((value / others) * 10) / 10,
+    repeats: Boolean(before) && before.indexOf(Math.max(...before)) === peak,
+    name: header[amountCol],
+  };
+}
+
+export const shortFigure = (v, unit) => {
+  const [size, suffix] = Math.abs(v) >= 1e9 ? [1e9, "B"] : Math.abs(v) >= 1e6 ? [1e6, "M"] : Math.abs(v) >= 1e4 ? [1e3, "K"] : [1, ""];
+  if (unit === "₹" || size === 1) return fmt(v, unit);
+  const n = (v / size).toFixed(size === 1e3 ? 0 : 2);
+  return unit && unit !== "%" ? `${unit}${n}${suffix}` : `${n}${suffix}`;
+};
+
+const times = (n) => (n >= 3 ? "more than three times" : n >= 2 ? "more than double" : "well above");
+
+export function seasonScript(f, lines = {}) {
+  const peak = MONTHS[f.peak], ready = MONTHS[(f.peak + 11) % 12];
+  const figure = shortFigure(f.value, f.unit);
+  const own = {
+    "season-hook": "Most of the year, sales tick along. Then one month changes everything.",
+    "season-peak": `In ${f.year}, ${peak} brought in ${figure}. That is ${times(f.multiple)} an average other month.`
+      + (f.repeats ? ` And it peaked in ${peak} the year before, too.` : ""),
+    "season-share": f.category && `Leading the way: ${f.category.top}, with ${f.category.share} percent of all sales.`,
+    "season-action": `So be ready by ${ready}. See your own peak month.`,
+  };
+  if (!f.category) delete own["season-share"];
+  return Object.fromEntries(Object.entries(own).map(([type, text]) => [type, lines[type]?.trim() || text]));
+}
+
+const SECONDS = { "season-hook": 5, "season-peak": 9, "season-share": 5.5, "season-action": 5.5 };
+
+export const planSeason = (f, lines) => Object.entries(seasonScript(f, lines)).map(([type, voice]) => ({ type, voice, text: voice, seconds: SECONDS[type] }));
+
+// Figures in a typed line that the data does not contain.
+export function unknownFigures(line, f) {
+  const norm = (n) => n.replace(/,/g, "");
+  const found = (s) => (String(s).match(/\d+(?:[.,]\d+)*/g) ?? []).map(norm);
+  const known = new Set(found([
+    f.year, f.year - 1, shortFigure(f.value, f.unit), fmt(f.value), fmt(f.value, f.unit), f.multiple, f.category?.share,
+    ...f.months.flatMap((v) => [fmt(v), shortFigure(v, f.unit)]), f.category?.top,
+  ].join(" ")));
+  return found(line).filter((n) => !known.has(n));
+}
+
+// The voice model reads "1.09M" badly, so it is given words.
+export const speakable = (s) => s
+  .replace(/([$₹€£])(\d[\d,.]*)\s?([KMB])?\b/g, (_, c, n, k) => `${n}${k ?? ""} ${{ $: "dollars", "₹": "rupees", "€": "euros", "£": "pounds" }[c]}`)
+  .replace(/(\d)\s?K\b/g, "$1 thousand").replace(/(\d)\s?M\b/g, "$1 million").replace(/(\d)\s?B\b/g, "$1 billion")
+  .replace(/%/g, " percent");

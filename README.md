@@ -2,7 +2,7 @@
 
 <img src="docs/banner.svg" alt="DataViz AI: video ads and infographics from real numbers" width="100%">
 
-<h3>Paste your numbers, get a video ad and an infographic that match them</h3>
+<h3>Drop a sales export, get a narrated data-story video that matches it</h3>
 
 <p><b>Read · Plan · Generate · Verify · Animate</b></p>
 
@@ -28,16 +28,19 @@ So we split the job. **Code owns the data. Models own the look.**
 
 ## What it does
 
-Paste a sentence or a CSV and get a short video ad and an infographic. Figures are computed in code, so they match
-your data.
+Drop a CSV of dated sales. The studio finds the standout month, writes a voice script around it, and records a
+captioned video in your browser. Every figure is computed in code from your rows.
 
-| | |
-|---|---|
-| **Input** | A sentence or CSV: shares, rankings, time series; $, ₹, €, £, lakh and crore |
-| **Output** | Five-scene video (MP4 or WebM), one-page infographic (PNG), four hook variants |
-| **Your brand** | Logo, colour, six looks, three formats, and your product photo with its pixels unchanged |
-| **Sound** | Music, captions, English AI voice-over that runs in your browser |
-| **Backdrop** | Your photo or clip, or an AI image from a scene description |
+| Step | What you do | What happens |
+|---|---|---|
+| **1. Data** | Drop a CSV, try a sample, or type one sentence | Peak month, whether it repeated, and the leading category are computed |
+| **2. Story** | Read the findings and edit the voice script | A figure that is not in your data is flagged |
+| **3. Style** | Name, colour, logo, voice | Music drops under the voice and captions follow it |
+| **4. Export** | Pick 9:16, 1:1 or 16:9 | MP4 or WebM video, and a PNG infographic |
+
+The sales-year story needs a date column, an amount column, at least one full calendar year and a month at least
+1.3 times the average of the others. Other inputs (shares, rankings, short series) get a five-scene ad with hook
+variants, product photo and backdrop.
 
 ## Architecture
 
@@ -47,8 +50,10 @@ your data.
 flowchart LR
   subgraph Browser["Your browser"]
     IN[Sentence or CSV] --> S[story.js<br/>facts and chart choice]
-    S --> P[ad.js<br/>five-scene plan]
-    P --> R[render.js<br/>canvas frames]
+    IN --> SF[season.js<br/>sales-year facts and script]
+    S --> P[ad.js<br/>scene plan]
+    SF --> P
+    P --> R[render.js and season-render.js<br/>canvas frames]
     PH[Your photo] --> R
     P --> TTS[Kokoro-82M<br/>voice in a web worker]
     TTS --> A[audio.js<br/>music and voice]
@@ -111,6 +116,7 @@ Thresholds are fixed before training. Method and all tracks: [spec 009](docs/spe
 | Track | What it measures | Result | Target |
 |---|---|---|---|
 | Data reading, dev (40) | labels and values exactly right | 37 pass, 0 wrong charts | used for fixing |
+| Sales-year story | facts, dates, script figures (unit tests) | pass | all pass |
 | Data reading, held-out (20) | same, unseen inputs | **11 pass, 0 wrong charts** | >= 90% |
 | Data fidelity of generated bars | bar height against data | first run pending | median <= 1% |
 | IGenBench Q-ACC / I-ACC | whole-infographic checks | not run | report |
@@ -124,7 +130,7 @@ npm run bench
 
 | | Stage | Gate to pass | State |
 |:--:|---|---|---|
-| 0 | Data studio, backdrops, exports ([001](docs/specs/001-data-ad-studio.md), [002](docs/specs/002-backdrops.md)) | tests and browser checks | done |
+| 0 | Four-step studio with narrated sales-year story, backdrops, exports ([001](docs/specs/001-data-ad-studio.md), [002](docs/specs/002-backdrops.md)) | tests and browser checks | done |
 | 1 | Zero-shot probe of FLUX.2 klein | gate pass >= 50% | queued on Kaggle |
 | 2 | LoRA on paired chart renders, only if stage 1 fails | median bar error <= 1% | planned |
 | 3 | Data fidelity as a training reward, only if stage 2 fails | same | hypothesis |
@@ -134,6 +140,8 @@ npm run bench
 It does not generate photorealistic video today.
 
 ![The studio](docs/studio.png)
+
+A hand-authored version of the same story, used as the quality bar, is in [examples/reference-ad](examples/reference-ad).
 
 ## Research
 
@@ -156,7 +164,7 @@ npm run build
 
 | Path | What it is |
 |---|---|
-| `src/engine/` | Parsing, scene planning, rendering, audio, export |
+| `src/engine/` | Parsing, sales-year story, scene planning, rendering, audio, export |
 | `src/components/` | Landing, pricing and studio (React) |
 | `bench/` | Benchmark inputs, runner and results |
 | `training/` | Model training, evaluation and probes |

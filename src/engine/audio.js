@@ -33,12 +33,14 @@ export function playSoundtrack(scenes, voices, { music = true, audible = true } 
   const tape = ac.createMediaStreamDestination();
   master.connect(tape);
   if (audible) master.connect(ac.destination);
+  const bed = ac.createGain(); // music runs through here so it can drop under the voice
+  bed.connect(master);
   const nodes = [];
   const t0 = ac.currentTime + 0.05;
   const total = scenes.reduce((sum, s) => sum + s.seconds, 0);
   if (music) {
     const chords = [[220, 261.6, 329.6], [174.6, 220, 261.6], [261.6, 329.6, 392], [196, 246.9, 293.7]];
-    const level = voices?.length ? 0.025 : 0.055;
+    const level = 0.055;
     for (let bar = 0; bar * 2 < total; bar++) {
       for (const [n, freq] of chords[bar % chords.length].entries()) {
         const osc = ac.createOscillator(), gain = ac.createGain();
@@ -48,7 +50,7 @@ export function playSoundtrack(scenes, voices, { music = true, audible = true } 
         gain.gain.setValueAtTime(0, at);
         gain.gain.linearRampToValueAtTime(level, at + 0.15);
         gain.gain.linearRampToValueAtTime(0, end);
-        osc.connect(gain).connect(master);
+        osc.connect(gain).connect(bed);
         osc.start(at);
         osc.stop(end);
         nodes.push(osc);
@@ -62,6 +64,11 @@ export function playSoundtrack(scenes, voices, { music = true, audible = true } 
       src.buffer = voices[i];
       src.connect(master);
       src.start(t0 + start + 0.25);
+      const from = t0 + start + 0.1, to = t0 + start + 0.25 + voices[i].duration;
+      bed.gain.setValueAtTime(1, from);
+      bed.gain.linearRampToValueAtTime(0.3, from + 0.15);
+      bed.gain.setValueAtTime(0.3, to);
+      bed.gain.linearRampToValueAtTime(1, to + 0.3);
       nodes.push(src);
     }
     start += scene.seconds;
