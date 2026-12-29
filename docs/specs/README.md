@@ -13,6 +13,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [006 Model system](006-model-system.md) | Design; data gate and eval script in place |
 | [007 Bounded colour matching](007-bounded-harmonization.md) | Plan; nothing built or measured |
 | [008 Data-locked generation](008-data-locked-generation.md) | Plan; probe next |
+| [009](009-benchmarks-and-roadmap.md) | Benchmarks and roadmap | Track A run; B to D pending |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
-| [009](009-benchmarks-and-roadmap.md) | Benchmarks and roadmap | Track A run; B to D pending |
