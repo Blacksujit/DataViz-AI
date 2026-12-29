@@ -132,9 +132,10 @@ flowchart LR
 
 Run [training/train_ad_script.ipynb](training/train_ad_script.ipynb) on a free T4
 ([open in Colab](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/train_ad_script.ipynb)).
-**Status:** on 200 briefs from three businesses it never trained on, 98% of outputs pass every check in
-`eval.py`. Only 24% of hooks are distinct, so the copy is repetitive, and it has not been compared with the
-template by people ([details](docs/specs/003-script-model.md)). The app does not use this model yet.
+**Status:** on 200 briefs from three businesses it never trained on, 97% of outputs pass every check in
+`eval.py` and 77% of hooks are distinct. The checks confirm that numbers come from the data, not that they are
+used correctly: some lines still claim a change that never happened. It has not been compared with the template
+by people ([details](docs/specs/003-script-model.md)). The app does not use this model yet.
 
 ## Quick start
 

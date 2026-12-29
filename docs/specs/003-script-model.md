@@ -45,5 +45,19 @@ question, number first, comparison), given to the teacher and the student alike;
 style are dropped. Same data split and test set. **Keep the new model if** distinct hooks exceed 60% and all
 `eval.py` checks stay at 95% or more.
 
+**Result (2026-12-29): kept.** 1,282 training examples, same 200 held-out briefs. Notebook check now also
+requires the asked style: teacher 85%, 0.5B before training 28%, after LoRA 99.5%.
+
+| `eval.py`, tuned model | Before (no styles) | With styles |
+|---|---|---|
+| Distinct hooks | 24% | 77% |
+| All checks | 98% | 97% |
+| Grounded numbers | 100% | 100% |
+| Right label | 98% | 97.5% |
+
+**What the checks miss**, seen in five samples: "Website up 4% over last year" (a comparison over time
+that was never established) and "Clinics onboarded up 49.2%?" (a statement with a question mark). A number
+can be in the facts and still be used wrongly, so this model is not yet fit to publish copy unreviewed.
+
 **Acceptance:** on held-out briefs, zero invented figures (`numbersAreGrounded`), and people prefer
 its hooks to the rule-based ones.
