@@ -12,5 +12,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [005 Photoreal quality](005-model-quality.md) | Plan; first tests run |
 | [006 Model system](006-model-system.md) | Design; data gate and eval script in place |
 | [007 Bounded colour matching](007-bounded-harmonization.md) | Plan; nothing built or measured |
+| [008 Data-locked generation](008-data-locked-generation.md) | Plan; probe next |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.

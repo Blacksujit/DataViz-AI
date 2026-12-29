@@ -1,0 +1,68 @@
+# 008 Data-locked generative infographics
+
+**Status:** plan (2026-12-29). Phase 0 is a test of the main assumption; nothing is trained yet.
+
+**Goal:** infographic ads that look art-directed (materials, light, scene, product) while every bar, figure
+and label stays exact. An image model alone cannot promise the second part, so it never owns the data.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[CSV or sentence] --> E[Data engine<br/>facts and layout]
+  E --> C[Control image<br/>flat chart] & M[Mark masks]
+  C --> G[Image edit model<br/>FLUX.2 klein 4B]
+  U[Style words and<br/>product photo] --> G
+  G --> Q{Fidelity gate<br/>marks match masks?}
+  M --> Q
+  Q -- no --> G
+  Q -- yes --> K[Compose exact text,<br/>figures and product]
+  K --> A[Animate by mask<br/>and export]
+```
+
+| Part | Choice | Why |
+|---|---|---|
+| Base model | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Apache 2.0, edits from reference images, 4 steps, about 13 GB |
+| Text and figures | Drawn by our renderer | Exact by construction |
+| Product | The client's own pixels | Never redrawn |
+| Motion | Mask-driven reveal of the generated marks | Exact at every frame; video models come later, for backgrounds only |
+| Compute | Kaggle T4 x2 (inference and LoRA); Hugging Face ZeroGPU (demo inference) | Free |
+
+"Fusing models" here means a pipeline of specialists (copy model, image model, voice model), not merged weights.
+
+## Data (only if Phase 0 says to train)
+
+Pairs of (flat chart, path-traced 3D render of the same numbers), made with Blender's Python module. Geometry
+comes from the data, so the targets are exact and we own them. Plan: 2,000 training and 200 test pairs across
+chart types and materials, with test data values and two material styles never seen in training.
+
+## Training
+
+LoRA on the edit model's transformer: rank 16, 4-bit base, cached text and latent encodings, checkpoints to a
+private Hub repo so a run can resume across sessions.
+
+## Evaluation, fixed before training
+
+| Measure | How | Ship if |
+|---|---|---|
+| Data fidelity | Bar-top error as a share of chart height (`training/fidelity.py`) | median <= 1%, worst <= 3% after the gate |
+| Gate pass rate | Share of seeds accepted | >= 50% |
+| Look | 20 people pick blind between template, zero-shot and tuned | tuned wins >= 65% |
+| Time and cost | Seconds per accepted image on a T4 | <= 30 s |
+
+The fidelity measure assumes a plain background behind the chart. Busy scenes need the background and marks
+generated in two passes.
+
+## Phases
+
+0. **Probe:** zero-shot editing of 8 control charts, 4 styles (`training/probe_klein.ipynb`). If the gate already
+   passes often enough, no LoRA is needed for data fidelity.
+1. Synthetic render pairs, then LoRA, then evaluation against Phase 0.
+2. Serve on a ZeroGPU Space and wire into the studio behind the gate.
+3. Image-to-video for background motion.
+
+## Prior work
+
+Chart-conditioned diffusion is an active area: [ChArtist](https://arxiv.org/abs/2603.14209),
+[pictorial chart alignment](https://arxiv.org/abs/2606.06498), [ArtChart](https://arxiv.org/abs/2607.16060).
+We claim no novelty. ChArtist's project page links no code or weights.
