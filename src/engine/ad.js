@@ -3,19 +3,50 @@ import { fmt, tween } from "./story.js";
 import { coverRect } from "./backdrop.js";
 import { CHARTS, THEMES, background, block, fit, ease, font } from "./render.js";
 
+// What the voice says: a turn in the story for each scene, not a reading of the chart. Every claim is checked
+// against the values, and comparisons are spoken in words so that no new figure can slip in.
+function narrate(story, spoken) {
+  const { items, takeaway } = story;
+  const top = items[story.highlight];
+  if (story.chart === "line") {
+    const first = items[0], last = items.at(-1);
+    const climbed = items.length > 2 && items.every((d, i) => !i || d.value > items[i - 1].value);
+    const doubled = first.value > 0 && last.value > 2 * first.value;
+    const stat = last.value > first.value && top === last ? `${top.label} is the best so far.` : `The high point came in ${top.label}.`;
+    const end = doubled ? `By ${last.label}, that had more than doubled.`
+      : last.value > first.value ? `By ${last.label}, it was up to ${spoken(last.value)}.`
+      : last.value < first.value ? `By ${last.label}, it was down to ${spoken(last.value)}.`
+      : `By ${last.label}, it was back where it began.`;
+    return { stat, chart: `It started at ${spoken(first.value)} in ${first.label}. ${end}`,
+      insight: climbed ? "And it has not slipped once along the way." : takeaway };
+  }
+  const [, second, third] = [...items].sort((a, b) => b.value - a.value);
+  if (top.value === items.reduce((low, d) => Math.min(low, d.value), top.value)) {
+    return { stat: "Nobody is ahead.", chart: `They are all level, at ${spoken(top.value)}.`, insight: takeaway };
+  }
+  const double = second.value > 0 && top.value > 2 * second.value;
+  const close = second.value >= 0.9 * top.value && top.value > 0;
+  const stat = second.value === top.value ? "There is a tie at the top."
+    : double ? `One name stands out: ${top.label}.` : close ? `It is a close race, with ${top.label} just ahead.` : `${top.label} is out in front.`;
+  const beatsPair = third && third.value > 0 && top.value > second.value + third.value;
+  const chart = beatsPair ? `That is more than ${second.label} and ${third.label} put together.`
+    : double ? `More than double ${second.label}.` : `${second.label} is next, at ${spoken(second.value)}.`;
+  return { stat, chart, insight: takeaway };
+}
+
 export function planAd(story, brand = {}) {
   const top = story.items[story.highlight];
   const spoken = (v) => (story.unit === "%" ? `${fmt(v)} percent` : fmt(v, story.unit));
-  const ranked = [...story.items].sort((a, b) => b.value - a.value).slice(0, 3);
   const name = (brand.name || "").trim();
   const cta = (brand.cta || "").trim() || "See the full story";
+  const insight = (brand.insight || "").trim() || story.takeaway;
+  const voice = narrate(story, spoken);
   const scenes = [
     { type: "hook", seconds: 2.4, text: (brand.hook || "").trim() || story.title },
-    { type: "stat", seconds: 3, text: top.label, voice: `${top.label}: ${spoken(top.value)}.` },
-    { type: "chart", seconds: 5, text: story.title, voice: story.chart === "line"
-      ? `From ${spoken(story.items[0].value)} in ${story.items[0].label}, to ${spoken(story.items.at(-1).value)} in ${story.items.at(-1).label}.`
-      : ranked.map((d) => `${d.label}, ${spoken(d.value)}`).join(". ") + "." },
-    { type: "insight", seconds: 2.6, text: (brand.insight || "").trim() || story.takeaway },
+    { type: "stat", seconds: 3, text: top.label, voice: voice.stat },
+    { type: "chart", seconds: 5, text: story.title, voice: voice.chart },
+    // a takeaway the user wrote is spoken as written
+    { type: "insight", seconds: 2.6, text: insight, voice: insight === story.takeaway ? voice.insight : insight },
     { type: "cta", seconds: 2.6, text: cta, voice: name ? `${cta}. ${name}.` : `${cta}.` },
   ];
   return scenes.map((s) => ({ ...s, voice: s.voice ?? s.text }));

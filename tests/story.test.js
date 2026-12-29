@@ -49,6 +49,17 @@ test("ad narration only uses figures from the data", () => {
   assert.ok(scenes.every((x) => numbersAreGrounded(x.voice, s)));
 });
 
+test("narration tells the story and only claims what the data shows", () => {
+  const lines = (csv) => planAd(buildStory(csv)).map((x) => x.voice).join(" ");
+  const up = lines("month,revenue\nJan,100\nFeb,150\nMar,260");
+  assert.match(up, /more than doubled/);
+  assert.match(up, /not slipped once/);
+  assert.doesNotMatch(lines("month,revenue\nJan,100\nFeb,90\nMar,120"), /not slipped|doubled/);
+  assert.match(lines("brand,share\nA,60\nB,20\nC,20"), /more than B and C put together/);
+  assert.doesNotMatch(lines("brand,share\nA,40\nB,35\nC,25"), /double|put together/);
+  assert.match(lines("brand,units\nA,5\nB,5"), /all level/);
+});
+
 test("a backdrop covers the frame without distortion", async () => {
   const { coverRect } = await import("../src/engine/backdrop.js");
   const [x, y, w, h] = coverRect(2000, 1000, 720, 1280);
