@@ -53,3 +53,5 @@ progress{width:100%;accent-color:var(--accent)}
 .variants canvas{height:112px;width:auto;border-radius:6px}
 @media(max-width:980px){.center{order:-1}.app{grid-template-columns:1fr;height:auto}.side,.side.right{border:0;border-top:1px solid var(--line)}.stage{order:-1;height:78vh}.hero{grid-template-columns:1fr;padding:36px 0}}
 .grow{flex:1;min-width:0}
+.row input[type=file]{flex:1 1 180px;min-width:0}
+@media (max-width:640px){.timeline{flex-wrap:wrap}.timeline button{flex:1 1 auto!important}}
