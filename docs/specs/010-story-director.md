@@ -45,6 +45,31 @@ Not chosen: Remotion, which has its own licence with conditions for companies.
 We have not found this combination (data engine, code-writing model, checkers as rewards, ad storytelling) as one
 open project. We have not searched enough to claim it is new.
 
+## Research notes (2026-12-29)
+
+**HeyGen.** Its Avatar V report describes a diffusion transformer trained in stages: general video pretraining,
+audio-driven pretraining, supervised fine-tuning, distillation, then reward alignment with GRPO and DPO
+([report](https://www.heygen.com/research/avatar-v-model)). It makes talking presenters on 8 GPUs a request, which we
+cannot train. We borrow the order: pretrained base, narrow SFT, reward alignment, and distillation last. HyperFrames,
+their code-to-video engine, renders the graphics.
+
+**The gap we target.** Image models get charts wrong. [IGenBench](https://arxiv.org/abs/2601.04498) reports 0.08
+average infographic-level accuracy across the systems it tested. So figures and type are always drawn by code.
+
+**Where generative video and style models fit.** Only behind and around the data: backgrounds, product shots,
+materials. Style transfer or video diffusion over a chart can change what it says.
+
+| Open video model | Licence | Memory stated by its comparison page |
+|---|---|---|
+| Wan 2.2 TI2V-5B | Apache 2.0 | 24 GB |
+| HunyuanVideo 1.5 | Tencent community licence (excludes some regions) | 14 GB with offloading |
+| LTX-2.5 | community licence, free below $10M revenue | 32 GB |
+
+([comparison](https://ltx.io/compare/open-weights-video-models), a vendor's own page.) A T4 has 16 GB, so Wan would
+need a quantised build or a bigger GPU. Not tested.
+
+The reference ad for M1 is in [`examples/reference-ad`](../../examples/reference-ad).
+
 ## Data
 
 | Set | How it is made | Size to start |
