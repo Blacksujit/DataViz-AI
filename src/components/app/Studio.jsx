@@ -1,0 +1,42 @@
+"use client";
+// The studio: upload, findings, editor, ready. All logic lives in useStudio.
+import { useState } from "react";
+import { Plus, Tag, Code } from "lucide-react";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider } from "@/ui/sidebar";
+import { TooltipProvider } from "@/ui/tooltip";
+import { useStudio } from "../studio/useStudio.js";
+import Start from "./Start.jsx";
+import Findings from "./Findings.jsx";
+import Editor from "./Editor.jsx";
+import Ready from "./Ready.jsx";
+
+export default function Studio() {
+  const s = useStudio();
+  const [screen, setScreen] = useState("start");
+  const restart = () => { s.pause(); s.clearResult(); setScreen("start"); };
+  const ready = screen === "editor" && s.result;
+  return (
+    <TooltipProvider>
+      <SidebarProvider>
+        <Sidebar collapsible="icon">
+          <SidebarHeader><a href="/" className="truncate px-2 py-1 font-bold">DataViz AI</a></SidebarHeader>
+          <SidebarContent>
+            <SidebarGroup><SidebarGroupContent><SidebarMenu>
+              <SidebarMenuItem><SidebarMenuButton isActive disabled={s.busy} onClick={restart}><Plus /><span>New video</span></SidebarMenuButton></SidebarMenuItem>
+              <SidebarMenuItem><SidebarMenuButton asChild><a href="/pricing"><Tag /><span>Pricing</span></a></SidebarMenuButton></SidebarMenuItem>
+              <SidebarMenuItem><SidebarMenuButton asChild><a href="https://github.com/Blacksujit/DataViz-AI"><Code /><span>Source code</span></a></SidebarMenuButton></SidebarMenuItem>
+            </SidebarMenu></SidebarGroupContent></SidebarGroup>
+          </SidebarContent>
+          <SidebarFooter><div className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">Your file stays on this device</div></SidebarFooter>
+        </Sidebar>
+        <SidebarInset className={"min-w-0 " + (screen === "editor" && !ready ? "lg:h-svh lg:overflow-hidden" : "")}>
+          {screen === "start" && <Start s={s} next={() => setScreen("findings")} />}
+          {screen === "findings" && <Findings s={s} next={() => setScreen("editor")} back={restart} />}
+          {/* always mounted: the engine draws on its canvas */}
+          <div className={screen === "editor" && !ready ? "flex min-h-0 flex-1 flex-col" : "hidden"}><Editor s={s} restart={restart} /></div>
+          {ready && <Ready s={s} restart={restart} />}
+        </SidebarInset>
+      </SidebarProvider>
+    </TooltipProvider>
+  );
+}

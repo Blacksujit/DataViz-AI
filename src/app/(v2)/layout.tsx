@@ -1,7 +1,12 @@
+import "@fontsource-variable/archivo";
 import "./theme.css";
 
-export const metadata = { title: "Design preview", robots: { index: false } };
-export const viewport = { width: "device-width", initialScale: 1, themeColor: "#121113" };
+export const metadata = {
+  title: { default: "DataViz AI · Your sales file, told as a video", template: "%s · DataViz AI" },
+  description: "Turn a sales export into a narrated video. Figures stay exact and your file stays on your device.",
+  icons: { icon: "/icons/192.png", apple: "/icons/192.png" },
+};
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#121113" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

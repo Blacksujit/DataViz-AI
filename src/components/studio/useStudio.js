@@ -38,6 +38,7 @@ export function useStudio() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(null);
   const [playing, setPlaying] = useState(true);
+  const [result, setResult] = useState(null);
   const [time, setTime] = useState(0);
   const [canRewrite, setCanRewrite] = useState(false);
   const canvas = useRef(null);
@@ -158,6 +159,7 @@ export function useStudio() {
     const { blob, extension } = await recordVideo(canvas.current, seconds, frame, { audioTrack: track });
     quiet();
     download(blob, `dataviz-ad.${extension}`);
+    setResult({ blob, extension, seconds });
     say(`Saved dataviz-ad.${extension}`);
     resume(0);
   });
@@ -179,7 +181,7 @@ export function useStudio() {
   };
 
   return {
-    draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
+    result, clearResult: () => setResult(null), draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     logo, backdrop, clearBackdrop: () => setBackdrop(null),
     product, clearProduct: () => setProduct(null),
     setProductFile: async (file) => {

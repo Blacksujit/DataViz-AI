@@ -125,7 +125,7 @@ Errors say what is wrong and what to do next.
 
 ## Components
 [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT), copied into `src/ui`: button, card, badge, tabs, toggle group, slider, switch, textarea, label, separator, sidebar, sheet, tooltip, skeleton, input, progress. Icons: [Lucide](https://github.com/lucide-icons/lucide) (ISC).
-The preview of every screen is `/design?screen=landing|start|findings|editor|export|done|pricing`.
+The screens are in `src/components/app`.
 
 ## Do's and Don'ts
 - Do keep one orange button per screen.
@@ -134,10 +134,9 @@ The preview of every screen is `/design?screen=landing|start|findings|editor|exp
 - Don't show model names or parse details.
 
 ## Status and next steps
-The screens are static, with sample figures. They are not wired to the engine and do not replace the live pages yet.
-1. Wire upload and findings to the engine.
-2. Wire the editor (script, scene length, voice, captions) and the Look, Sound and Brand tabs.
-3. Wire export and share.
-4. Replace the old pages and remove `/design`.
+Working on branch `next`: landing, upload, findings, editor, export, ready and pricing, wired to the engine. Not deployed.
+The previous studio stays at `/classic` until the new one is proven, then gets removed.
+My videos, saved brand kits and accounts are not built, so they are not in the menu.
+Export has no cancel button, because the recorder cannot be stopped yet.
 
 Done when a person who has never seen it goes from file to shared video on their own phone without help.
