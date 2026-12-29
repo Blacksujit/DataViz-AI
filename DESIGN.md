@@ -13,28 +13,28 @@ colors:
   outline: "#222222"
 typography:
   display:
-    fontFamily: Geist Mono Variable
+    fontFamily: Geist Variable
     fontSize: 3rem
-    fontWeight: 700
-    lineHeight: 1.1
+    fontWeight: 600
+    lineHeight: 1.05
     letterSpacing: -0.025em
   headline:
-    fontFamily: Geist Mono Variable
+    fontFamily: Geist Variable
     fontSize: 1.875rem
     fontWeight: 700
     lineHeight: 1.2
   title:
-    fontFamily: Geist Mono Variable
+    fontFamily: Geist Variable
     fontSize: 1rem
     fontWeight: 600
     lineHeight: 1.5
   body:
-    fontFamily: Geist Mono Variable
+    fontFamily: Geist Variable
     fontSize: 0.875rem
     fontWeight: 400
     lineHeight: 1.45
   label:
-    fontFamily: Geist Mono Variable
+    fontFamily: Geist Variable
     fontSize: 0.75rem
     fontWeight: 400
     lineHeight: 1.35
@@ -93,7 +93,19 @@ Theme [Darkmatter from tweakcn](https://github.com/jnsahaj/tweakcn) (Apache 2.0)
 The CSS source is `src/app/(v2)/theme.css`.
 
 ## Typography
-Geist Mono Variable (open font licence), as the theme ships it. Sentence case. Keep lines short, since a monospace face reads slowly.
+Two faces from one family, both under the open font licence.
+Geist Sans sets all words. Geist Mono sets figures only: money, percentages, times and dates, with tabular digits, so numbers line up.
+The whole interface used to be monospace. Sources on product type advise a sans for interface text with a mono for data
+([Lollypop](https://lollypop.design/?p=25340), [SaaSFrame's survey](https://www.saasframe.io/foundations/typography): sites mostly set 16px body, products 14px).
+
+| Role | Size | Use |
+|---|---|---|
+| Display | 36 to 60px, 600, tight | landing headline only |
+| Page title | 30 to 36px, 600 | one per screen |
+| Body | 16 to 18px on the site, 14px in the studio | sentences |
+| Label | 12px | captions under a figure or thumbnail |
+
+Headings are near white (`#f2f1f3`) and balanced; body stays softer. Sentence case. Lines under 75 characters.
 
 ## Layout
 4 px grid. Phone first at 390 px. At 1024 px and up the editor puts its panel beside the video.
@@ -136,6 +148,6 @@ The screens are in `src/components/app`.
 ## Status and next steps
 Live at dataviz-ai-sujit.fly.dev: landing, upload, findings with a style picker, editor, export, ready and pricing.
 The previous studio stays at `/classic` until the new one is proven, then gets removed.
-The brand name, colour and logo are saved on the device. My videos and accounts are not built, so they are not in the menu.
+The brand name, colour, logo and the last eight videos are saved on the device (My videos). The site opens offline after one visit. Accounts are not built.
 
 Done when a person who has never seen it goes from file to shared video on their own phone without help.

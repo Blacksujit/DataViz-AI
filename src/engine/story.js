@@ -1,5 +1,6 @@
 // Story engine: turns text or CSV into facts and scenes. Every number is computed here.
 import { seasonFacts } from "./season.js";
+import { trendStory } from "./trends.js";
 const TIME = /^(q[1-4]\b.*|(19|20)\d{2}([-/]\d{1,2}([-/]\d{1,2})?)?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(\s*\d{2,4})?$/i;
 
 const TIME_HEADER = /\b(year|date|month|quarter|period|week)\b/i;
@@ -166,13 +167,15 @@ function parseTable(rows) {
     const cells = body.map((r) => r[i] ?? "").filter((c) => !MISSING.test(c));
     return cells.length > 0 && cells.filter((c) => toNumber(c) !== null).length >= cells.length * 0.8;
   });
-  // a dated sales export with a standout month gets the sales-year story
+  // a dated sales export with a standout month gets the sales-year story, unless it is only the end of a steady climb
   const season = seasonFacts(header, body);
-  if (season) {
+  const trend = trendStory(header, body);
+  if (season && !(trend?.pattern === "growth" && season.peak === 11)) {
     const items = season.category?.items ?? season.months.map((value, i) => ({ label: String(i + 1), value }));
     const summary = `${readable(season.name)} from ${season.rows.toLocaleString("en")} dated rows`;
     return { items, unit: season.unit, name: readable(season.name), time: !season.category, summary, season };
   }
+  if (trend) return trend;
   const summary = summarise(header, body, numeric);
   if (summary) return summary;
   let labelCol = header.findIndex((h, i) => !numeric[i] || TIME_HEADER.test(h));
@@ -232,7 +235,9 @@ export function buildStory(text) {
   const low = shown.reduce((a, b) => (b.value < a.value ? b : a));
   const first = shown[0], last = shown[shown.length - 1];
   let title, takeaway, chart;
-  if (time) {
+  if (data.pattern) {
+    ({ title, takeaway, chart } = data);
+  } else if (time) {
     const diff = last.value - first.value;
     const verb = diff > 0 ? "rose" : diff < 0 ? "fell" : "held";
     // a percentage change means nothing from zero or a negative start, so state the amount instead
@@ -251,7 +256,8 @@ export function buildStory(text) {
   const cut = hidden ? `Showing ${time ? "latest" : "top"} ${shown.length} of ${items.length}` : "";
   const note = [data.summary, cut].filter(Boolean).join(". ");
   title = title.charAt(0).toUpperCase() + title.slice(1);
-  return { items: shown, unit, name, chart, title, takeaway, note, highlight: shown.indexOf(top), duration: 8, ...(data.season && { season: data.season }) };
+  return { items: shown, unit, name, chart, title, takeaway, note, highlight: data.highlight ?? shown.indexOf(top), duration: 8, ...(data.season && { season: data.season }),
+    ...(data.pattern && { pattern: data.pattern, voice: data.voice }) };
 }
 
 // A counting-up figure never shows more decimals than the final one, so no invented precision appears on screen.

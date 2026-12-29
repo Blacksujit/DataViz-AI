@@ -51,7 +51,7 @@ export function planAd(story, brand = {}) {
   const name = (brand.name || "").trim();
   const cta = (brand.cta || "").trim() || "See the full story";
   const insight = (brand.insight || "").trim() || story.takeaway;
-  const voice = narrate(story, spoken);
+  const voice = story.voice ?? narrate(story, spoken);
   const scenes = [
     { type: "hook", seconds: 2.4, text: (brand.hook || "").trim() || story.title },
     { type: "stat", seconds: 3, text: top.label, voice: voice.stat },

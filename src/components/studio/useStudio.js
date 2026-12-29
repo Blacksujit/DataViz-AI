@@ -11,6 +11,7 @@ import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
 import { generateBackdrop } from "../../engine/backdrop.js";
 import { cutoutProduct } from "../../engine/cutout.js";
 import { drawPoster, POSTER_SIZE } from "../../engine/poster.js";
+import { saveVideo } from "../../engine/library.js";
 import { DEFAULTS, loadDraft, saveDraft, download } from "./samples.js";
 
 // A muted looping <video> can be drawn on the canvas like an image.
@@ -108,6 +109,19 @@ export function useStudio() {
     return true;
   }
 
+  function reopen(entry) {
+    const next = tryStory(entry.draft.data);
+    if (next.error) { say(next.error, true); return false; }
+    pause();
+    set(entry.draft);
+    setBuilt(next);
+    setScript(entry.script);
+    setResult(null);
+    say("");
+    resume(0);
+    return true;
+  }
+
   // the numbers the mixer turns into music
   const series = () => (story.season ? { values: story.season.months, before: story.season.before, effects: true } : { effects: false, values: story.items.map((d) => d.value) });
 
@@ -169,7 +183,9 @@ export function useStudio() {
     if (signal.aborted) { say("Export cancelled."); resume(0); return; }
     download(blob, `dataviz-ad.${extension}`);
     setResult({ blob, extension, seconds });
-    say(`Saved dataviz-ad.${extension}`);
+    // a full disk or private window must not lose the video that was just made
+    const kept = await saveVideo({ title: story.season ? `${story.season.year} sales` : story.title, blob, extension, seconds, draft, script }).then(() => true, () => false);
+    say(`Saved dataviz-ad.${extension}${kept ? "" : ". It could not be added to My videos."}`);
     resume(0);
   });
 
@@ -214,7 +230,7 @@ export function useStudio() {
       say("Backdrop added.");
       resume(0);
     }),
-    build, pause, resume, seek, play, exportVideo, poster, rewrite,
+    build, reopen, pause, resume, seek, play, exportVideo, poster, rewrite,
     toggle: () => (playing ? pause() : resume(clock.current.at >= total ? 0 : clock.current.at)),
     setLogoFile: async (file) => {
       if (!file) { setLogo(null); try { localStorage.removeItem("dataviz-logo"); } catch {} return; }

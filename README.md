@@ -172,15 +172,15 @@ Runs from 29 December 2026, all on free GPUs. Full numbers: [docs/NOTEBOOKS.md](
 - [x] Sales-year story from CSV or Excel, with a column picker
 - [x] Four styles, editor, saved brand, caption and export
 - [x] Voice-over and music composed from the data
+- [x] My videos: the last eight exports, kept on your device
+- [x] Opens offline after one visit, and installs from the browser
+- [x] Stories for a falling three months, a new best seller and steady growth
 
 **Next** (help welcome)
 
 - [ ] Generated backing tracks as a music option
 - [ ] More styles
 - [ ] A listening test for the voice, and more languages
-- [ ] Install on a phone and work offline
-- [ ] Save and reopen past videos
-- [ ] Stories for other patterns: steady growth, a falling quarter, a new best seller
 - [ ] Data-locked AI visuals ([spec 008](docs/specs/008-data-locked-generation.md))
 
 ## How we build

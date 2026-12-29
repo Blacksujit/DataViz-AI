@@ -30,14 +30,15 @@ export default function Start({ s, next }) {
     } catch { return setProblem("That file could not be read. Save it as .xlsx or .csv and try again."); }
     const built = read(text), found = table(text);
     // many rows but no sales-year story: ask which columns are which instead of guessing
-    if (!built?.season && found && found.header.length >= 2 && found.body.length >= 24) return setAsk({ text, table: found, cols: guessColumns(found), simple: Boolean(built) });
+    if (!built?.season && !built?.pattern && found && found.header.length >= 2 && found.body.length >= 24) return setAsk({ text, table: found, cols: guessColumns(found), simple: Boolean(built) });
     use(s.build(text));
   }
 
   function readColumns() {
     try {
       const csv = mappedCSV(ask.table, ask.cols);
-      if (!buildStory(csv).season) throw new Error("A sales-year story needs all twelve months of one year, with one month at least 1.3 times the average of the others. These columns do not give that.");
+      const made = buildStory(csv);
+      if (!made.season && !made.pattern) throw new Error("These columns do not give a story yet. It needs a full year with one stand-out month, or six months in a row that rose, fell or changed leader.");
       use(s.build(csv));
     } catch (e) { setProblem(e.message); }
   }
@@ -46,7 +47,7 @@ export default function Start({ s, next }) {
     <>
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 font-medium"><SidebarTrigger />New video</header>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:py-12">
-        <h1 className="text-3xl font-bold tracking-tight">Add your sales file</h1>
+        <h1 className="text-3xl font-semibold md:text-4xl">Add your sales file</h1>
         <label className={"flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-10 text-center focus-within:border-primary " + (over ? "border-primary" : "")}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); open(e.dataTransfer.files[0]); }}>

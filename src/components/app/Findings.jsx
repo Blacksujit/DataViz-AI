@@ -16,7 +16,7 @@ export default function Findings({ s, next, back }) {
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3"><SidebarTrigger /><div className="flex-1 font-medium">What we found</div><Button variant="outline" size="sm" onClick={back}><Upload />Another file</Button></header>
       <main className="mx-auto grid w-full max-w-5xl gap-4 p-4 lg:grid-cols-[1.35fr_1fr] lg:p-8">
         <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="text-3xl font-bold tracking-tight">{f ? `${MONTHS[f.peak]} carried your year.` : story.title}</h1>
+          <h1 className="text-3xl font-semibold md:text-4xl">{f ? `${MONTHS[f.peak]} carried your year.` : story.title}</h1>
           {f ? (
             <>
               <Card>
@@ -27,15 +27,15 @@ export default function Findings({ s, next, back }) {
                 </CardContent>
               </Card>
               <div className="grid grid-cols-2 gap-4">
-                <Card><CardHeader><CardDescription>Best month</CardDescription><CardTitle className="text-2xl">{shortFigure(f.value, f.unit)}</CardTitle></CardHeader></Card>
-                {f.category && <Card><CardHeader><CardDescription>{f.category.top} share</CardDescription><CardTitle className="text-2xl">{f.category.share}%</CardTitle></CardHeader></Card>}
+                <Card><CardHeader><CardDescription>Best month</CardDescription><CardTitle className="font-mono text-3xl">{shortFigure(f.value, f.unit)}</CardTitle></CardHeader></Card>
+                {f.category && <Card><CardHeader><CardDescription>{f.category.top} share</CardDescription><CardTitle className="font-mono text-3xl">{f.category.share}%</CardTitle></CardHeader></Card>}
               </div>
               <p className="text-sm text-muted-foreground">Worked out from {f.rows.toLocaleString("en")} rows of your file.</p>
             </>
           ) : (
             <Card>
-              <CardHeader><CardTitle>{story.takeaway}</CardTitle><CardDescription>{story.items.length} values, shown as a {story.chart} chart</CardDescription></CardHeader>
-              <CardContent><ul className="space-y-1 text-sm">{story.items.slice(0, 8).map((d, i) => <li key={i} className="flex justify-between gap-3 border-b py-1"><span className="truncate">{d.label}</span><span className="tabular-nums">{d.value.toLocaleString("en")}</span></li>)}</ul></CardContent>
+              <CardHeader><CardTitle>{story.takeaway}</CardTitle><CardDescription>{story.pattern ? story.note : `${story.items.length} values, shown as a ${story.chart} chart`}</CardDescription></CardHeader>
+              <CardContent><ul className="space-y-1 text-sm">{story.items.slice(-12).map((d, i) => <li key={i} className="flex justify-between gap-3 border-b py-1"><span className="truncate">{d.label}</span><span className="font-mono tabular-nums">{d.value.toLocaleString("en")}</span></li>)}</ul></CardContent>
             </Card>
           )}
         </div>

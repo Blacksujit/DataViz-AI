@@ -1,6 +1,6 @@
 # 017 · Next.js front end, phones first
 
-Status: steps 1 to 4 are live (2026-12-30). Offline use and the Android package are not started.
+Status: steps 1 to 4 are live (2026-12-30). Offline use is built. The Android package is not started; real phones are untested.
 
 ## Why
 Most of the videos are for phones, and the people who post them work on phones.

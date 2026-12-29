@@ -20,11 +20,11 @@ export default function Pricing() {
     <>
       <Top><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10">
-        <div><h1 className="text-3xl font-bold">Pricing</h1><p className="mt-2 text-sm text-muted-foreground">Early-access prices in US dollars. There is no online checkout yet; paid work is agreed directly.</p></div>
+        <div><h1 className="text-4xl font-semibold">Pricing</h1><p className="mt-2 text-sm text-muted-foreground">Early-access prices in US dollars. There is no online checkout yet; paid work is agreed directly.</p></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLANS.map(([name, price, unit, points, action]) => (
             <Card key={name} className={name === "Done for you" ? "border-primary" : ""}>
-              <CardHeader><CardDescription>{name}</CardDescription><CardTitle className="text-3xl">{price}</CardTitle><p className="min-h-5 text-xs text-muted-foreground">{unit}</p></CardHeader>
+              <CardHeader><CardDescription>{name}</CardDescription><CardTitle className="font-mono text-3xl">{price}</CardTitle><p className="min-h-5 text-xs text-muted-foreground">{unit}</p></CardHeader>
               <CardContent className="flex-1"><ul className="space-y-2 text-sm">{points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{x}</li>)}</ul></CardContent>
               <CardFooter><Button asChild className="w-full" variant={name === "Done for you" ? "default" : "outline"}><a href={action === "Start now" ? "/studio" : "https://sujit.top"}>{action}</a></Button></CardFooter>
             </Card>

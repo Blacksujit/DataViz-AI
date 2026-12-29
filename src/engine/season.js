@@ -6,15 +6,15 @@ export const MONTHS = ["January", "February", "March", "April", "May", "June", "
 const DATE_HEADER = /date|day|time|month/i;
 const AMOUNT = [/sales|revenue|amount|\bamt\b|turnover|total|net|gross/i, /value|paid|income/i];
 const NOT_AMOUNT = /price|msrp|number|code|\bid\b|_id|line|rank|year|qtr|quarter|zip|postal|phone|date|month|tax|discount/i;
-const CATEGORY = [/product.?line|category|segment|department/i, /^product|item|brand|channel|type/i, /region|territory|country|state|city/i];
+export const CATEGORY = [/product.?line|category|segment|department/i, /^product|item|brand|channel|type/i, /region|territory|country|state|city/i];
 
-const number = (s) => {
+export const number = (s) => {
   const t = String(s ?? "").replace(/[,$₹€£\s]/g, "").replace(/^\((.+)\)$/, "-$1");
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 };
 
 // Returns [year, monthIndex] or null. dayFirst is decided once for the whole column.
-function monthOf(cell, dayFirst) {
+export function monthOf(cell, dayFirst) {
   const s = String(cell ?? "").trim();
   // Excel stores a date as days since 1899-12-30; this range is 2000 to 2099
   if (/^\d{5}$/.test(s) && +s >= 36526 && +s <= 73050) {
@@ -31,6 +31,17 @@ function monthOf(cell, dayFirst) {
     return month < 0 ? null : [m[4].length === 2 ? 2000 + +m[4] : +m[4], month];
   }
   return null;
+}
+// The day of the month, or null when the cell names only a month.
+export function dayOf(cell, dayFirst) {
+  const s = String(cell ?? "").trim();
+  if (/^\d{5}$/.test(s)) return new Date((+s - 25569) * 864e5).getUTCDate();
+  let m = s.match(/^\d{4}[-/]\d{1,2}[-/](\d{1,2})/);
+  if (m) return +m[1];
+  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}/);
+  if (m) return +m[dayFirst ? 1 : 2];
+  m = s.match(/^(\d{1,2})[-\s][a-z]{3}/i) ?? s.match(/^[a-z]{3,9}\.?[-\s](\d{1,2})(?!\d)/i);
+  return m ? +m[1] : null;
 }
 const valid = (year, month) => (month >= 1 && month <= 12 ? [year, month - 1] : null);
 
@@ -51,8 +62,9 @@ const sum = (list) => list.reduce((a, b) => a + b, 0);
 const cents = (v) => Math.round(v * 100) / 100;
 
 // Needs one full calendar year and a month that clearly stands out; otherwise null and the ordinary ad is used.
-export function seasonFacts(header, body) {
-  if (body.length < 24) return null;
+// The date and money columns of a sales export, or null. Shared with the trend stories.
+export function readDated(header, body) {
+  if (body.length < 6) return null;
   // orders that never happened are not sales
   const status = header.findIndex((h) => /status/i.test(h));
   if (status >= 0) body = body.filter((r) => !/cancel|void|declined|failed/i.test(r[status] ?? ""));
@@ -88,6 +100,15 @@ export function seasonFacts(header, body) {
   if (amountCol < 0) return null;
   const currencies = new Set(body.flatMap((r) => String(r[amountCol] ?? "").match(/[$₹€£]/g) ?? []));
   if (currencies.size > 1) throw new Error(`The amounts mix ${[...currencies].join(" and ")}. Use one currency.`);
+  const unit = body.map((r) => r[amountCol]).join(" ").match(/[$₹€£]/)?.[0] ?? "";
+  return { header, body, dateCol, dayFirst, amountCol, unit };
+}
+
+export function seasonFacts(rawHeader, rawBody) {
+  if (rawBody.length < 24) return null;
+  const read = readDated(rawHeader, rawBody);
+  if (!read) return null;
+  const { header, body, dateCol, dayFirst, amountCol, unit } = read;
 
   const years = new Map(); // year -> 12 monthly totals, null where the month has no rows
   let rows = 0;
@@ -124,7 +145,6 @@ export function seasonFacts(header, body) {
     category = { items, name: header[col], top: items[0].label, share: Math.round((items[0].value / all) * 100) };
     break;
   }
-  const unit = body.map((r) => r[amountCol]).join(" ").match(/[$₹€£]/)?.[0] ?? "";
   return {
     year, months, before, peak, value, unit, rows, category,
     // one decimal, rounded down, so "3.3 times" is never an overstatement

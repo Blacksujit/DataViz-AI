@@ -45,7 +45,7 @@ export default function Editor({ s, restart }) {
             <div className="flex w-full max-w-xl items-center gap-3">
               <Button size="icon" variant="outline" aria-label={s.playing ? "Pause" : "Play"} disabled={busy} onClick={s.toggle}>{s.playing ? <Pause /> : <Play />}</Button>
               <Slider aria-label="Seek" min={0} max={s.total || 1} step={0.05} value={[s.time]} disabled={busy} onValueChange={([t]) => s.seek(t)} />
-              <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{clock(s.time)} / {clock(s.total)}</span>
+              <span className="whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">{clock(s.time)} / {clock(s.total)}</span>
             </div>
           )}
           {s.status.text && !exporting && <p role="status" className={"text-center text-sm " + (s.status.error ? "text-destructive" : "text-muted-foreground")}>{s.status.text}</p>}
