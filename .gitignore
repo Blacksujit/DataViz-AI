@@ -5,3 +5,5 @@ __pycache__/
 training/data/products/
 training/out/
 training/.venv/
+.next
+out

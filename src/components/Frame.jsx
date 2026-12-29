@@ -1,3 +1,4 @@
+"use client";
 // One still of the ad, drawn by the same renderer as the video.
 import { useEffect, useRef } from "react";
 import { adLength, drawAd } from "../engine/ad.js";

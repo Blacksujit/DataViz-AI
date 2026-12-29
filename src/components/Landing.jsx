@@ -1,3 +1,4 @@
+"use client";
 import { useEffect, useRef, useState } from "react";
 import Nav from "./Nav.jsx";
 import Frame from "./Frame.jsx";
@@ -54,7 +55,7 @@ export default function Landing() {
           <div>
             <h1>Your sales file, told as a video</h1>
             <p>DataViz AI finds the month that carries your year, writes the voice-over, and animates the story. Every figure comes from your file.</p>
-            <div className="actions"><a className="btn primary" href="/studio.html">Make my video</a><a className="btn" href="/pricing.html">Have us make it</a></div>
+            <div className="actions"><a className="btn primary" href="/studio">Make my video</a><a className="btn" href="/pricing">Have us make it</a></div>
             <p className="fine">Free in your browser. No account, and your file is never uploaded.</p>
           </div>
           <Player />

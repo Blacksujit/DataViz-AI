@@ -1,11 +1,13 @@
 // Runs the voice model off the main thread so the page stays responsive.
-import { KokoroTTS } from "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm";
+// loaded from the CDN at run time; the bundler must leave the address alone
+const KOKORO = "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm";
 
 let model;
 
 onmessage = async ({ data: { lines, voice } }) => {
   try {
     if (!model) {
+      const { KokoroTTS } = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ KOKORO);
       postMessage({ status: "Downloading the voice model (about 90 MB, first time only)…" });
       // the graphics chip is many times faster but needs the full-precision weights (about 330 MB)
       const gpu = await navigator.gpu?.requestAdapter().catch(() => null);

@@ -1,9 +1,10 @@
+"use client";
 import { useState } from "react";
 import Nav from "./Nav.jsx";
 
 const CONTACT = "https://sujit.top";
 const PLANS = [
-  { name: "Self-serve", price: "$0", points: ["The full studio", "AI voice-over and music", "Unlimited exports on your device"], href: "/studio.html", action: "Start now" },
+  { name: "Self-serve", price: "$0", points: ["The full studio", "AI voice-over and music", "Unlimited exports on your device"], href: "/studio", action: "Start now" },
   { name: "Brand setup", price: "$149", unit: "once", points: ["Your colours, logo and tone set up", "3 finished ads from your data", "One round of changes"] },
   { name: "Done for you", price: "$249", unit: "/ month", hot: true, points: ["20 ads a month from your data", "Vertical, square or landscape", "One round of changes each"] },
   { name: "Distribution partner", price: "$2,500", unit: "+ 30% of sales", points: ["Localisation for one market", "Hosted deployment under your brand", "Scope agreed before work starts"] },
