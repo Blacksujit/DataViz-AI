@@ -1,5 +1,5 @@
 import "@fontsource-variable/archivo";
-import "../styles.css";
+import "../../styles.css";
 
 const description = "Turn your numbers into short video ads. Figures stay exact and your data stays in your browser.";
 export const metadata = {

@@ -202,6 +202,8 @@ MIT, see [LICENSE](LICENSE).
 
 ## Credits
 
+Interface: components from [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT), theme Darkmatter from [tweakcn](https://github.com/jnsahaj/tweakcn) (Apache 2.0), icons from [Lucide](https://github.com/lucide-icons/lucide) (ISC), design file format from [google-labs-code/design.md](https://github.com/google-labs-code/design.md) (Apache 2.0).
+
 | Work | Licence | How it is used |
 |---|---|---|
 | [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples) (freesound.org contributors and Arovane) | CC0 1.0 | drums, melody key and effects in the mixer |

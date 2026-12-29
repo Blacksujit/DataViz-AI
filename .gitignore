@@ -7,3 +7,4 @@ training/out/
 training/.venv/
 .next
 out
+next-env.d.ts
