@@ -1,5 +1,6 @@
 // Runs the voice model off the main thread so the page stays responsive.
 import { spoken } from "./season.js";
+import { isPhone } from "./device.js";
 
 const PAUSE = 0.28; // seconds between sentences
 
@@ -13,8 +14,9 @@ onmessage = async ({ data: { lines, voice, speed = 1 } }) => {
     if (!model) {
       const { KokoroTTS } = await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ KOKORO);
       postMessage({ status: "Downloading the voice model (about 90 MB, first time only)…" });
-      // the graphics chip is many times faster but needs the full-precision weights (about 330 MB)
-      const gpu = await navigator.gpu?.requestAdapter().catch(() => null);
+      // the graphics chip is many times faster but needs the full-precision weights (about 330 MB),
+      // too big a download for a phone, which gets the 8-bit model on its processor instead
+      const gpu = isPhone(navigator.userAgent) ? null : await navigator.gpu?.requestAdapter().catch(() => null);
       if (gpu) postMessage({ status: "Downloading the voice model for your graphics chip (about 330 MB, first time only)…" });
       const load = (device, dtype) => KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { device, dtype });
       model = gpu ? await load("webgpu", "fp32").catch(() => load("wasm", "q8")) : await load("wasm", "q8");
