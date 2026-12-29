@@ -2,7 +2,8 @@
 import { fmt, tween } from "./story.js";
 import { coverRect } from "./backdrop.js";
 import { planSeason } from "./season.js";
-import { drawSeason } from "./season-render.js";
+import { drawSeason } from "./season-cinematic.js";
+import { pulseAt } from "./mixer.js";
 import { CHARTS, THEMES, background, block, fit, ease, font } from "./render.js";
 
 // What the voice says: a turn in the story for each scene, not a reading of the chart. Every claim is checked
@@ -141,7 +142,7 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const unit = Math.min(w, h);
   const { scene, local, start } = sceneAt(scenes, t);
   if (story.season) {
-    drawSeason(ctx, story.season, scene, local, { accent, brand, w, h });
+    drawSeason(ctx, story.season, scene, local, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
     ctx.fillStyle = accent;
     ctx.fillRect(0, h - 8, w * Math.min(1, t / adLength(scenes)), 8);
     return;

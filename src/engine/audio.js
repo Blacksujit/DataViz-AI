@@ -52,15 +52,15 @@ export function playSoundtrack(scenes, voices, { music = true, audible = true, d
   const bed = ac.createGain(); // music runs through here so it can drop under the voice
   bed.connect(master);
   const nodes = [];
+  const track = music && data ? mix(scenes, data, { effects: data.effects, samples, tempo: sound.tempo, kit: sound.kit, drums: sound.drums, melody: sound.melody }) : null;
   const t0 = ac.currentTime + 0.05;
-  if (music && data) {
-    // the studio's pictures have their own timing, so it takes the music without the style 2 effects
-    const { left, right, rate } = mix(scenes, data, { effects: false, samples, tempo: sound.tempo, kit: sound.kit, drums: sound.drums, melody: sound.melody });
+  if (track) {
+    const { left, right, rate } = track;
     const buffer = ac.createBuffer(2, left.length, rate), src = ac.createBufferSource(), level = ac.createGain();
     buffer.copyToChannel(left, 0);
     buffer.copyToChannel(right, 1);
     src.buffer = buffer;
-    level.gain.value = 0.5 * (sound.level ?? 1);
+    level.gain.value = Math.min(1.1, sound.level ?? 1);
     src.connect(level).connect(bed);
     src.start(t0);
     nodes.push(src);
@@ -74,8 +74,8 @@ export function playSoundtrack(scenes, voices, { music = true, audible = true, d
       src.start(t0 + start + 0.25);
       const from = t0 + start + 0.1, to = t0 + start + 0.25 + voices[i].duration;
       bed.gain.setValueAtTime(1, from);
-      bed.gain.linearRampToValueAtTime(0.3, from + 0.15);
-      bed.gain.setValueAtTime(0.3, to);
+      bed.gain.linearRampToValueAtTime(0.2, from + 0.15);
+      bed.gain.setValueAtTime(0.2, to);
       bed.gain.linearRampToValueAtTime(1, to + 0.3);
       nodes.push(src);
     }

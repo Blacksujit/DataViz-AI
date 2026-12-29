@@ -33,13 +33,10 @@ const INSTRUMENTS = {
   kick: [0.32, (x) => Math.sin(TAU * (46 * x + 3.4 * (1 - Math.exp(-x * 30)))) * Math.exp(-x * 11)],
   clap: [0.22, (x, i, s) => { const n = noise(i); s.low += (n - s.low) * 0.35; return (s.low - n * 0.15) * (Math.exp(-x * 24) + (x < 0.03 ? Math.exp(-((x % 0.01) * 400)) : 0)); }],
   hat: [0.07, (x, i, s) => { const n = noise(i), high = n - s.last; s.last = n; return 0.5 * high * Math.exp(-x * 70); }],
-  bass: [0.5, (x, i, s, f) => { s.low += (((x * f) % 1) * 2 - 1 - s.low) * 0.06; return (s.low + 0.8 * Math.sin(TAU * f * x)) * Math.min(1, x * 200) * Math.exp(-x * 5); }],
+  bass: [0.5, (x, i, s, f) => Math.sin(TAU * f * x) * Math.min(1, x * 100) * Math.exp(-x * 5)],
   pluck: [0.6, (x, i, s, f) => (Math.sin(TAU * f * x + 2.2 * Math.exp(-x * 14) * Math.sin(TAU * 2 * f * x))) * Math.min(1, x * 400) * Math.exp(-x * 7)],
-  pad: [3, (x, i, s, f, length) => {
-    const raw = [0.996, 1, 1.004].reduce((a, d) => a + ((x * f * d) % 1) * 2 - 1, 0) / 3;
-    s.low += (raw - s.low) * 0.05;
-    return s.low * Math.min(1, x / 0.35, Math.max(0, length - x) / 0.35);
-  }],
+  // pure tones only: stacked saw waves buzzed and sounded broken
+  pad: [3, (x, i, s, f, length) => (Math.sin(TAU * f * x) + 0.2 * Math.sin(TAU * 2 * f * x)) * 0.6 * Math.min(1, x / 0.3, Math.max(0, length - x) / 0.3)],
   riser: [1.6, (x, i, s, f, length) => { const k = (x / length) ** 2; s.low += (noise(i) - s.low) * (0.02 + 0.5 * k); return (s.low + 0.15 * Math.sin(TAU * (200 + 500 * k) * x)) * k; }],
 };
 
@@ -118,8 +115,8 @@ function level(out, loudness, ceiling) {
   for (const side of out) for (const v of side) power += v * v;
   const gain = loudness / Math.max(Math.sqrt(power / (2 * out[0].length)), 1e-6);
   for (const side of out) for (let i = 0; i < side.length; i++) {
-    const v = side[i] * gain, over = Math.abs(v) - 0.6;
-    if (over > 0) side[i] = Math.sign(v) * (0.6 + (ceiling - 0.6) * Math.tanh(over / (ceiling - 0.6)));
+    const v = side[i] * gain, over = Math.abs(v) - 0.7;
+    if (over > 0) side[i] = Math.sign(v) * (0.7 + (ceiling - 0.7) * Math.tanh(over / (ceiling - 0.7)));
     else side[i] = v;
   }
 }
@@ -148,15 +145,12 @@ export function mix(scenes, data, { effects = true, voices = [], samples, musicL
     }
   }
   const out = bus(length);
-  let kick = -1;
   for (let i = 0; i < length; i++) {
     const t = i / RATE;
-    while (kick + 1 < kicks.length && kicks[kick + 1] <= t) kick++;
-    const pump = kick < 0 ? 1 : 1 - 0.35 * Math.exp(-(t - kicks[kick]) * 14); // music breathes around the kick
     const spoken = voices.some((v) => t > v.at - 0.15 && t < v.at + v.seconds + 0.2) ? 0.4 : 1;
     const fade = Math.min(1, t / 0.2, (seconds - t) / 0.5);
-    for (const side of [0, 1]) out[side][i] = ((music[side][i] * pump + drums[side][i]) * spoken * musicLevel + fx[side][i] * effectsLevel) * fade;
+    for (const side of [0, 1]) out[side][i] = ((music[side][i] + drums[side][i]) * spoken * musicLevel + fx[side][i] * effectsLevel) * fade;
   }
-  level(out, 0.16 * Math.min(1.3, musicLevel), 0.89);
+  level(out, 0.12 * Math.min(1.3, musicLevel), 0.89);
   return { left: out[0], right: out[1], rate: RATE, score };
 }

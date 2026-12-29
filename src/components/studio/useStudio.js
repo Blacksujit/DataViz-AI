@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildStory } from "../../engine/story.js";
 import { speakable } from "../../engine/season.js";
+import { arrange } from "../../engine/mixer.js";
 import { FORMATS } from "../../engine/render.js";
 import { planAd, adLength, drawAd } from "../../engine/ad.js";
 import { synthesize, playSoundtrack, audioContext, loadInstruments } from "../../engine/audio.js";
@@ -48,10 +49,14 @@ export function useStudio() {
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
     if (clips && draft.voice && clips.key === key(scenes)) scenes.forEach((s, i) => { s.spokenFor = clips.list[i].duration; s.seconds = Math.max(s.seconds, s.spokenFor + 0.6); });
+    scenes.forEach((s) => { s.seconds += draft.longer?.[s.type] ?? 0; });
     return scenes;
   };
   const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices, logo, backdrop, product]);
   const total = adLength(scenes);
+  // the picture pulses on the same beats the music is built on
+  const kicks = useMemo(() => (story?.season && draft.music && scenes.length ? arrange(scenes, { values: story.season.months, before: story.season.before }, draft.sound).kicks : null), [scenes]);
+  if (kicks) brand.kicks = kicks;
   const size = FORMATS[draft.format] ?? FORMATS["9:16"];
 
   const say = (text, isError = false) => setStatus({ text, error: isError });
@@ -97,7 +102,7 @@ export function useStudio() {
   }
 
   // the numbers the mixer turns into music
-  const series = () => (story.season ? { values: story.season.months, before: story.season.before } : { values: story.items.map((d) => d.value) });
+  const series = () => (story.season ? { values: story.season.months, before: story.season.before, effects: true } : { effects: false, values: story.items.map((d) => d.value) });
 
   // A browser keeps audio off until a real click, which would cut the recording short.
   async function startAudio() {

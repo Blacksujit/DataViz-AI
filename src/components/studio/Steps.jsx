@@ -69,6 +69,9 @@ export function StoryStep({ s, next }) {
               <label key={type}>{BEATS[type]}
                 <textarea rows="3" disabled={busy} value={script.lines?.[type] ?? line} onChange={(e) => setScript({ ...script, lines: { ...script.lines, [type]: e.target.value } })} />
                 {unknown.length > 0 && <small className="error">Not in your data: {unknown.join(", ")}</small>}
+                <select aria-label={`${BEATS[type]} length`} value={draft.longer?.[type] ?? 0} disabled={busy} onChange={(e) => set({ longer: { ...draft.longer, [type]: Number(e.target.value) } })}>
+                  <option value="0">Normal length</option><option value="1">1 second longer</option><option value="2">2 seconds longer</option>
+                </select>
               </label>
             );
           })}
