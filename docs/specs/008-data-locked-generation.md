@@ -45,7 +45,7 @@ private Hub repo so a run can resume across sessions.
 
 | Measure | How | Ship if |
 |---|---|---|
-| Data fidelity | Bar-top error as a share of chart height (`training/fidelity.py`) | median <= 1%, worst <= 3% after the gate |
+| Data fidelity | Bar-top error as a share of the tallest bar (`training/fidelity.py`) | median <= 1%, worst <= 3% after the gate |
 | Gate pass rate | Share of seeds accepted | >= 50% |
 | Look | 20 people pick blind between template, zero-shot and tuned | tuned wins >= 65% |
 | Time and cost | Seconds per accepted image on a T4 | <= 30 s |
@@ -60,6 +60,14 @@ generated in two passes.
 1. Synthetic render pairs, then LoRA, then evaluation against Phase 0.
 2. Serve on a ZeroGPU Space and wire into the studio behind the gate.
 3. Image-to-video for background motion.
+
+## Progress (2026-12-29)
+
+- `training/render_pairs.py` renders the pairs. On 7 test renders the bar tops sit on the flat chart's rows.
+- The first gate compared each bar with the gap beside it, and soft shadows made it report 30 to 45% error on correct
+  renders. It now looks for the first sharp step across the bar. `training/check_fidelity.py` on 7 renders: 7 of 7
+  accepted, 50 of 50 charts with one bar wrong by 6% rejected. Not yet tested on model outputs.
+- `training/train_stage1.ipynb` renders, trains and evaluates. It has not been run.
 
 ## Prior work
 
