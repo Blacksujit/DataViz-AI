@@ -52,6 +52,21 @@ Start ─▶ Findings ─▶ Look ─▶ Editor ─▶ Export ─▶ Share
 ```
 In the editor, **Script, Look, Sound and Brand open as bottom sheets** over the lower half, so the video stays visible. On wide screens the same sheets become a left panel.
 
+### Web (1280 px)
+Same flow and tokens, with the room used to remove steps:
+```
+1 LANDING                    2 FINDINGS + LOOK            3 EDITOR                         4 DONE
+┌──────────────┬─────────┐   ┌─────────────┬──────────┐   ┌────┬─────────┬─────────────┐   ┌─────────┬───────────────┐
+│ headline     │         │   │ finding     │ pick a   │   │tool│ panel   │   video     │   │         │ ready         │
+│ [file] [try] │  video  │   │ 12 months   │ look     │   │rail│ (script)│ ▶ ━━●──     │   │  video  │ [download]    │
+│              │         │   │ fact cards  │ [make]   │   │    │         │ [1][2][3][4]│   │         │ share · image │
+└──────────────┴─────────┘   └─────────────┴──────────┘   └────┴─────────┴─────────────┘   └─────────┴───────────────┘
+```
+- Findings and Look share one page.
+- The phone's bottom sheets become the panel beside a tool rail.
+- Under 900 px the phone layout applies.
+- Pricing is not drawn yet.
+
 ## 5. What the user sees and does not see
 | Shown | Hidden unless asked | Never shown |
 |---|---|---|
