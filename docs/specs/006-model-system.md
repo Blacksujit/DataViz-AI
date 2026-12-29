@@ -77,7 +77,7 @@ is not on this path.
 
 ## Order of work
 
-1. Rerun the copy model on the clean split and score with `eval.py`.
+1. Done: clean rerun passes all checks on 98%, but only 24% of hooks are distinct ([003](003-script-model.md)). Vary the teacher's hooks next.
 2. Collect preference pairs; DPO; blind test against the template.
 3. Product LoRA with one real product; build the similarity and OCR checks first.
 4. Image-to-video from approved stills.

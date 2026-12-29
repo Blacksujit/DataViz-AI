@@ -11,7 +11,19 @@ filtered for invented numbers and unsupported claims. Human-written pairs remain
 **Correction (2026-12-29):** the numbers below overstate the model. The split was random: 48 of the 200
 test briefs shared business, topic and headline with a training brief (24 had identical facts), and a
 parser bug put placeholder labels or years-as-values into some briefs. Data is fixed; see
-[006](006-model-system.md). A rerun is needed before quoting any score.
+[006](006-model-system.md). Do not quote them; the clean rerun is below.
+
+**Clean rerun (2026-12-29):** 1,295 training examples; 200 test briefs from three businesses never trained on.
+
+| Model | Notebook check: passed |
+|---|---|
+| Teacher, 7B | 95.5% |
+| 0.5B before training | 41.5% |
+| 0.5B after LoRA | 100% |
+
+`eval.py` on the tuned model, which is stricter: valid JSON 100%, grounded 100%, right label 98%, no banned
+claim 100%, length 100%, all checks 98%. **Distinct hooks 24%:** the copy is repetitive ("Website tops
+bookings!" recurs). The briefs are synthetic, and nobody has yet judged the copy against the template.
 
 **Status:** trained once on a free Colab T4 (2026-12-29). 1,374 of 1,600 teacher samples passed the filter and were used.
 
