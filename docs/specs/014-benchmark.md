@@ -26,3 +26,18 @@ Needs accounts on those tools, so it has not started.
 ## The claim we may make
 "Top" only for what was measured, naming the models, the briefs and the date. The automatic checks say a video is
 correct and readable, not that it is beautiful. Beauty comes from the blind choice.
+
+## Frontier baseline, 29 December 2026
+One attempt each, prompt `bench/scene-prompt.txt` sent as a single line, 1,200 scenes, `node bench/run.mjs bench/frontier/<name>.mjs`.
+
+| Code by | Scenes passing | With K figures rounded as the checker expects |
+|---|---|---|
+| ChatGPT (Think, Go plan) | 90.7% | 99.8% |
+| Gemini (Auto, free plan) | 88.5% | 97.3% |
+| Our hand-written templates | 100% | 100% |
+| Open model, untrained (Qwen2.5-Coder-7B) | not run yet | |
+
+Most failures are one convention: they write 16.7K where the checker wants 17K. The prompt did not say which.
+The templates were written by hand against this checker, so their 100% is not a model result. The checker tests
+figures and layout, not design or motion; see `bench/frontier/side-by-side.png` (last frame of each scene).
+The saved code was copied from the chat pages with comments and line breaks condensed.
