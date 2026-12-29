@@ -20,7 +20,9 @@ function narrate(story, spoken) {
     return { stat, chart: `It started at ${spoken(first.value)} in ${first.label}. ${end}`,
       insight: climbed ? "And it has not slipped once along the way." : takeaway };
   }
-  const [, second, third] = [...items].sort((a, b) => b.value - a.value);
+  // "Others" is a remainder, not a rival
+  const rivals = items.filter((d) => d !== top && !/^others?$/i.test(d.label)).sort((a, b) => b.value - a.value);
+  const [second = items.find((d) => d !== top), third] = rivals;
   if (top.value === items.reduce((low, d) => Math.min(low, d.value), top.value)) {
     return { stat: "Nobody is ahead.", chart: `They are all level, at ${spoken(top.value)}.`, insight: takeaway };
   }
