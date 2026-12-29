@@ -6,11 +6,11 @@
 
 <p><b>Read · Plan · Generate · Verify · Animate</b></p>
 
-[![Live demo](https://img.shields.io/badge/Live_demo-open_the_studio-35e0a1?style=for-the-badge&labelColor=1a1a1a)](https://dataviz-ai-sujit.fly.dev/studio.html)
+[![Live demo](https://img.shields.io/badge/Live_demo-open_the_studio-35e0a1?style=for-the-badge&labelColor=1a1a1a)](https://dataviz-ai-sujit.fly.dev/studio)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-published-4F46E5?style=for-the-badge&labelColor=1a1a1a)](docs/specs/009-benchmarks-and-roadmap.md)
 [![License](https://img.shields.io/badge/license-MIT-3B82F6?style=for-the-badge&labelColor=1a1a1a)](LICENSE)
 
-<img src="docs/demo.gif" width="300" alt="A generated data ad">
+<img src="docs/demo.gif" width="300" alt="A 25-second sales video made from the sample sales file">
 
 </div>
 
@@ -29,14 +29,18 @@ So we split the job. **Code owns the data. Models own the look.**
 ## What it does
 
 Drop a CSV of dated sales. The studio finds the standout month, writes a voice script around it, and records a
-captioned video in your browser. Every figure is computed in code from your rows.
+captioned video in your browser. Every figure is computed in code from your rows, and your file is never uploaded.
 
 | Step | What you do | What happens |
 |---|---|---|
-| **1. Data** | Drop a CSV, try a sample, or type one sentence | Peak month, whether it repeated, and the leading category are computed |
-| **2. Story** | Read the findings and edit the voice script | A figure that is not in your data is flagged |
-| **3. Style** | Name, colour, logo, voice | Music drops under the voice and captions follow it |
+| **1. Add a file** | Drop a CSV, try a sample, or paste a table | Peak month, whether it repeated, and the leading category are computed |
+| **2. Read the findings** | For the sales-year story, pick Cinematic, Kinetic or Classic, previewed with your figures | The script and scenes are planned |
+| **3. Edit** | Script, style, colour, logo, voice, music | A figure that is not in your data blocks the export |
 | **4. Export** | Pick 9:16, 1:1 or 16:9 | MP4 or WebM video, and a PNG infographic |
+
+Your brand name, colour and logo are kept on your device for the next video.
+
+![The editor: preview, scene strip and script](docs/studio.png)
 
 The sales-year story needs a date column, an amount column, at least one full calendar year and a month at least
 1.3 times the average of the others. Other inputs (shares, rankings, short series) get a five-scene ad with hook
@@ -53,10 +57,12 @@ flowchart LR
     IN --> SF[season.js<br/>sales-year facts and script]
     S --> P[ad.js<br/>scene plan]
     SF --> P
-    P --> R[render.js and season-render.js<br/>canvas frames]
+    P --> R[canvas renderers<br/>three sales-year styles]
     PH[Your photo] --> R
     P --> TTS[Kokoro-82M<br/>voice in a web worker]
-    TTS --> A[audio.js<br/>music and voice]
+    SF --> M[mixer.js<br/>music composed from your numbers]
+    M --> A[audio.js<br/>music, effects and voice]
+    TTS --> A
     R --> X[export.js<br/>MP4 or WebM]
     A --> X
   end
@@ -64,7 +70,11 @@ flowchart LR
   HF --> R
 ```
 
-Only the scene description leaves the browser, and only if you ask for an AI backdrop.
+The app is a static Next.js export served by nginx. Only the scene description leaves the browser, and only if you
+ask for an AI backdrop. The voice model is downloaded to the browser on first play (about 90 to 330 MB).
+
+**Sound.** The mixer sets tempo, major or minor key, drum kit and melody from your series: one note per value, higher
+for more. It plays CC0 drum samples, or synthesises them if they cannot load.
 
 ### Being built: data-locked generation
 
@@ -91,7 +101,16 @@ Design and ship thresholds: [spec 008](docs/specs/008-data-locked-generation.md)
 | Voice-over | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | in the app |
 | AI backdrop | [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | in the app |
 | Ad copy | LoRA on Qwen2.5-0.5B, trained by us | trained, not in the app |
-| Infographic look | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | under test |
+| Infographic look | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | probe written, not run |
+| Backing tracks | [ACE-Step 1.5 turbo](https://github.com/ACE-Step/ACE-Step-1.5) | nine tracks generated, not in the app |
+
+### Backing-track library
+
+The [notebook](training/music_library.ipynb) ran on a free Kaggle T4 on 29 December 2026 and finished in under five
+minutes. It made nine 30-second instrumentals, about 13 seconds each: three moods (club, bright, deep) at 96, 108 and
+120 BPM, with an `index.json` tagging each one. They have not been listened to or wired into the mixer yet. That run
+skipped ACE-Step's wavelet correction because a package was missing; the notebook now installs it, so the next run
+may sound different.
 
 ### Ad-copy training
 
@@ -119,7 +138,7 @@ Thresholds are fixed before training. Method and all tracks: [spec 009](docs/spe
 | Sales-year story | facts, dates, script figures (unit tests) | pass | all pass |
 | Data reading, held-out (20) | same, unseen inputs | **11 pass, 0 wrong charts** | >= 90% |
 | Story model scripts that break no rule, unseen business types | 200 cases | 78.5% (untrained: 5.0%) | beat untrained |
-| Data fidelity of generated bars | bar height against data | first run pending | median <= 1% |
+| Data fidelity of generated bars | bar height against data | not run | median <= 1% |
 | Scene programs, untrained Qwen2.5-Coder-7B (16) | checker pass rate | 0% (mean score 25.6%) | beat this |
 | IGenBench Q-ACC / I-ACC | whole-infographic checks | not run | report |
 | Blind preference, 20 people | generated against template | not run | >= 65% |
@@ -142,15 +161,14 @@ had one attempt each. Claude was not compared on the same one-attempt terms. Met
 | | Stage | Gate to pass | State |
 |:--:|---|---|---|
 | 0 | Four-step studio with narrated sales-year story, backdrops, exports ([001](docs/specs/001-data-ad-studio.md), [002](docs/specs/002-backdrops.md)) | tests and browser checks | done |
-| 1 | Zero-shot probe of FLUX.2 klein | gate pass >= 50% | queued on Kaggle |
+| 0 | Next.js interface with style picker, saved brand and data-composed music ([017](docs/specs/017-next-and-mobile.md), [design](DESIGN.md)) | tests and browser checks at desktop and phone widths | live |
+| 1 | Zero-shot probe of FLUX.2 klein | gate pass >= 50% | not run |
 | 2 | LoRA on paired chart renders, only if stage 1 fails | median bar error <= 1% | planned |
 | 3 | Data fidelity as a training reward, only if stage 2 fails | same | hypothesis |
 | 4 | Generate, verify, repair; wire into the studio | <= 30 s per accepted image | planned |
 | 5 | Motion, then video backgrounds ([004](docs/specs/004-video-shots.md)) | blind preference >= 65% | planned |
 
 It does not generate photorealistic video today.
-
-![The studio](docs/studio.png)
 
 A hand-authored version of the same story, used as the quality bar, is in [examples/reference-ad](examples/reference-ad).
 
@@ -167,16 +185,17 @@ recipe: analyse, plan, generate, then verify. Commercial tools already turn text
 git clone https://github.com/Blacksujit/DataViz-AI.git
 cd DataViz-AI
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # http://localhost:3000
 npm test
 npm run bench
-npm run build
+npm run build    # static site in out/
 ```
 
 | Path | What it is |
 |---|---|
-| `src/engine/` | Parsing, sales-year story, scene planning, rendering, audio, export |
-| `src/components/` | Landing, pricing and studio (React) |
+| `src/engine/` | Parsing, sales-year story, scene planning, rendering, mixer, export |
+| `src/app/` | Next.js pages: landing, studio, pricing, and the previous studio at `/classic` |
+| `src/components/`, `src/ui/` | Studio screens and shadcn/ui components |
 | `bench/` | Benchmark inputs, runner and results |
 | `training/` | Model training, evaluation and probes |
 | `docs/specs/` | Spec-driven plan: what is built next and why |
@@ -202,10 +221,12 @@ MIT, see [LICENSE](LICENSE).
 
 ## Credits
 
-Interface: components from [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT), theme Darkmatter from [tweakcn](https://github.com/jnsahaj/tweakcn) (Apache 2.0), icons from [Lucide](https://github.com/lucide-icons/lucide) (ISC), design file format from [google-labs-code/design.md](https://github.com/google-labs-code/design.md) (Apache 2.0).
-
 | Work | Licence | How it is used |
 |---|---|---|
+| [shadcn/ui](https://github.com/shadcn-ui/ui) | MIT | interface components |
+| [tweakcn](https://github.com/jnsahaj/tweakcn) Darkmatter theme | Apache-2.0 | colours and theme |
+| [Lucide](https://github.com/lucide-icons/lucide) | ISC | icons |
+| [design.md](https://github.com/google-labs-code/design.md) | Apache-2.0 | format of DESIGN.md |
 | [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples) (freesound.org contributors and Arovane) | CC0 1.0 | drums, melody key and effects in the mixer |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | voice-over |
-| [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5) | MIT | backing-track library (`training/music_library.ipynb`, not yet in the product) |
+| [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5) | MIT | backing-track library (`training/music_library.ipynb`, not yet in the app) |
