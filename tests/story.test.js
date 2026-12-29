@@ -60,6 +60,19 @@ test("narration tells the story and only claims what the data shows", () => {
   assert.match(lines("brand,units\nA,5\nB,5"), /all level/);
 });
 
+test("an export of orders is totalled by category, not charted row by row", () => {
+  const rows = Array.from({ length: 30 }, (_, i) => `${10100 + i},${20 + i},${i % 3 ? 100 : 500},${["Cars", "Planes", "Ships"][i % 3]},${2003 + (i % 2)}`);
+  const story = buildStory(["ORDERNUMBER,QUANTITYORDERED,SALES,PRODUCTLINE,YEAR_ID", ...rows].join("\n"));
+  assert.deepEqual(story.items.map((d) => [d.label, d.value]), [["Cars", 5000], ["Planes", 1000], ["Ships", 1000]]);
+  assert.equal(story.name, "Sales");
+  assert.match(story.note, /Sales by product line, 30 rows/);
+});
+
+test("a rank column is not the figure to chart", () => {
+  const story = buildStory("Overall rank,Country,Score\n1,Finland,7.7\n2,Denmark,7.6\n3,Norway,7.5");
+  assert.equal(story.name, "Score");
+});
+
 test("a backdrop covers the frame without distortion", async () => {
   const { coverRect } = await import("../src/engine/backdrop.js");
   const [x, y, w, h] = coverRect(2000, 1000, 720, 1280);

@@ -33,7 +33,10 @@ function narrate(story, spoken) {
   const beatsPair = third && third.value > 0 && top.value > second.value + third.value;
   const chart = beatsPair ? `That is more than ${second.label} and ${third.label} put together.`
     : double ? `More than double ${second.label}.` : `${second.label} is next, at ${spoken(second.value)}.`;
-  return { stat, chart, insight: takeaway };
+  const low = items.reduce((a, d) => (d.value < a.value ? d : a));
+  const gap = Math.round((top.value - low.value) * 100) / 100;
+  const points = story.unit === "%" ? `${fmt(gap)} points` : fmt(gap, story.unit);
+  return { stat, chart, insight: `From first place to last, the gap is ${points}.` };
 }
 
 export function planAd(story, brand = {}) {

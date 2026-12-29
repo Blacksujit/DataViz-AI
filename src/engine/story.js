@@ -85,6 +85,39 @@ function parseNamed(text) {
   return items.length >= 2 && items.length === text.split("%").length - 1 ? { items, unit: "%", name: "Share", time: false } : null;
 }
 
+// An export of orders (many rows, many columns) is not a chart yet: total the money or unit column by the
+// column that groups the rows.
+const MEASURES = [/sales|revenue|amount|turnover|total/i, /profit|income|spend|cost/i, /units|quantity|qty|orders|visits/i];
+const NOT_MEASURE = /price|msrp|number|code|\bid\b|_id|line|rank|year|month|qtr|quarter|zip|postal|phone|date/i;
+const GROUPS = [/product.?line|category|segment|department/i, /^product|brand|channel|type/i, /region|territory|country|state|city/i, /^year|year.?id/i];
+const readable = (h) => {
+  const words = h.replace(/_/g, " ").replace(/productline/i, "product line").trim().toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+function summarise(header, body, numeric) {
+  if (body.length < 12 || header.length < 4) return null;
+  const find = (patterns, ok) => patterns.map((re) => header.findIndex((h, i) => re.test(h) && ok(h, i))).find((i) => i >= 0);
+  const measure = find(MEASURES, (h, i) => numeric[i] && !NOT_MEASURE.test(h));
+  if (measure === undefined) return null;
+  const group = find(GROUPS, (h, i) => {
+    const distinct = new Set(body.map((r) => r[i]).filter(Boolean)).size;
+    return i !== measure && distinct >= 2 && distinct <= body.length / 3;
+  });
+  if (group === undefined) return null;
+  const sums = new Map();
+  for (const r of body) {
+    const value = toNumber(r[measure] ?? "");
+    if (value !== null && r[group]) sums.set(r[group], (sums.get(r[group]) ?? 0) + value);
+  }
+  const items = [...sums].map(([label, value]) => ({ label, value: Math.round(value * 100) / 100 }));
+  const time = /year/i.test(header[group]);
+  if (time) items.sort((a, b) => a.label - b.label);
+  const unit = body.map((r) => r[measure]).join(" ").match(/[$₹€£]/)?.[0] ?? "";
+  const name = readable(header[measure]);
+  return { items, unit, name, time, summary: `${name} by ${readable(header[group]).toLowerCase()}, ${body.length.toLocaleString("en")} rows added up` };
+}
+
 function parseTable(rows) {
   const [header, ...body] = rows;
   // "1.200,50": a column whose commas are all followed by one or two digits uses the comma as its decimal mark
@@ -97,12 +130,14 @@ function parseTable(rows) {
     const cells = body.map((r) => r[i] ?? "").filter((c) => !MISSING.test(c));
     return cells.length > 0 && cells.filter((c) => toNumber(c) !== null).length >= cells.length * 0.8;
   });
+  const summary = summarise(header, body, numeric);
+  if (summary) return summary;
   let labelCol = header.findIndex((h, i) => !numeric[i] || TIME_HEADER.test(h));
   // All columns numeric (e.g. "fy,sales" with years): a first column of dates is the labels, never the values.
   if (labelCol < 0 && header.length > 1 && body.every((r) => TIME.test(r[0] ?? ""))) labelCol = 0;
   // a row number or id is not the figure to chart, unless it is the only number there is
   const candidates = header.map((_, i) => i).filter((i) => numeric[i] && i !== labelCol);
-  const valueCol = candidates.find((i) => !/^(id|#|s\.?\s?no\.?|sr\.?\s?no\.?|index|rank)$/i.test(header[i])) ?? candidates[0] ?? -1;
+  const valueCol = candidates.find((i) => !/^(id|#|s\.?\s?no\.?|sr\.?\s?no\.?|index)$|(\b|_)rank\b/i.test(header[i])) ?? candidates[0] ?? -1;
   if (valueCol < 0) throw new Error("No numeric column found.");
   const li = Math.max(labelCol, 0);
   const items = body
@@ -167,7 +202,8 @@ export function buildStory(text) {
     const total = shown.reduce((s, d) => s + d.value, 0);
     chart = unit === "%" && !hidden && shown.length <= 5 && Math.abs(total - 100) < 1 && low.value >= 0 ? "donut" : "bars";
   }
-  const note = hidden ? `Showing ${time ? "latest" : "top"} ${shown.length} of ${items.length}` : "";
+  const cut = hidden ? `Showing ${time ? "latest" : "top"} ${shown.length} of ${items.length}` : "";
+  const note = [data.summary, cut].filter(Boolean).join(". ");
   title = title.charAt(0).toUpperCase() + title.slice(1);
   return { items: shown, unit, name, chart, title, takeaway, note, highlight: shown.indexOf(top), duration: 8 };
 }
