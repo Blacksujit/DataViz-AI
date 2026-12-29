@@ -1,0 +1,40 @@
+{"id": "sentence-01", "category": "sentence", "input": "20% of users own an iPhone, 50% own a Samsung", "expect": {"iPhone": 20, "Samsung": 50}}
+{"id": "sentence-02", "category": "sentence", "input": "60% phones and 40% laptops", "expect": {"phones": 60, "laptops": 40}}
+{"id": "sentence-03", "category": "sentence", "input": "45% chose tea, 35% chose coffee and 20% chose juice", "expect": {"tea": 45, "coffee": 35, "juice": 20}}
+{"id": "sentence-04", "category": "sentence", "input": "Android holds 71.5% and iOS holds 27.8%", "expect": {"Android": 71.5, "iOS": 27.8}}
+{"id": "sentence-05", "category": "sentence", "input": "Chrome: 65%, Safari: 19%, Edge: 5%", "expect": {"Chrome": 65, "Safari": 19, "Edge": 5}}
+{"id": "sentence-06", "category": "sentence", "input": "Sales grew from 200 in 2024 to 450 in 2025", "expect": {"2024": 200, "2025": 450}}
+{"id": "sentence-07", "category": "sentence", "input": "Revenue fell from $5M in 2023 to $3M in 2025", "expect": {"2023": 5000000.0, "2025": 3000000.0}}
+{"id": "sentence-08", "category": "sentence", "input": "3 out of 4 dentists recommend us, 1 out of 4 do not", "expect": {"recommend": 75, "not": 25}}
+{"id": "sentence-09", "category": "sentence", "input": "Twice as many people chose red (40) as blue (20)", "expect": {"red": 40, "blue": 20}}
+{"id": "sentence-10", "category": "sentence", "input": "We sold 1200 mugs, 800 bottles and 300 jars", "expect": {"mugs": 1200, "bottles": 800, "jars": 300}}
+{"id": "csv-01", "category": "csv", "input": "item,value\nA,10\nB,20\nC,30", "expect": {"A": 10, "B": 20, "C": 30}}
+{"id": "csv-02", "category": "csv", "input": "month,orders\nJan,120\nFeb,180\nMar,260", "expect": {"Jan": 120, "Feb": 180, "Mar": 260}}
+{"id": "csv-03", "category": "csv", "input": "year,stores\n2022,4\n2023,9\n2024,15", "expect": {"2022": 4, "2023": 9, "2024": 15}}
+{"id": "csv-04", "category": "csv", "input": "item;units\nA;10\nB;20\nC;5", "expect": {"A": 10, "B": 20, "C": 5}}
+{"id": "csv-05", "category": "csv", "input": "item\tunits\nA\t10\nB\t20\nC\t5", "expect": {"A": 10, "B": 20, "C": 5}}
+{"id": "csv-06", "category": "csv", "input": "item,value\n\"Mugs, large\",10\nJars,20\nCups,30", "expect": {"Mugs, large": 10, "Jars": 20, "Cups": 30}}
+{"id": "csv-07", "category": "csv", "input": "month,profit\nJan,-200\nFeb,-50\nMar,30", "expect": {"Jan": -200, "Feb": -50, "Mar": 30}}
+{"id": "csv-08", "category": "csv", "input": "item,value\nA,0\nB,5\nC,9", "expect": {"A": 0, "B": 5, "C": 9}}
+{"id": "csv-09", "category": "csv", "input": "id,city,score\n1,Pune,40\n2,Mumbai,55\n3,Delhi,70", "expect": {"Pune": 40, "Mumbai": 55, "Delhi": 70}}
+{"id": "csv-10", "category": "csv", "input": "item,value\nA,10%\nB,30%\nC,60%", "expect": {"A": 10, "B": 30, "C": 60}}
+{"id": "money-01", "category": "money", "input": "item,value\nNorth,$1.2M\nSouth,$900k\nEast,$450,000", "expect": {"North": 1200000.0, "South": 900000.0, "East": 450000.0}}
+{"id": "money-02", "category": "money", "input": "city,sales\nPune,₹2,00,000\nMumbai,₹5,50,000", "expect": {"Pune": 200000.0, "Mumbai": 550000.0}}
+{"id": "money-03", "category": "money", "input": "item,value\nA,2 lakh\nB,1.5 crore\nC,5 lakh", "expect": {"A": 200000.0, "B": 15000000.0, "C": 500000.0}}
+{"id": "money-04", "category": "money", "input": "item,value\nA,€450\nB,€1200\nC,€90", "expect": {"A": 450, "B": 1200, "C": 90}}
+{"id": "money-05", "category": "money", "input": "item,value\nA,£3.5bn\nB,£900m\nC,£1bn", "expect": {"A": 3500000000.0, "B": 900000000.0, "C": 1000000000.0}}
+{"id": "money-06", "category": "money", "input": "item,value\nA,Rs. 500\nB,Rs. 900\nC,Rs. 100", "expect": {"A": 500, "B": 900, "C": 100}}
+{"id": "money-07", "category": "money", "input": "item,value\nA,INR 500\nB,INR 900\nC,INR 100", "expect": {"A": 500, "B": 900, "C": 100}}
+{"id": "money-08", "category": "money", "input": "item,value\nA,USD 1,500\nB,USD 900\nC,USD 100", "expect": {"A": 1500, "B": 900, "C": 100}}
+{"id": "locale-01", "category": "locale", "input": "item;value\nA;1.200,50\nB;900,25\nC;15,00", "expect": {"A": 1200.5, "B": 900.25, "C": 15}}
+{"id": "locale-02", "category": "locale", "input": "item,value\nA,1 200\nB,3 400\nC,900", "expect": {"A": 1200, "B": 3400, "C": 900}}
+{"id": "locale-03", "category": "locale", "input": "item,value\nA,12 thousand\nB,3 million\nC,500", "expect": {"A": 12000, "B": 3000000.0, "C": 500}}
+{"id": "messy-01", "category": "messy", "input": "item,value\nA, 10 \nB ,20\nC,30 ", "expect": {"A": 10, "B": 20, "C": 30}}
+{"id": "messy-02", "category": "messy", "input": "item,value\nA,10\n\nB,20\nC,30\n", "expect": {"A": 10, "B": 20, "C": 30}}
+{"id": "messy-03", "category": "messy", "input": "item,value\nA,10\nB,n/a\nC,30", "expect": {"A": 10, "C": 30}}
+{"id": "messy-04", "category": "messy", "input": "item,value\nA,10\nB,20\nTotal,30", "expect": {"A": 10, "B": 20}}
+{"id": "messy-05", "category": "messy", "input": "item,value\nA,(500)\nB,200\nC,900", "expect": {"A": -500, "B": 200, "C": 900}}
+{"id": "reject-01", "category": "reject", "input": "hello world", "expect": null}
+{"id": "reject-02", "category": "reject", "input": "item,value\nA,10", "expect": null}
+{"id": "reject-03", "category": "reject", "input": "Our 2025 launch was great", "expect": null}
+{"id": "reject-04", "category": "reject", "input": "Call us on 98765 43210", "expect": null}

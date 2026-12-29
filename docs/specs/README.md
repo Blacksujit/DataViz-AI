@@ -15,3 +15,4 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [008 Data-locked generation](008-data-locked-generation.md) | Plan; probe next |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
+| [009](009-benchmarks-and-roadmap.md) | Benchmarks and roadmap | Track A run; B to D pending |

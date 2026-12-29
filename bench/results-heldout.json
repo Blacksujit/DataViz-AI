@@ -1,0 +1,192 @@
+[
+ {
+  "id": "h-01",
+  "category": "sentence",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-02",
+  "category": "sentence",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-03",
+  "category": "sentence",
+  "outcome": "pass",
+  "got": [
+   [
+    "Jan",
+    10000
+   ],
+   [
+    "Mar",
+    25000
+   ]
+  ]
+ },
+ {
+  "id": "h-04",
+  "category": "sentence",
+  "outcome": "pass",
+  "got": [
+   [
+    "women",
+    55
+   ],
+   [
+    "men",
+    45
+   ]
+  ]
+ },
+ {
+  "id": "h-05",
+  "category": "sentence",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-06",
+  "category": "csv",
+  "outcome": "pass",
+  "got": [
+   [
+    "North",
+    14
+   ],
+   [
+    "South",
+    9
+   ],
+   [
+    "East",
+    11
+   ]
+  ]
+ },
+ {
+  "id": "h-07",
+  "category": "csv",
+  "outcome": "pass",
+  "got": [
+   [
+    "Q1",
+    5
+   ],
+   [
+    "Q2",
+    8
+   ],
+   [
+    "Q3",
+    13
+   ]
+  ]
+ },
+ {
+  "id": "h-08",
+  "category": "csv",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-09",
+  "category": "money",
+  "outcome": "pass",
+  "got": [
+   [
+    "Basic",
+    9.99
+   ],
+   [
+    "Pro",
+    19.99
+   ],
+   [
+    "Team",
+    49
+   ]
+  ]
+ },
+ {
+  "id": "h-10",
+  "category": "money",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-11",
+  "category": "money",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-12",
+  "category": "locale",
+  "outcome": "pass",
+  "got": [
+   [
+    "A",
+    3.5
+   ],
+   [
+    "B",
+    4.25
+   ],
+   [
+    "C",
+    1.75
+   ]
+  ]
+ },
+ {
+  "id": "h-13",
+  "category": "locale",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-14",
+  "category": "messy",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-15",
+  "category": "messy",
+  "outcome": "refused"
+ },
+ {
+  "id": "h-16",
+  "category": "messy",
+  "outcome": "pass",
+  "got": [
+   [
+    "A",
+    10
+   ],
+   [
+    "B",
+    20
+   ],
+   [
+    "C",
+    30
+   ]
+  ]
+ },
+ {
+  "id": "h-17",
+  "category": "reject",
+  "outcome": "pass"
+ },
+ {
+  "id": "h-18",
+  "category": "reject",
+  "outcome": "pass"
+ },
+ {
+  "id": "h-19",
+  "category": "reject",
+  "outcome": "pass"
+ },
+ {
+  "id": "h-20",
+  "category": "reject",
+  "outcome": "pass"
+ }
+]

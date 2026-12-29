@@ -1,19 +1,30 @@
 <div align="center">
 
-# 🚀 DataViz AI
+<img src="docs/banner.svg" alt="DataViz AI: video ads and infographics from real numbers" width="100%">
 
-**Video ads made from your real numbers. Figures stay exact, your data stays in your browser.**
+<h3>Paste your numbers, get a video ad and an infographic that match them</h3>
 
-[![Live demo](https://img.shields.io/badge/Live_demo-open_the_studio-35e0a1?style=for-the-badge)](https://dataviz-ai-sujit.fly.dev/studio.html)
-![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Z-Image-Turbo](https://img.shields.io/badge/Z--Image--Turbo-Hugging_Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
-![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
+<p><b>Read · Plan · Generate · Verify · Animate</b></p>
+
+[![Live demo](https://img.shields.io/badge/Live_demo-open_the_studio-35e0a1?style=for-the-badge&labelColor=1a1a1a)](https://dataviz-ai-sujit.fly.dev/studio.html)
+[![Benchmarks](https://img.shields.io/badge/Benchmarks-published-4F46E5?style=for-the-badge&labelColor=1a1a1a)](docs/specs/009-benchmarks-and-roadmap.md)
+[![License](https://img.shields.io/badge/license-MIT-3B82F6?style=for-the-badge&labelColor=1a1a1a)](LICENSE)
 
 <img src="docs/demo.gif" width="300" alt="A generated data ad">
 
 </div>
 
-[What it does](#what-it-does) · [Architecture](#architecture) · [Models](#model-training) · [Research](#research) · [Quick start](#quick-start) · [Roadmap](#roadmap)
+[Why](#why-this-exists) · [What it does](#what-it-does) · [Architecture](#architecture) · [Models](#models) · [Benchmarks](#benchmarks) · [Roadmap](#roadmap) · [Quick start](#quick-start)
+
+---
+
+## Why this exists
+
+Image models make beautiful infographics that are often wrong: a bar at the wrong height, a figure nobody gave
+them. In [IGenBench](https://arxiv.org/abs/2601.04498), the best model tested passed every check on only 49% of
+images. An ad with a wrong number is worse than a plain one.
+
+So we split the job. **Code owns the data. Models own the look.**
 
 ## What it does
 
@@ -28,12 +39,9 @@ your data.
 | **Sound** | Music, captions, English AI voice-over that runs in your browser |
 | **Backdrop** | Your photo or clip, or an AI image from a scene description |
 
-It does not yet generate photorealistic video. The plan for generated visuals is
-[spec 008](docs/specs/008-data-locked-generation.md).
-
-![The studio](docs/studio.png)
-
 ## Architecture
+
+### Running today
 
 ```mermaid
 flowchart LR
@@ -42,38 +50,90 @@ flowchart LR
     S --> P[ad.js<br/>five-scene plan]
     P --> R[render.js<br/>canvas frames]
     PH[Your photo] --> R
-    TTS[Kokoro-82M<br/>voice in a web worker] --> A[audio.js<br/>music and voice]
-    P --> TTS
+    P --> TTS[Kokoro-82M<br/>voice in a web worker]
+    TTS --> A[audio.js<br/>music and voice]
     R --> X[export.js<br/>MP4 or WebM]
     A --> X
   end
   D[Scene description only] --> HF[Z-Image-Turbo<br/>Hugging Face ZeroGPU]
   HF --> R
-  R -. next .-> V[Image-to-video shots<br/>spec 004]
-  S -. next .-> M[Ad-script model<br/>spec 003]
 ```
 
-## Model training
+Only the scene description leaves the browser, and only if you ask for an AI backdrop.
+
+### Being built: data-locked generation
+
+```mermaid
+flowchart LR
+  D[CSV or sentence] --> E[Data engine]
+  E --> C[Flat control chart]
+  E --> M[Mark masks]
+  C --> G[FLUX.2 klein 4B<br/>paints material and light]
+  U[Style words] --> G
+  G --> Q{Fidelity gate<br/>bars match data?}
+  M --> Q
+  Q -- no --> G
+  Q -- yes --> K[Draw exact text, figures<br/>and your product]
+  K --> V[Animate by mask<br/>and export]
+```
+
+Design and ship thresholds: [spec 008](docs/specs/008-data-locked-generation.md). This path is not in the app yet.
+
+## Models
+
+| Role | Model | State |
+|---|---|---|
+| Voice-over | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | in the app |
+| AI backdrop | [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) | in the app |
+| Ad copy | LoRA on Qwen2.5-0.5B, trained by us | trained, not in the app |
+| Infographic look | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | under test |
+
+### Ad-copy training
 
 ```mermaid
 flowchart LR
   B[1,800 briefs<br/>from the app's engine] --> T[Teacher<br/>Qwen2.5-7B]
   T --> F{Grounding filter}
-  F -- pass --> D[(Training pairs)]
+  F -- pass --> P[(Training pairs)]
   F -- fail --> X[Rejected]
-  D --> L[LoRA on<br/>Qwen2.5-0.5B]
+  P --> L[LoRA on<br/>Qwen2.5-0.5B]
   L --> E[Evaluate on 200<br/>held-out briefs]
 ```
 
-Run [training/train_ad_script.ipynb](training/train_ad_script.ipynb) on a free T4
-([open in Colab](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/train_ad_script.ipynb)).
-**Status:** on 200 briefs from three businesses it never trained on, 97% of outputs pass every check in
-`eval.py` and 77% of hooks are distinct. The checks confirm that numbers come from the data, not that they are
-used correctly: some lines still claim a change that never happened. It has not been compared with the template
-by people ([details](docs/specs/003-script-model.md)). The app does not use this model yet.
+The [notebook](training/train_ad_script.ipynb) runs on a free T4. On 200 briefs from three unseen businesses, 97% of
+outputs pass every check and 77% of hooks are distinct. The checks confirm that numbers come from the data, not that
+they are used correctly: some lines still claim a change that never happened ([details](docs/specs/003-script-model.md)).
 
-**Next:** [data-locked generation](docs/specs/008-data-locked-generation.md): an open image model paints the look, a
-fidelity gate rejects any image whose bars drift from the data, and our renderer draws all text and figures.
+## Benchmarks
+
+Thresholds are fixed before training. Method and all tracks: [spec 009](docs/specs/009-benchmarks-and-roadmap.md).
+
+| Track | What it measures | Result | Target |
+|---|---|---|---|
+| Data reading, dev (40) | labels and values exactly right | 37 pass, 0 wrong charts | used for fixing |
+| Data reading, held-out (20) | same, unseen inputs | **11 pass, 0 wrong charts** | >= 90% |
+| Data fidelity of generated bars | bar height against data | first run pending | median <= 1% |
+| IGenBench Q-ACC / I-ACC | whole-infographic checks | not run | report |
+| Blind preference, 20 people | generated against template | not run | >= 65% |
+
+```bash
+npm run bench
+```
+
+## Roadmap
+
+| | Stage | Gate to pass | State |
+|:--:|---|---|---|
+| 0 | Data studio, backdrops, exports ([001](docs/specs/001-data-ad-studio.md), [002](docs/specs/002-backdrops.md)) | tests and browser checks | done |
+| 1 | Zero-shot probe of FLUX.2 klein | gate pass >= 50% | queued on Kaggle |
+| 2 | LoRA on paired chart renders, only if stage 1 fails | median bar error <= 1% | planned |
+| 3 | Data fidelity as a training reward, only if stage 2 fails | same | hypothesis |
+| 4 | Generate, verify, repair; wire into the studio | <= 30 s per accepted image | planned |
+| 5 | Motion, then video backgrounds ([004](docs/specs/004-video-shots.md)) | blind preference >= 65% | planned |
+
+It does not generate photorealistic video today.
+
+![The studio](docs/studio.png)
 
 ## Research
 
@@ -90,6 +150,7 @@ cd DataViz-AI
 npm install
 npm run dev      # http://localhost:5173
 npm test
+npm run bench
 npm run build
 ```
 
@@ -97,7 +158,8 @@ npm run build
 |---|---|
 | `src/engine/` | Parsing, scene planning, rendering, audio, export |
 | `src/components/` | Landing, pricing and studio (React) |
-| `training/` | Ad-script model: briefs and notebook |
+| `bench/` | Benchmark inputs, runner and results |
+| `training/` | Model training, evaluation and probes |
 | `docs/specs/` | Spec-driven plan: what is built next and why |
 | `adstudio/` | Python skeleton for the video-model pipeline ([plan](docs/PLAN.md)) |
 | `Code-notebooks/` | Model experiments ([audit](docs/NOTEBOOK_AUDIT.md)) |
@@ -105,14 +167,6 @@ npm run build
 | `data/`, `example-prompts/`, `assets-of-app/` | Sample data, prompts and screenshots |
 | `legacy/` | The original Flask app |
 | `docs/HISTORY.md` | Hackathon brief, first version and notebooks |
-
-## Roadmap
-
-- [x] Data ad studio ([001](docs/specs/001-data-ad-studio.md))
-- [x] Photo, video-clip and AI backdrops ([002](docs/specs/002-backdrops.md))
-- [ ] Ad-script model in the app ([003](docs/specs/003-script-model.md))
-- [ ] Data-locked generated infographics ([008](docs/specs/008-data-locked-generation.md))
-- [ ] Product footage and video shots ([005](docs/specs/005-model-quality.md), [004](docs/specs/004-video-shots.md))
 
 ## Contributing
 

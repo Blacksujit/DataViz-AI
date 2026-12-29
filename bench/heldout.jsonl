@@ -1,0 +1,20 @@
+{"id": "h-01", "category": "sentence", "input": "Email brings 42% of leads and ads bring 33%", "expect": {"Email": 42, "ads": 33}}
+{"id": "h-02", "category": "sentence", "input": "Python 48%, Java 30%, Go 12%", "expect": {"Python": 48, "Java": 30, "Go": 12}}
+{"id": "h-03", "category": "sentence", "input": "Downloads rose from 10k in Jan to 25k in Mar", "expect": {"Jan": 10000.0, "Mar": 25000.0}}
+{"id": "h-04", "category": "sentence", "input": "Our users are 55% women and 45% men", "expect": {"women": 55, "men": 45}}
+{"id": "h-05", "category": "sentence", "input": "We opened 4 stores in 2023 and 9 stores in 2024", "expect": {"2023": 4, "2024": 9}}
+{"id": "h-06", "category": "csv", "input": "region,stores,revenue\nNorth,14,210\nSouth,9,180\nEast,11,95", "expect": {"North": 14, "South": 9, "East": 11}}
+{"id": "h-07", "category": "csv", "input": "quarter,signups\nQ1,5\nQ2,8\nQ3,13", "expect": {"Q1": 5, "Q2": 8, "Q3": 13}}
+{"id": "h-08", "category": "csv", "input": "item|units\nA|4\nB|7\nC|9", "expect": {"A": 4, "B": 7, "C": 9}}
+{"id": "h-09", "category": "money", "input": "plan,price\nBasic,$9.99\nPro,$19.99\nTeam,$49", "expect": {"Basic": 9.99, "Pro": 19.99, "Team": 49}}
+{"id": "h-10", "category": "money", "input": "item,value\nA,¥500\nB,¥900\nC,¥100", "expect": {"A": 500, "B": 900, "C": 100}}
+{"id": "h-11", "category": "money", "input": "item,value\nA,₹1.2 Cr\nB,₹80 L\nC,₹45 L", "expect": {"A": 12000000.0, "B": 8000000.0, "C": 4500000.0}}
+{"id": "h-12", "category": "locale", "input": "item;value\nA;3,5\nB;4,25\nC;1,75", "expect": {"A": 3.5, "B": 4.25, "C": 1.75}}
+{"id": "h-13", "category": "locale", "input": "item,value\nA,1'200\nB,3'400\nC,900", "expect": {"A": 1200, "B": 3400, "C": 900}}
+{"id": "h-14", "category": "messy", "input": "item,value\nA,10*\nB,20\nC,30", "expect": {"A": 10, "B": 20, "C": 30}}
+{"id": "h-15", "category": "messy", "input": "item,value\nA,~5k\nB,8k\nC,12k", "expect": {"A": 5000, "B": 8000, "C": 12000}}
+{"id": "h-16", "category": "messy", "input": "Item,Value,\nA,10,\nB,20,\nC,30,", "expect": {"A": 10, "B": 20, "C": 30}}
+{"id": "h-17", "category": "reject", "input": "Founded in 1998, we love our customers", "expect": null}
+{"id": "h-18", "category": "reject", "input": "Version 2.0 is out", "expect": null}
+{"id": "h-19", "category": "reject", "input": "Save 50% today only", "expect": null}
+{"id": "h-20", "category": "reject", "input": "name,city\nAsha,Pune\nRavi,Delhi", "expect": null}

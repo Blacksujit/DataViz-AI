@@ -24,11 +24,16 @@ export function parseCSV(text) {
   return rows.filter((r) => r.some(Boolean));
 }
 
-const SCALE = { k: 1e3, m: 1e6, b: 1e9, bn: 1e9, lakh: 1e5, lakhs: 1e5, cr: 1e7, crore: 1e7, crores: 1e7 };
+const SCALE = { k: 1e3, m: 1e6, b: 1e9, bn: 1e9, lakh: 1e5, lakhs: 1e5, cr: 1e7, crore: 1e7, crores: 1e7, thousand: 1e3, million: 1e6, billion: 1e9 };
+// currency written as letters
+const CODES = { rs: "₹", inr: "₹", usd: "$", eur: "€", gbp: "£" };
+const CODE = /^(-?)\s*(rs|inr|usd|eur|gbp)\b\.?\s*/i;
+const MISSING = /^(|-|—|n\/?a|null|none)$/i;
 
 // "$1.2M", "₹2,00,000", "450k", "3.5 crore", "12%"
 const toNumber = (s) => {
-  const t = String(s).replace(/[,$₹€£%\s]/g, "").match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))([a-z]*)$/i);
+  const raw = String(s).trim().replace(/^\((.+)\)$/, "-$1").replace(CODE, "$1"); // "(500)" is -500 in accounts
+  const t = raw.replace(/[,$₹€£%\s]/g, "").match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))([a-z]*)$/i);
   if (!t) return null;
   const scale = t[2] ? SCALE[t[2].toLowerCase()] : 1;
   return scale ? Math.round(Number(t[1]) * scale * 1e6) / 1e6 : null;
@@ -39,7 +44,7 @@ function joinThousands(rows) {
   if (rows[0]?.length !== 2) return rows;
   return rows.map((r) => {
     const amount = r.slice(1);
-    const grouped = amount.length > 1 && /^-?[$₹€£]?\s?\d{1,3}$/.test(amount[0]) &&
+    const grouped = amount.length > 1 && /^-?[$₹€£]?\s?\d{1,3}$/.test(amount[0].replace(CODE, "$1")) &&
       amount.slice(1, -1).every((c) => /^\d{2,3}$/.test(c)) && /^\d{3}(\.\d+)?$/.test(amount.at(-1));
     return grouped ? [r[0], amount.join(",")] : r;
   });
@@ -72,20 +77,43 @@ function parseSentence(text) {
   return { items, unit: "%", name: "Share", time: false };
 }
 
+// "Chrome: 65%, Safari: 19%" or "Android holds 71% and iOS holds 28%": the name comes before its figure
+function parseNamed(text) {
+  const re = /(?:^|[,;]|\band\b)\s*([A-Za-z][\w .&+-]*?)\s*(?::|\bholds?\b|\bhas\b|\bat\b)\s*(\d+(?:\.\d+)?)\s*%/gi;
+  const items = [...text.matchAll(re)].map((m) => ({ label: m[1].trim(), value: Number(m[2]) }));
+  // only when it accounts for every percentage in the text
+  return items.length >= 2 && items.length === text.split("%").length - 1 ? { items, unit: "%", name: "Share", time: false } : null;
+}
+
 function parseTable(rows) {
   const [header, ...body] = rows;
-  const numeric = header.map((_, i) => body.filter((r) => toNumber(r[i] ?? "") !== null).length >= body.length * 0.8);
+  // "1.200,50": a column whose commas are all followed by one or two digits uses the comma as its decimal mark
+  header.forEach((_, i) => {
+    const cells = body.map((r) => r[i] ?? "").filter((c) => c.includes(","));
+    if (cells.length && cells.every((c) => /\d,\d{1,2}\D*$/.test(c)))
+      body.forEach((r) => { if (r[i]) r[i] = r[i].replace(/\./g, "").replace(",", "."); });
+  });
+  const numeric = header.map((_, i) => {
+    const cells = body.map((r) => r[i] ?? "").filter((c) => !MISSING.test(c));
+    return cells.length > 0 && cells.filter((c) => toNumber(c) !== null).length >= cells.length * 0.8;
+  });
   let labelCol = header.findIndex((h, i) => !numeric[i] || TIME_HEADER.test(h));
   // All columns numeric (e.g. "fy,sales" with years): a first column of dates is the labels, never the values.
   if (labelCol < 0 && header.length > 1 && body.every((r) => TIME.test(r[0] ?? ""))) labelCol = 0;
-  const valueCol = header.findIndex((_, i) => numeric[i] && i !== labelCol);
+  // a row number or id is not the figure to chart, unless it is the only number there is
+  const candidates = header.map((_, i) => i).filter((i) => numeric[i] && i !== labelCol);
+  const valueCol = candidates.find((i) => !/^(id|#|s\.?\s?no\.?|sr\.?\s?no\.?|index|rank)$/i.test(header[i])) ?? candidates[0] ?? -1;
   if (valueCol < 0) throw new Error("No numeric column found.");
   const li = Math.max(labelCol, 0);
   const items = body
     .map((r, n) => ({ label: labelCol < 0 ? `Row ${n + 1}` : r[li] ?? "", value: toNumber(r[valueCol] ?? "") }))
     .filter((d) => d.value !== null);
+  // a total row would double count: drop it only when it really is the sum of the others
+  const total = items.findIndex((d) => /^(grand\s+)?total$/i.test(d.label));
+  if (total >= 0 && Math.abs(items.reduce((sum, d) => sum + d.value, 0) - 2 * items[total].value) < 1e-6) items.splice(total, 1);
   const cells = body.map((r) => String(r[valueCol] ?? ""));
-  const unit = cells.some((c) => c.includes("%")) ? "%" : (cells.join(" ").match(/[$₹€£]/)?.[0] ?? "");
+  const code = cells.map((c) => c.match(CODE)?.[2].toLowerCase()).find(Boolean);
+  const unit = cells.some((c) => c.includes("%")) ? "%" : (cells.join(" ").match(/[$₹€£]/)?.[0] ?? CODES[code] ?? "");
   const time = TIME_HEADER.test(header[li]) || items.every((d) => TIME.test(d.label));
   return { items, unit, name: header[valueCol], time };
 }
@@ -95,7 +123,7 @@ export function parseInput(text) {
   if (!source) throw new Error("Add some data first.");
   const rows = joinThousands(parseCSV(source));
   const looksTabular = rows.length >= 3 && rows[0].length >= 2 && rows.every((r) => r.length === rows[0].length);
-  const data = looksTabular ? parseTable(rows) : parseChange(source) ?? parseSentence(source);
+  const data = looksTabular ? parseTable(rows) : parseChange(source) ?? parseNamed(source) ?? parseSentence(source);
   if (data.items.length < 2) throw new Error("Need at least two values. Try a CSV, or “60% phones and 40% laptops”.");
   return data;
 }
