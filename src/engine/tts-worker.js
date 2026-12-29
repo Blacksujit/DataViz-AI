@@ -11,7 +11,7 @@ onmessage = async ({ data: { lines, voice } }) => {
     }
     const clips = [];
     for (const [i, line] of lines.entries()) {
-      postMessage({ status: `Recording voice-over ${i + 1} of ${lines.length} on your device…` });
+      postMessage({ status: `Generating voice line ${i + 1} of ${lines.length} on your device. The first time can take a few minutes…` });
       const out = await model.generate(line, { voice });
       clips.push({ samples: out.audio, rate: out.sampling_rate });
     }

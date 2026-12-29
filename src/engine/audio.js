@@ -1,9 +1,19 @@
 // Narration (Kokoro-82M, runs in the browser) and a synthesized music bed. No files are uploaded.
 let worker, context;
+const spoken = new Map(); // voice + line -> clip, so editing one line regenerates only that line
 
 export const audioContext = () => (context ??= new AudioContext());
 
-export function synthesize(lines, voice, onStatus) {
+export async function synthesize(lines, voice, onStatus) {
+  const missing = lines.filter((line) => !spoken.has(`${voice}|${line}`));
+  if (missing.length) {
+    const clips = await generate(missing, voice, onStatus);
+    missing.forEach((line, i) => spoken.set(`${voice}|${line}`, clips[i]));
+  }
+  return lines.map((line) => spoken.get(`${voice}|${line}`));
+}
+
+function generate(lines, voice, onStatus) {
   worker ??= new Worker(new URL("./tts-worker.js", import.meta.url), { type: "module" });
   return new Promise((resolve, reject) => {
     const fail = (message) => {
