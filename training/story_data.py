@@ -37,6 +37,17 @@ def facts(seed):
             "split": "test" if business in HELD_OUT else "train"}
 
 
+# The model writes these placeholders and code puts the facts in, so it never has to copy a figure or a month.
+REQUIRED = {"hook": [], "peak": ["month", "figure"], "leader": ["leader", "share"], "action": ["ready_by"]}
+OPTIONAL = {"year", "multiple"}
+AMOUNTS = re.compile(r"\b(twice|double[sd]?|tripl\w*|half|halve[sd]?|dozens?|hundreds?|thousands?|millions?)\b", re.I)
+
+
+def fill(line, f):
+    """A template line with the facts put in."""
+    return re.sub(r"\{(\w+)\}", lambda m: str(f.get(m[1], m[0])), line)
+
+
 numbers = lambda s: {n.replace(",", "") for n in re.findall(r"\d+(?:[.,]\d+)*", s)}
 
 
@@ -44,10 +55,17 @@ def failures(text, f):
     """Names of the rules a model's answer breaks. Empty means it can be shown to a customer."""
     try:
         d = json.loads(text[text.index("{"): text.rindex("}") + 1])
-        lines = {k: d[k].strip() for k in KEYS}
+        raw = {k: d[k].strip() for k in KEYS}
     except Exception:
         return ["json"]
     out = []
+    bare = " ".join(raw.values())
+    used = {k: re.findall(r"\{(\w+)\}", v) for k, v in raw.items()}
+    if any(not set(REQUIRED[k]) <= set(used[k]) for k in KEYS): out.append("missing_slot")
+    if used["hook"] or any(x not in OPTIONAL and x not in REQUIRED[k] for k in KEYS for x in used[k]): out.append("wrong_slot")
+    if re.search(r"\d", bare) or AMOUNTS.search(bare): out.append("typed_amount")
+    if any(m != "May" and re.search(rf"\b{m}\b", bare) for m in MONTHS): out.append("typed_month")
+    lines = {k: fill(v, f) for k, v in raw.items()}
     joined = " ".join(lines.values())
     allowed = numbers(f"{f['year']} {f['year'] - 1} {f['figure']} {f['multiple']} {f['share']}")
     if not numbers(joined) <= allowed: out.append("figure_not_in_data")
@@ -67,16 +85,23 @@ def prompt(f):
     shown = {k: v for k, v in f.items() if k not in ("split",)}
     return ("Write the voice-over for a 25 second sales-year video for a small business. Facts:\n" + json.dumps(shown) +
             "\nReturn only JSON with keys hook, peak, leader, action. Spoken English, warm and concrete, like a person talking. "
-            "hook: build curiosity, no numbers and do not name the month. peak: the month, the figure exactly as written, and what it means. "
-            "leader: the leading product and its share percent. action: what to do, naming the ready_by month. "
-            "Use no other numbers. Claim a repeat only if repeats is true. No hype words.")
+            "Never type a number or a month name. Write these placeholders instead and they are filled in later: "
+            "{month} {figure} {leader} {share} {ready_by}. "
+            "hook: build curiosity, no placeholders. peak: must contain {month} and {figure}, and say what it means. "
+            "leader: must contain {leader} and {share} percent. action: what to do, must contain {ready_by}. "
+            "Claim a repeat only if repeats is true. No hype words.")
 
 
 if __name__ == "__main__":
     f = facts(1)
-    good = {"hook": "Most months look alike. One does not.", "peak": f"In {f['month']}, you took {f['figure']}. That is the month to plan around.",
-            "leader": f"{f['leader']} led the way, with {f['share']} percent of sales.", "action": f"Get ready by {f['ready_by']}."}
-    assert failures(json.dumps(good), f) == [], failures(json.dumps(good), f)
-    assert "figure_not_in_data" in failures(json.dumps({**good, "action": f"Grow 900% by {f['ready_by']}."}), f)
+    good = {"hook": "Most months look alike. One does not.", "peak": "In {month}, you took {figure}. That is the month to plan around.",
+            "leader": "{leader} led the way, with {share} percent of sales.", "action": "Get ready by {ready_by}."}
+    check = lambda **over: failures(json.dumps({**good, **over}), f)
+    assert check() == [], check()
+    assert "missing_slot" in check(peak="That was your month.")
+    assert "wrong_slot" in check(hook="Then {month} arrived.") and "wrong_slot" in check(action="Get {bogus} by {ready_by}.")
+    assert "typed_amount" in check(action="Grow 900% by {ready_by}.") and "typed_amount" in check(hook="Sales doubled.")
+    assert "typed_month" in check(action="Order in June for {ready_by}.")
     assert failures("no", f) == ["json"]
+    assert f["figure"] in fill(good["peak"], f) and f["month"] in fill(good["peak"], f)
     print("ok")

@@ -117,3 +117,13 @@ each voice line fits its beat; the first beat states the hook within 2 seconds.
 M1 comes first: it fixes what "good" means before any GPU time is spent.
 
 The image work in [spec 008](008-data-locked-generation.md) stays as the source of materials and scenes.
+
+## Story writer, round 2: the model never types a figure (2026-12-30)
+
+Round 1 passed 78.5% of held-out briefs. 38 of its 43 failures were one rule: the peak line had lost the month or the
+figure. The model now writes `{month}`, `{figure}`, `{leader}`, `{share}` and `{ready_by}`, and code fills them in.
+A line with a typed digit, month name or amount word is rejected. Gate: 95% of the 200 held-out briefs.
+The score is not directly comparable with round 1, because the model has a different task and two new rules.
+
+The studio does not use this model yet. It writes its lines from fixed templates. A 1.5B model is too large to
+download on a phone, so the planned route is to ship checked lines the model wrote as a phrase bank.
