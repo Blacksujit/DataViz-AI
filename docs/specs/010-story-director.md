@@ -127,3 +127,14 @@ The score is not directly comparable with round 1, because the model has a diffe
 
 The studio does not use this model yet. It writes its lines from fixed templates. A 1.5B model is too large to
 download on a phone, so the planned route is to ship checked lines the model wrote as a phrase bank.
+
+### Round 2 result (2026-12-30): failed before training
+
+The teacher (Qwen2.5-7B) passed 76 of 3000 scripts; training needs more than 300, so the run stopped. There is no
+round 2 score. Rules broken (a script can break several): hook gives away 1922, wrong slot 1894, missing slot 1750,
+typed amount 1644, length 1551, typed month 1251, banned claim 915.
+
+Likely cause, not verified because rejected answers were not saved: the prompt shows the real figure and month and then
+asks the model not to type them. Proposed round 3:
+1. Show placeholder names in the facts in place of the values, and include one worked example.
+2. Try 32 briefs first, print some rejected answers, and stop if fewer than 15% pass.
