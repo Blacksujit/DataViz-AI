@@ -1,7 +1,7 @@
 "use client";
 // The studio: upload, findings, editor, ready. All logic lives in useStudio.
 import { useState } from "react";
-import { Plus, Tag, Code } from "lucide-react";
+import { Plus, Tag, Star } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider } from "@/ui/sidebar";
 import { TooltipProvider } from "@/ui/tooltip";
 import { useStudio } from "../studio/useStudio.js";
@@ -24,7 +24,7 @@ export default function Studio() {
             <SidebarGroup><SidebarGroupContent><SidebarMenu>
               <SidebarMenuItem><SidebarMenuButton isActive disabled={s.busy} onClick={restart}><Plus /><span>New video</span></SidebarMenuButton></SidebarMenuItem>
               <SidebarMenuItem><SidebarMenuButton asChild><a href="/pricing"><Tag /><span>Pricing</span></a></SidebarMenuButton></SidebarMenuItem>
-              <SidebarMenuItem><SidebarMenuButton asChild><a href="https://github.com/Blacksujit/DataViz-AI"><Code /><span>Source code</span></a></SidebarMenuButton></SidebarMenuItem>
+              <SidebarMenuItem><SidebarMenuButton asChild><a href="https://github.com/Blacksujit/DataViz-AI"><Star /><span>Star on GitHub</span></a></SidebarMenuButton></SidebarMenuItem>
             </SidebarMenu></SidebarGroupContent></SidebarGroup>
           </SidebarContent>
           <SidebarFooter><div className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">Your file stays on this device</div></SidebarFooter>

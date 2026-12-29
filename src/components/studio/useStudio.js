@@ -44,6 +44,7 @@ export function useStudio() {
   const canvas = useRef(null);
   const clock = useRef({ began: performance.now(), at: 0, playing: true });
   const sound = useRef(null);
+  const stopper = useRef(null);
 
   const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, color: draft.color, logo, backdrop, product, captions: draft.captions };
   const key = (scenes) => JSON.stringify([draft.voice, scenes.map((s) => s.voice)]);
@@ -161,8 +162,11 @@ export function useStudio() {
       drawAd(ctx, story, planned, draft.theme, brand, t);
       if (t - shown > 0.25) { shown = t; setProgress(t / seconds); }
     };
-    const { blob, extension } = await recordVideo(canvas.current, seconds, frame, { audioTrack: track });
+    stopper.current = new AbortController();
+    const { signal } = stopper.current;
+    const { blob, extension } = await recordVideo(canvas.current, seconds, frame, { audioTrack: track, signal });
     quiet();
+    if (signal.aborted) { say("Export cancelled."); resume(0); return; }
     download(blob, `dataviz-ad.${extension}`);
     setResult({ blob, extension, seconds });
     say(`Saved dataviz-ad.${extension}`);
@@ -186,6 +190,7 @@ export function useStudio() {
   };
 
   return {
+    cancelExport: () => stopper.current?.abort(),
     result, clearResult: () => setResult(null), draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     logo, backdrop, clearBackdrop: () => setBackdrop(null),
     product, clearProduct: () => setProduct(null),

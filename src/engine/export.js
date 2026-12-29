@@ -2,7 +2,7 @@
 const WITH_AUDIO = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/webm;codecs=vp9,opus"];
 const TYPES = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
 
-export async function recordVideo(canvas, seconds, draw, { audioTrack, onStart } = {}) {
+export async function recordVideo(canvas, seconds, draw, { audioTrack, onStart, signal } = {}) {
   const type = [...(audioTrack ? WITH_AUDIO : []), ...TYPES].find((t) => window.MediaRecorder?.isTypeSupported(t));
   if (!type) throw new Error("This browser cannot record video. Try Chrome, Edge or Safari.");
   const stream = canvas.captureStream(30);
@@ -19,7 +19,7 @@ export async function recordVideo(canvas, seconds, draw, { audioTrack, onStart }
     const tick = (now) => {
       const t = Math.max(0, (now - start) / 1000);
       draw(Math.min(t, seconds));
-      t < seconds ? requestAnimationFrame(tick) : resolve();
+      t < seconds && !signal?.aborted ? requestAnimationFrame(tick) : resolve();
     };
     requestAnimationFrame(tick);
   });

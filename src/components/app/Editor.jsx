@@ -40,7 +40,7 @@ export default function Editor({ s, restart }) {
             <canvas ref={s.canvas} width={s.size[0]} height={s.size[1]} aria-label="Video preview" className="h-auto max-h-[55svh] w-auto max-w-full rounded-lg border lg:max-h-full" />
           </div>
           {exporting ? (
-            <div className="w-full max-w-xl space-y-2" role="status"><Progress value={s.progress * 100} aria-label="Export progress" /><p className="text-sm">Making your video, {Math.round(s.progress * 100)}% done. Keep this screen open.</p></div>
+            <div className="w-full max-w-xl space-y-2" role="status"><Progress value={s.progress * 100} aria-label="Export progress" /><p className="text-sm">Making your video, {Math.round(s.progress * 100)}% done. Keep this screen open.</p><Button variant="outline" size="sm" onClick={s.cancelExport}>Cancel</Button></div>
           ) : (
             <div className="flex w-full max-w-xl items-center gap-3">
               <Button size="icon" variant="outline" aria-label={s.playing ? "Pause" : "Play"} disabled={busy} onClick={s.toggle}>{s.playing ? <Pause /> : <Play />}</Button>
