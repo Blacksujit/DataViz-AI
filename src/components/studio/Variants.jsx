@@ -13,12 +13,12 @@ function Thumb({ story, hook, theme, brand, size }) {
     const scenes = planAd(story, { ...brand, hook });
     drawAd(full.getContext("2d"), story, scenes, theme, brand, 1.8);
     ref.current.getContext("2d").drawImage(full, 0, 0, ref.current.width, ref.current.height);
-  }, [story, hook, theme, brand.color, brand.name, brand.backdrop, size]);
+  }, [story, hook, theme, brand.color, brand.name, brand.backdrop, brand.product, size]);
   return <canvas ref={ref} width={size[0] / 4} height={size[1] / 4} />;
 }
 
 export default function Variants({ s }) {
-  const brand = { name: s.draft.brand.trim(), color: s.draft.color, backdrop: s.backdrop };
+  const brand = { name: s.draft.brand.trim(), color: s.draft.color, backdrop: s.backdrop, product: s.product };
   return (
     <div className="variants" aria-label="Variants">
       {hookOptions(s.story).map(({ style, text }, i) => (

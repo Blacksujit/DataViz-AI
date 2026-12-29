@@ -7,6 +7,7 @@ import { synthesize, playSoundtrack, audioContext } from "../../engine/audio.js"
 import { recordVideo } from "../../engine/export.js";
 import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
 import { generateBackdrop } from "../../engine/backdrop.js";
+import { cutoutProduct } from "../../engine/cutout.js";
 import { drawPoster, POSTER_SIZE } from "../../engine/poster.js";
 import { loadDraft, saveDraft, download } from "./samples.js";
 
@@ -29,6 +30,7 @@ export function useStudio() {
   const [script, setScript] = useState(() => ({ hook: story?.title ?? "", insight: story?.takeaway ?? "" }));
   const [logo, setLogo] = useState(null);
   const [backdrop, setBackdrop] = useState(null);
+  const [product, setProduct] = useState(null);
   const [voices, setVoices] = useState(null);
   const [status, setStatus] = useState({ text: error ?? "", error: Boolean(error) });
   const [busy, setBusy] = useState(false);
@@ -40,14 +42,14 @@ export function useStudio() {
   const clock = useRef({ began: performance.now(), at: 0, playing: true });
   const sound = useRef(null);
 
-  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, color: draft.color, logo, backdrop, captions: draft.captions };
+  const brand = { name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, color: draft.color, logo, backdrop, product, captions: draft.captions };
   const key = (scenes) => JSON.stringify([draft.voice, scenes.map((s) => s.voice)]);
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
     if (clips && draft.voice && clips.key === key(scenes)) scenes.forEach((s, i) => (s.seconds = Math.max(s.seconds, clips.list[i].duration + 0.6)));
     return scenes;
   };
-  const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices, logo, backdrop]);
+  const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices, logo, backdrop, product]);
   const total = adLength(scenes);
   const size = FORMATS[draft.format] ?? FORMATS["9:16"];
 
@@ -166,6 +168,16 @@ export function useStudio() {
   return {
     draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     backdrop, clearBackdrop: () => setBackdrop(null),
+    product, clearProduct: () => setProduct(null),
+    setProductFile: async (file) => {
+      if (!file) return;
+      try {
+        setProduct(await cutoutProduct(file));
+        say("Product added to the opening and closing scenes.");
+        pause();
+        seek(1.8);
+      } catch (e) { say(e.message, true); }
+    },
     setBackdropFile: async (file) => {
       if (!file) return;
       try { setBackdrop(await (file.type.startsWith("video/") ? loadVideo(file) : createImageBitmap(file))); }

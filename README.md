@@ -27,6 +27,8 @@
 
 Plus four hook variants for A/B testing, a one-page infographic, captions, six looks, three formats, your logo and
 brand colour, music, an English AI voice-over, and a photo, video clip or AI-generated backdrop.
+A product photo on a plain background is cut out in the browser and placed on the opening and closing scenes,
+with its pixels unchanged.
 It does not generate photorealistic video.
 
 ![The studio](docs/studio.png)

@@ -31,7 +31,7 @@ export function sceneAt(scenes, t) {
   }
 }
 
-function headline(ctx, text, theme, { w, cy, size, t, accent }) {
+function headline(ctx, text, theme, { w, cy, size, t, accent, cx = w / 2 }) {
   ctx.font = font(size, 800);
   const lines = wrap(ctx, text, w * 0.84);
   ctx.textAlign = "center";
@@ -39,7 +39,7 @@ function headline(ctx, text, theme, { w, cy, size, t, accent }) {
     const p = ease((t - i * 0.18) / 0.55);
     ctx.globalAlpha = p;
     ctx.fillStyle = i === lines.length - 1 && lines.length > 1 ? accent : theme.text;
-    ctx.fillText(fit(ctx, l, w * 0.9), w / 2, cy + (i - (lines.length - 1) / 2) * size * 1.18 + (1 - p) * size);
+    ctx.fillText(fit(ctx, l, w * 0.9), cx, cy + (i - (lines.length - 1) / 2) * size * 1.18 + (1 - p) * size);
   });
   ctx.globalAlpha = 1;
 }
@@ -78,6 +78,24 @@ function caption(ctx, text, theme, { w, h, unit }) {
   lines.forEach((l, i) => ctx.fillText(fit(ctx, l, w * 0.86), w / 2, top + lh * (i + 0.72)));
 }
 
+// Where the client's product sits on the two brand scenes.
+function product(ctx, image, { w, h, unit, scene, t }) {
+  const wide = w > h;
+  const box = scene === "cta" ? [w * 0.2, h * 0.12, w * 0.6, h * 0.4]
+    : wide ? [w * 0.54, h * 0.14, w * 0.38, h * 0.7] : [w * 0.12, h * 0.42, w * 0.76, h * 0.44];
+  const [x, y, bw, bh] = box;
+  const s = Math.min(bw / image.width, bh / image.height);
+  const pw = image.width * s, ph = image.height * s;
+  const p = ease(t / 0.7);
+  ctx.save();
+  ctx.globalAlpha = p;
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = unit * 0.04;
+  ctx.shadowOffsetY = unit * 0.02;
+  ctx.drawImage(image, x + (bw - pw) / 2, y + (bh - ph) / 2 + (1 - p) * unit * 0.05, pw, ph);
+  ctx.restore();
+}
+
 export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const { theme, accent } = brandTheme(themeName, brand.color);
   const { width: w, height: h } = ctx.canvas;
@@ -106,7 +124,13 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   ctx.translate(-w / 2, -h / 2);
 
   if (scene.type === "hook") {
-    headline(ctx, scene.text, theme, { w, cy: h / 2, size: unit * 0.11, t: local, accent });
+    if (!brand.product) headline(ctx, scene.text, theme, { w, cy: h / 2, size: unit * 0.11, t: local, accent });
+    else {
+      product(ctx, brand.product, { w, h, unit, scene: "hook", t: local });
+      const wide = w > h;
+      // wide: headline on the left, product on the right
+      headline(ctx, scene.text, theme, { w: wide ? w * 0.52 : w, cx: wide ? w * 0.28 : w / 2, cy: wide ? h / 2 : h * 0.24, size: unit * 0.095, t: local, accent });
+    }
   } else if (scene.type === "stat") {
     const item = story.items[story.highlight];
     const share = story.unit === "%" && item.value >= 0 && item.value <= 100;
@@ -136,7 +160,15 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   } else if (scene.type === "insight") {
     headline(ctx, scene.text, theme, { w, cy: h / 2, size: unit * 0.085, t: local, accent });
   } else {
-    if (brand.logo) {
+    if (brand.product) {
+      product(ctx, brand.product, { w, h, unit, scene: "cta", t: local });
+      if (brand.logo) { // the brand still signs off, under the button
+        const s = Math.min((w * 0.3) / brand.logo.width, (h * 0.1) / brand.logo.height);
+        ctx.drawImage(brand.logo, (w - brand.logo.width * s) / 2, h * 0.76, brand.logo.width * s, brand.logo.height * s);
+      } else if (brand.name) {
+        headline(ctx, brand.name, theme, { w, cy: h * 0.8, size: unit * 0.065, t: local, accent });
+      }
+    } else if (brand.logo) {
       const s = Math.min((w * 0.45) / brand.logo.width, (h * 0.18) / brand.logo.height);
       ctx.drawImage(brand.logo, (w - brand.logo.width * s) / 2, h * 0.22, brand.logo.width * s, brand.logo.height * s);
     } else if (brand.name) {
