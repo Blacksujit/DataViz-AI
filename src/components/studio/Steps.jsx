@@ -16,7 +16,8 @@ export function DataStep({ s, next }) {
   const use = async (result) => { if (await result) next(); };
   return (
     <>
-      <h1>Turn a sales export into a narrated video</h1>
+      <h1>What did your sales do?</h1>
+      <p className="lede">Add the export and get a narrated video about it.</p>
       <div className={over ? "drop over" : "drop"}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); use(s.openFile(e.dataTransfer.files[0])); }}>
@@ -124,11 +125,6 @@ export function ExportStep({ s }) {
     <>
       <h2>Check and export</h2>
       <p className={unknown.length ? "check-row error" : "check-row"}>{unknown.length ? "The script has a figure that is not in your data. Fix it in Story." : "Every figure in the script is in your data."}</p>
-      <label>Size
-        <select value={draft.format} disabled={busy} onChange={(e) => set({ format: e.target.value })}>
-          <option value="9:16">Vertical 9:16 (Reels, Shorts)</option><option value="1:1">Square 1:1 (feed)</option><option value="16:9">Landscape 16:9 (web, decks)</option>
-        </select>
-      </label>
       <button type="button" className="primary" id="export" disabled={busy} onClick={s.exportVideo}>Record video</button>
       <small className="muted">Recorded in your browser in real time. Keep this tab open and visible.</small>
       <button type="button" id="poster" disabled={busy} onClick={s.poster}>Download infographic (PNG)</button>

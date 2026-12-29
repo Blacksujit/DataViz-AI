@@ -1,30 +1,48 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Nav from "./Nav.jsx";
+import Frame from "./Frame.jsx";
 import { buildStory } from "../engine/story.js";
 import { planAd, adLength, drawAd } from "../engine/ad.js";
+import { SAMPLES, NAMES } from "./studio/samples.js";
 
-const story = buildStory("20% of users own an iPhone, 50% own a Samsung, and the rest own a variety of brands");
+const story = buildStory(SAMPLES["Toy vehicle sales"]);
 const scenes = planAd(story, {});
-const FEATURES = [
-  ["Figures you can defend", "Every number is calculated from your data and drawn as text and shapes, so a video model never invents one."],
-  ["Your data stays with you", "Parsing, animation, voice and export all run in your browser. No upload, no account."],
-  ["Ready for every feed", "Vertical, square and landscape, six looks, your logo, brand colour and product photo."],
-];
+const brand = { color: "#ffa826" };
 
-function Demo() {
+// The hero is the product: the video playing, with its scenes to jump between.
+function Player() {
   const ref = useRef(null);
+  const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clock = useRef(performance.now());
+  const [current, setCurrent] = useState(0);
   useEffect(() => {
     const ctx = ref.current.getContext("2d");
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let id;
     const loop = (now) => {
-      drawAd(ctx, story, scenes, "aurora", {}, still ? 9 : (now / 1000) % adLength(scenes));
-      if (!still) id = requestAnimationFrame(loop);
+      const t = still ? 9 : ((now - clock.current) / 1000 + adLength(scenes)) % adLength(scenes);
+      drawAd(ctx, story, scenes, "aurora", brand, t);
+      let end = 0;
+      setCurrent(scenes.findIndex((s) => t < (end += s.seconds)));
+      id = requestAnimationFrame(loop);
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
   }, []);
-  return <canvas ref={ref} width="720" height="1280" aria-label="Example data ad" />;
+  return (
+    <div className="player">
+      <canvas ref={ref} width="720" height="1280" aria-label="Example video made from a sales export" />
+      <ol className="film">
+        {scenes.map((scene, i) => (
+          <li key={scene.type} style={{ flexGrow: 1 }}>
+            <button type="button" aria-current={i === current || undefined} onClick={() => { clock.current = performance.now() - adLength(scenes.slice(0, i)) * 1000; }}>
+              <Frame story={story} scenes={scenes} index={i} format="9:16" brand={brand} />
+              <span><strong>{NAMES[scene.type]}</strong></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
 }
 
 export default function Landing() {
@@ -34,16 +52,31 @@ export default function Landing() {
       <main className="wrap">
         <section className="hero">
           <div>
-            <h1>Video ads made from <em>your real numbers.</em></h1>
-            <p>Paste a sentence or a CSV. Get a short infographic ad with a hook, a headline figure, a chart, the takeaway and your call to action, with music and an AI voice-over.</p>
-            <div className="actions"><a className="btn primary" href="/studio.html">Make an ad</a><a className="btn" href="/pricing.html">See pricing</a></div>
+            <h1>Your sales file, told as a video</h1>
+            <p>DataViz AI finds the month that carries your year, writes the voice-over, and animates the story. Every figure comes from your file.</p>
+            <div className="actions"><a className="btn primary" href="/studio.html">Make my video</a><a className="btn" href="/pricing.html">Have us make it</a></div>
+            <p className="fine">Free in your browser. No account, and your file is never uploaded.</p>
           </div>
-          <Demo />
+          <Player />
         </section>
-        <section className="cards">
-          {FEATURES.map(([title, text]) => <article className="card" key={title}><h3>{title}</h3><p>{text}</p></article>)}
+        <section>
+          <h2>One file, ready for where you post</h2>
+          <div className="shapes">
+            {[["9:16", "Reels and Shorts"], ["1:1", "Feed ads"], ["16:9", "Decks and web pages"]].map(([format, name]) => (
+              <figure key={format}><Frame story={story} scenes={scenes} index={2} format={format} brand={brand} label={name} /><figcaption>{name}, {format}</figcaption></figure>
+            ))}
+          </div>
         </section>
-        <p className="muted">What it is not: a photorealistic video generator. It makes motion-graphic ads from data.</p>
+        <section>
+          <h2>From export to post</h2>
+          <ol className="how">
+            <li><strong>Add the CSV.</strong> A date column and an amount column are enough for the sales-year story.</li>
+            <li><strong>Read the script.</strong> Change any line. A figure that is not in your data is flagged.</li>
+            <li><strong>Add your brand.</strong> Name, colour, logo, voice and captions.</li>
+            <li><strong>Record it.</strong> Download the video, or a single infographic image.</li>
+          </ol>
+          <p className="muted">It makes motion graphics from data. It does not generate photorealistic footage.</p>
+        </section>
       </main>
     </>
   );

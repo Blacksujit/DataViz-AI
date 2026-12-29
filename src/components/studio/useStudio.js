@@ -171,7 +171,7 @@ export function useStudio() {
 
   return {
     draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
-    backdrop, clearBackdrop: () => setBackdrop(null),
+    logo, backdrop, clearBackdrop: () => setBackdrop(null),
     product, clearProduct: () => setProduct(null),
     setProductFile: async (file) => {
       if (!file) return;

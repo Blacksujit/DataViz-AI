@@ -1,7 +1,7 @@
 export default function Nav({ current, cta }) {
   return (
     <header className="nav">
-      <a className="brand" href="/">DataViz<span>AI</span></a>
+      <a className="brand" href="/">DataViz AI</a>
       <nav>
         <a href="/pricing.html" aria-current={current === "pricing" ? "page" : undefined}>Pricing</a>
         <a href="https://github.com/Blacksujit/DataViz-AI">GitHub</a>

@@ -1,5 +1,4 @@
-import { adLength } from "../../engine/ad.js";
-import { NAMES } from "./samples.js";
+import Filmstrip from "./Filmstrip.jsx";
 
 export default function Preview({ s }) {
   return (
@@ -10,14 +9,7 @@ export default function Preview({ s }) {
         <input type="range" min="0" max={s.total || 1} step="0.05" value={s.time} disabled={s.busy} aria-label="Seek" onChange={(e) => s.seek(Number(e.target.value))} />
         <output>{s.time.toFixed(1)} / {s.total.toFixed(1)} s</output>
       </div>
-      <div className="timeline">
-        {s.scenes.map((scene, i) => (
-          <button type="button" key={scene.type} disabled={s.busy} style={{ flex: `${scene.seconds} 1 0` }}
-            onClick={() => s.seek(adLength(s.scenes.slice(0, i)) + Math.min(1.8, scene.seconds - 0.1))}>
-            {NAMES[scene.type]}
-          </button>
-        ))}
-      </div>
+      <Filmstrip s={s} />
     </section>
   );
 }
