@@ -127,7 +127,7 @@ export function useStudio() {
   const play = () => run(async () => {
     await startAudio();
     const { list, planned } = await narrated();
-    sound.current = playSoundtrack(planned, list, { music: draft.music, data: series() });
+    sound.current = playSoundtrack(planned, list, { music: draft.music, data: series(), sound: draft.sound });
     say("Playing.");
     resume(0);
   });
@@ -139,7 +139,7 @@ export function useStudio() {
     say(`Recording ${Math.round(seconds)} seconds. Keep this tab open and visible.`);
     let track;
     if (list || draft.music) {
-      sound.current = playSoundtrack(planned, list, { music: draft.music, data: series() });
+      sound.current = playSoundtrack(planned, list, { music: draft.music, data: series(), sound: draft.sound });
       track = sound.current.track;
     }
     setProgress(0);

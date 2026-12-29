@@ -65,8 +65,9 @@ function bus(length) {
 function play(out, [seconds, sample], at, gain, { pan = 0, freq = 0, length = seconds } = {}) {
   const from = Math.round(at * RATE), state = { low: 0, last: 0 };
   const left = gain * Math.cos(((pan + 1) * Math.PI) / 4), right = gain * Math.sin(((pan + 1) * Math.PI) / 4);
-  for (let i = 0; i < length * RATE && from + i < out[0].length; i++) {
-    const v = sample(i / RATE, i, state, freq, length);
+  const count = Math.floor(Math.min(length, seconds) * RATE), release = Math.min(count, Math.round(0.02 * RATE));
+  for (let i = 0; i < count && from + i < out[0].length; i++) {
+    const v = sample(i / RATE, i, state, freq, length) * Math.min(1, i / 90, (count - i) / release);
     out[0][from + i] += v * left;
     out[1][from + i] += v * right;
   }
@@ -74,8 +75,8 @@ function play(out, [seconds, sample], at, gain, { pan = 0, freq = 0, length = se
 
 // Scenes set the arrangement: a sparse opening, the drop on the second scene, a full last scene. The beat grid
 // restarts on every cut, so each cut lands on a downbeat.
-export function arrange(scenes, data) {
-  const score = scoreFor(data), beat = 60 / score.bpm, events = [];
+export function arrange(scenes, data, { tempo, kit, drums = true, melody = true } = {}) {
+  const auto = scoreFor(data), score = { ...auto, bpm: tempo || auto.bpm, kit: KITS[kit] ? kit : auto.kit }, beat = 60 / score.bpm, events = [];
   const add = (name, at, gain, options) => events.push({ name, at, gain, ...options });
   let start = 0, bar = 0, note = 0;
   scenes.forEach((scene, n) => {
@@ -86,23 +87,22 @@ export function arrange(scenes, data) {
         const length = Math.min(4 * beat, end - at);
         for (const [k, step] of chord.entries()) add("pad", at, intro ? 0.2 : 0.14, { freq: hz(score.root + 12 + step), pan: (k - 1) * 0.5, length });
       }
-      if (!intro) {
-        add("kick", at, 0.8);
-        if (b % 2 === 1) add("clap", at, 0.22);
-        for (const off of last || b % 4 === 3 ? [0.25, 0.5, 0.75] : [0.5]) add("hat", at + off * beat, 0.16, { pan: 0.3 });
-        add("bass", at + beat / 2, 0.34, { freq: hz(score.root - 12 + chord[0]), length: beat / 2 });
+      if (!intro && drums) {
+        add("kick", at, 0.75, { length: beat * 0.9 });
+        if (b % 2 === 1) add("clap", at, 0.2, { length: beat * 0.9 });
+        add("hat", at + beat / 2, 0.11, { pan: 0.3, length: beat * 0.4 });
       }
-      for (const off of intro ? [0] : [0, 0.5]) {
-        add("pluck", at + off * beat, intro ? 0.26 : 0.17, { freq: hz(score.melody[note % score.melody.length]), pan: note % 2 ? 0.45 : -0.45 });
+      if (!intro) add("bass", at + beat / 2, 0.28, { freq: hz(score.root - 12 + chord[0]), length: beat * 0.45 });
+      // one note at a time, cut before the next, so the data melody stays clear
+      if (melody) {
+        add("pluck", at, intro ? 0.24 : 0.14, { freq: hz(score.melody[note % score.melody.length]), pan: note % 2 ? 0.3 : -0.3, length: beat * 0.85 });
         note++;
       }
       if (b % 4 === 3) bar++;
     }
-    if (!last) add("riser", Math.max(start, end - 1.6), intro ? 0.4 : 0.22, { length: Math.min(1.6, scene.seconds) });
+    if (intro) add("riser", Math.max(start, end - 1.6), intro ? 0.4 : 0.22, { length: Math.min(1.6, scene.seconds) });
     start = end;
   });
-  const root = score.root;
-  for (const step of [0, 12, ...score.mode.chords[0].map((s) => s + 24)]) add("pad", start - 1.2, 0.1, { freq: hz(root + step), length: 1.2 });
   return { score, events, kicks: events.filter((e) => e.name === "kick").map((e) => e.at), seconds: start };
 }
 
@@ -125,24 +125,24 @@ function level(out, loudness, ceiling) {
 }
 
 // voices: [{ at, seconds }] spoken stretches, under which the music drops.
-export function mix(scenes, data, { effects = true, voices = [], samples } = {}) {
-  const { score, events, kicks, seconds } = arrange(scenes, data);
+export function mix(scenes, data, { effects = true, voices = [], samples, musicLevel = 1, effectsLevel = 1, ...choices } = {}) {
+  const { score, events, kicks, seconds } = arrange(scenes, data, choices);
   const length = Math.ceil(seconds * RATE), music = bus(length), drums = bus(length), fx = bus(length);
   const kit = KITS[score.kit];
   for (const e of events) {
     const voice = voiceFor(e.name, e.freq, kit, samples);
     play(["kick", "clap", "hat"].includes(e.name) ? drums : music, voice, e.at, e.gain, samples && e.name !== "pad" && e.name !== "bass" && e.name !== "riser" ? { pan: e.pan } : e);
   }
-  const echo = Math.round((60 / score.bpm) * 0.75 * RATE);
-  for (let i = echo; i < length; i++) { music[0][i] += 0.22 * music[1][i - echo]; music[1][i] += 0.22 * music[0][i - echo]; }
   if (effects) {
     let start = 0;
-    const real = samples && { whoosh: ["perc_swoosh", 0.5], boom: ["misc_cineboom", 0.6], pop: ["elec_chime", 0.3] };
-    for (const [n, scene] of scenes.entries()) {
-      if (samples && n) play(fx, recorded(samples.drum_splash_soft), start, 0.35);
-      for (const [name, at] of sceneCues(scene)) {
+    const real = samples && { whoosh: ["perc_swoosh", 0.35], boom: ["misc_cineboom", 0.4], pop: ["elec_chime", 0.2] };
+    for (const scene of scenes) {
+      let free = 0; // one effect of a kind at a time; the fast ticks and bricks are left to the drums
+      for (const [name, at] of sceneCues(scene).filter(([n]) => n !== "tick" && n !== "brick").sort((a, b) => a[1] - b[1])) {
+        if (at < free) continue;
+        free = at + 0.45;
         const swap = real?.[name];
-        play(fx, swap ? recorded(samples[swap[0]]) : VOICES[name], start + at, swap ? swap[1] : 0.55);
+        play(fx, swap ? recorded(samples[swap[0]]) : VOICES[name], start + at, swap ? swap[1] : 0.4);
       }
       start += scene.seconds;
     }
@@ -152,11 +152,11 @@ export function mix(scenes, data, { effects = true, voices = [], samples } = {})
   for (let i = 0; i < length; i++) {
     const t = i / RATE;
     while (kick + 1 < kicks.length && kicks[kick + 1] <= t) kick++;
-    const pump = kick < 0 ? 1 : 1 - 0.55 * Math.exp(-(t - kicks[kick]) * 14); // music breathes around the kick
+    const pump = kick < 0 ? 1 : 1 - 0.35 * Math.exp(-(t - kicks[kick]) * 14); // music breathes around the kick
     const spoken = voices.some((v) => t > v.at - 0.15 && t < v.at + v.seconds + 0.2) ? 0.4 : 1;
     const fade = Math.min(1, t / 0.2, (seconds - t) / 0.5);
-    for (const side of [0, 1]) out[side][i] = Math.tanh(1.1 * ((music[side][i] * pump + drums[side][i]) * spoken + fx[side][i])) * fade;
+    for (const side of [0, 1]) out[side][i] = ((music[side][i] * pump + drums[side][i]) * spoken * musicLevel + fx[side][i] * effectsLevel) * fade;
   }
-  level(out, 0.17, 0.89);
+  level(out, 0.16 * Math.min(1.3, musicLevel), 0.89);
   return { left: out[0], right: out[1], rate: RATE, score };
 }

@@ -87,6 +87,30 @@ export function StoryStep({ s, next }) {
   );
 }
 
+// the mixer picks all of this from the data; anything here overrides it
+function SoundControls({ s: { draft, set, busy } }) {
+  const sound = draft.sound ?? {};
+  const change = (patch) => set({ sound: { ...sound, ...patch } });
+  return (
+    <details>
+      <summary>Adjust the music</summary>
+      <label>Volume<input type="range" min="0.2" max="1.6" step="0.1" value={sound.level ?? 1} disabled={busy} onChange={(e) => change({ level: Number(e.target.value) })} /></label>
+      <label>Drum kit
+        <select value={sound.kit ?? ""} disabled={busy} onChange={(e) => change({ kit: e.target.value })}>
+          <option value="">From the data</option><option value="club">Club</option><option value="bright">Bright</option><option value="deep">Deep</option>
+        </select>
+      </label>
+      <label>Tempo
+        <select value={sound.tempo ?? 0} disabled={busy} onChange={(e) => change({ tempo: Number(e.target.value) })}>
+          <option value="0">From the data</option><option value="90">Slow (90)</option><option value="108">Medium (108)</option><option value="124">Fast (124)</option>
+        </select>
+      </label>
+      <label className="check"><input type="checkbox" checked={sound.drums ?? true} disabled={busy} onChange={(e) => change({ drums: e.target.checked })} /> Drums</label>
+      <label className="check"><input type="checkbox" checked={sound.melody ?? true} disabled={busy} onChange={(e) => change({ melody: e.target.checked })} /> Melody made from your numbers</label>
+    </details>
+  );
+}
+
 export function StyleStep({ s, next }) {
   const { draft, set, busy, story } = s;
   return (
@@ -109,6 +133,7 @@ export function StyleStep({ s, next }) {
       </label>
       <small className="muted">The voice runs on your device. The first play downloads the model once: about 330 MB with a graphics chip, 90 MB without.</small>
       <label className="check"><input type="checkbox" checked={draft.music} disabled={busy} onChange={(e) => set({ music: e.target.checked })} /> Music under the voice</label>
+      {draft.music && <SoundControls s={s} />}
       <label className="check"><input type="checkbox" checked={draft.captions} disabled={busy} onChange={(e) => set({ captions: e.target.checked })} /> Captions</label>
       <button type="button" disabled={busy} onClick={s.play}>Play with sound</button>
       <button type="button" className="primary" disabled={busy} onClick={next}>Next: export</button>

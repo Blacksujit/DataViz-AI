@@ -28,3 +28,16 @@ test("the mix is stereo, full length and never clips", () => {
   assert.equal(left.length, 20 * rate);
   for (const side of [left, right]) assert.ok(side.every((v) => Math.abs(v) <= 1) && side.some((v) => Math.abs(v) > 0.3));
 });
+
+test("the user's choices override the data", () => {
+  const { score, events, kicks } = arrange(scenes, good, { tempo: 90, kit: "deep", drums: false, melody: false });
+  assert.equal(score.bpm, 90);
+  assert.equal(score.kit, "deep");
+  assert.equal(kicks.length, 0);
+  assert.ok(!events.some((e) => e.name === "pluck" || e.name === "hat"));
+});
+
+test("melody notes never overlap", () => {
+  const notes = arrange(scenes, good).events.filter((e) => e.name === "pluck");
+  for (let i = 1; i < notes.length; i++) assert.ok(notes[i - 1].at + notes[i - 1].length <= notes[i].at + 0.06, `${notes[i].at}`);
+});

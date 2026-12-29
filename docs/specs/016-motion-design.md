@@ -63,7 +63,10 @@ whether the model's ranking can be trusted. The picks and renders are our own tr
 Scenes set the arrangement: sparse opening, drums from the second scene, busiest last scene, a riser into each cut.
 The music pumps around the kick, drops under the voice, and the backdrop glow follows the beat.
 
-Not yet done: listening test by the owner; a browser check of the studio path; style 2 pictures in the studio.
+Revision after the owner heard glitches: every voice fades in and out, one melody note at a time, no feedback echo,
+at most one effect at once, drums thinned. The studio lets the user set volume, kit, tempo, drums and melody.
+
+Not yet done: a second listening test; style 2 pictures in the studio.
 
 ## Outside models and code
 | Source | Licence | What we take |

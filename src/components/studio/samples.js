@@ -11,7 +11,7 @@ export const SAMPLES = {
   Ranking: "region,sales\nNorth,420\nSouth,310\nEast,515\nWest,260",
 };
 export const NAMES = { "season-hook": "Opening", "season-peak": "Peak", "season-share": "Leader", "season-action": "Action", hook: "Hook", stat: "Big number", chart: "Chart", insight: "Takeaway", cta: "Call to action" };
-export const DEFAULTS = { data: SAMPLES["Market share"], theme: "aurora", format: "9:16", voice: "af_heart", brand: "", cta: "", color: "#35e0a1", music: true, captions: true };
+export const DEFAULTS = { data: SAMPLES["Market share"], theme: "aurora", format: "9:16", voice: "af_heart", brand: "", cta: "", color: "#35e0a1", music: true, captions: true, sound: { level: 1, kit: "", tempo: 0, drums: true, melody: true } };
 
 export const loadDraft = () => {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem("dataviz")) }; } catch { return DEFAULTS; }

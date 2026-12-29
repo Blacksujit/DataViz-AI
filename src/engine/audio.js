@@ -42,7 +42,7 @@ function generate(lines, voice, onStatus) {
 }
 
 // Schedules music and narration; returns the audio track for recording and a stop function.
-export function playSoundtrack(scenes, voices, { music = true, audible = true, data } = {}) {
+export function playSoundtrack(scenes, voices, { music = true, audible = true, data, sound = {} } = {}) {
   const ac = audioContext();
   ac.resume();
   const master = ac.createGain();
@@ -55,12 +55,12 @@ export function playSoundtrack(scenes, voices, { music = true, audible = true, d
   const t0 = ac.currentTime + 0.05;
   if (music && data) {
     // the studio's pictures have their own timing, so it takes the music without the style 2 effects
-    const { left, right, rate } = mix(scenes, data, { effects: false, samples });
+    const { left, right, rate } = mix(scenes, data, { effects: false, samples, tempo: sound.tempo, kit: sound.kit, drums: sound.drums, melody: sound.melody });
     const buffer = ac.createBuffer(2, left.length, rate), src = ac.createBufferSource(), level = ac.createGain();
     buffer.copyToChannel(left, 0);
     buffer.copyToChannel(right, 1);
     src.buffer = buffer;
-    level.gain.value = 0.5;
+    level.gain.value = 0.5 * (sound.level ?? 1);
     src.connect(level).connect(bed);
     src.start(t0);
     nodes.push(src);
