@@ -20,6 +20,9 @@ self.addEventListener("fetch", (e) => {
   if (request.method !== "GET") return;
   // pages: the newest when online, the saved copy when not
   if (request.mode === "navigate") return e.respondWith(fetch(request).catch(() => caches.match(url.pathname, { ignoreSearch: true }).then((r) => r || caches.match("/studio"))));
+  // the bundler passes a worker its settings after "#" in the address. A stored or fetched response carries an address
+  // without it and the worker would take that one, so hand back a copy that has no address of its own.
+  if (url.origin === location.origin && request.destination === "worker") return e.respondWith(caches.match(request, { ignoreSearch: true }).then((r) => r || fetch(request)).then((r) => new Response(r.body, { status: r.status, headers: r.headers })));
   if (url.origin === location.origin) return e.respondWith(caches.match(request, { ignoreSearch: true }).then((r) => r || fetch(request)));
   // the voice library is versioned in its address, so a saved copy never goes stale
   if (url.hostname === "cdn.jsdelivr.net") e.respondWith(caches.open(CDN).then((c) => c.match(request).then((r) => r || fetch(request).then((res) => { if (res.ok) c.put(request, res.clone()); return res; }))));
