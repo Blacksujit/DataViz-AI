@@ -1,0 +1,29 @@
+name: launch video
+# Renders the Remotion launch video (spec 022) and keeps the MP4s as a run artifact.
+on:
+  workflow_dispatch:
+  push:
+    branches: [design-022-identity]
+    paths: ["launch/**", "src/engine/**", ".github/workflows/launch-video.yml"]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm ci
+        working-directory: launch
+      - run: npx remotion browser ensure
+        working-directory: launch
+      - run: npm run render
+        working-directory: launch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dataviz-ai-launch-video
+          path: launch/out/*.mp4
