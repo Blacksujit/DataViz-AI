@@ -1,15 +1,16 @@
 "use client"
-import { useEffect, useState } from "react"
-import { Check, Mail, Sparkles } from "lucide-react"
+import { useState } from "react"
+import { Check, Mail } from "lucide-react"
 import { Button } from "@/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/ui/card"
 import { Slider } from "@/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/ui/toggle-group"
 import { FREE_EXPORTS } from "../../engine/quota.js"
-import Top from "./Top.jsx"
+import { Nav, Footer, useRegion } from "../site/chrome.jsx"
 
 // Plans and prices: docs/specs/021-pricing-and-free-cap.md. India gets its own rupee prices.
-export const CONTACT_EMAIL = "nirmalsujit981@gmail.com"
+export { CONTACT_EMAIL } from "../site/chrome.jsx"
+import { CONTACT_EMAIL } from "../site/chrome.jsx"
 const mail = (subject) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`DataViz AI: ${subject}`)}`
 
 const REGIONS = {
@@ -26,9 +27,9 @@ const REGIONS = {
 }
 
 const main = (r) => [
-  { name: "Free", tagline: "Make it yourself", price: r.money(0), unit: "forever", each: `${FREE_EXPORTS} videos a month`, points: [`${FREE_EXPORTS} video exports a month`, "The full studio, voice-over and music", "Unlimited previews and infographic PNGs", "Runs on your device, file never uploaded"], action: "Start now", href: "/studio" },
-  { name: "Brand setup", tagline: "We make your first 3", hot: true, price: r.brandSetup.price, unit: "one time", each: r.brandSetup.each, points: ["3 finished ads made from your sales data", "Your colours, logo and tone", "Voice-over, music, captions", "One round of changes", "50% now, 50% on delivery"], action: "Order on Gumroad", href: r.brandSetup.href },
-  { name: "Done for you", tagline: "A steady stream of ads", price: r.doneForYou, unit: "a month", each: r.doneEach, points: ["20 ads a month from your data", "Vertical, square or landscape", "One round of changes each", "Cancel any month"], action: "Email us", href: mail("Done for you") },
+  { name: "Free", tagline: "Make it yourself", videos: FREE_EXPORTS, price: r.money(0), unit: "forever", each: `${FREE_EXPORTS} videos a month`, points: [`${FREE_EXPORTS} video exports a month`, "The full studio, voice-over and music", "Unlimited previews and infographic PNGs", "Runs on your device, file never uploaded"], action: "Start now", href: "/studio" },
+  { name: "Brand setup", tagline: "We make your first 3", hot: true, videos: 3, price: r.brandSetup.price, unit: "one time", each: r.brandSetup.each, points: ["3 finished ads made from your sales data", "Your colours, logo and tone", "Voice-over, music, captions", "One round of changes", "50% now, 50% on delivery"], action: "Order on Gumroad", href: r.brandSetup.href },
+  { name: "Done for you", tagline: "A steady stream of ads", videos: 20, price: r.doneForYou, unit: "a month", each: r.doneEach, points: ["20 ads a month from your data", "Vertical, square or landscape", "One round of changes each", "Cancel any month"], action: "Email us", href: mail("Done for you") },
 ]
 
 const side = (r) => [
@@ -51,22 +52,17 @@ const FAQ = [
 
 export default function Pricing() {
   const [ads, setAds] = useState(20)
-  const [region, setRegion] = useState("intl")
-  // the page is static, so the visitor's region is guessed after it loads
-  useEffect(() => {
-    try { if (/^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) setRegion("in") } catch {}
-  }, [])
+  const [region, setRegion] = useRegion()
   const r = REGIONS[region]
   return (
     <>
-      <Top><Button size="sm" variant="ghost" asChild className="hidden sm:inline-flex"><a href={mail("Question")}><Mail />Email us</a></Button><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
+      <Nav current="/pricing" />
       <main className="relative mx-auto flex max-w-6xl flex-col gap-14 px-4 py-14">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 -z-10 mx-auto h-80 max-w-3xl rounded-full bg-primary/15 blur-3xl" />
 
         <section className="flex flex-col items-center gap-4 text-center">
-          <span className="rounded-full border border-primary/40 px-3 py-1 font-mono text-xs uppercase tracking-widest text-primary">Pricing</span>
-          <h1 className="max-w-3xl text-4xl font-semibold sm:text-5xl">Sales data in, finished video ads out.</h1>
-          <p className="max-w-2xl text-muted-foreground">Make {FREE_EXPORTS} videos a month yourself for free, or have us make them for you. Every figure comes from your own file.</p>
+          <span className="rounded-full bg-[var(--accent)] px-3 py-1 text-sm font-medium">Pricing</span>
+          <h1 className="max-w-3xl text-4xl font-bold tracking-[-0.03em] sm:text-5xl">Make {FREE_EXPORTS} videos a month free, or have us make them for you.</h1>
+          <p className="max-w-2xl text-lg text-muted-foreground">Every figure in every video comes from your own sales file.</p>
           <ToggleGroup type="single" variant="outline" size="sm" value={region} onValueChange={(v) => v && setRegion(v)} aria-label="Prices for" className="mt-2">
             {Object.entries(REGIONS).map(([k, v]) => <ToggleGroupItem key={k} value={k} className="px-4">{v.label}</ToggleGroupItem>)}
           </ToggleGroup>
@@ -74,16 +70,17 @@ export default function Pricing() {
 
         <section className="grid items-stretch gap-5 md:grid-cols-3">
           {main(r).map((p) => (
-            <Card key={p.name} className={"relative flex flex-col " + (p.hot ? "border-primary shadow-[0_0_60px_-15px_var(--primary)] md:-my-3 md:py-9" : "")}>
-              {p.hot && <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground"><Sparkles className="size-3" />Most popular</span>}
+            <Card key={p.name} className={"relative flex flex-col rounded-2xl " + (p.hot ? "border-2 border-[var(--marigold)] shadow-[0_24px_50px_-24px_rgb(17_17_17/0.35)] md:-my-3 md:py-9" : "")}>
+              {p.hot && <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--marigold)] px-3 py-1 text-xs font-semibold text-[#111]">Best place to start</span>}
               <CardHeader className="gap-1">
                 <CardTitle className="text-lg">{p.name}</CardTitle>
                 <CardDescription>{p.tagline}</CardDescription>
                 <div className="mt-4 flex items-baseline gap-2"><span className="font-mono text-4xl font-semibold text-foreground">{p.price}</span><span className="text-sm text-muted-foreground">{p.unit}</span></div>
-                <p className="text-xs text-primary">{p.each}</p>
+                <p className="text-sm text-muted-foreground">{p.each}</p>
+                <Videos n={p.videos} hot={p.hot} />
               </CardHeader>
-              <CardContent className="flex-1"><ul className="space-y-2.5 text-sm">{p.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{x}</li>)}</ul></CardContent>
-              <CardFooter><Button asChild size="lg" className="w-full" variant={p.hot ? "default" : "outline"}><a href={p.href}>{p.action}</a></Button></CardFooter>
+              <CardContent className="flex-1"><ul className="space-y-2.5 text-sm">{p.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-[var(--match)]" />{x}</li>)}</ul></CardContent>
+              <CardFooter><Button asChild size="lg" className={"press w-full " + (p.hot ? "bg-[var(--marigold)] text-[#111] hover:bg-[var(--marigold)] hover:brightness-95" : "")} variant={p.hot ? "default" : "outline"}><a href={p.href}>{p.action}</a></Button></CardFooter>
             </Card>
           ))}
         </section>
@@ -106,7 +103,7 @@ export default function Pricing() {
           <ol className="grid gap-4 md:grid-cols-3">
             {STEPS.map(([title, text], i) => (
               <li key={title} className="rounded-xl border bg-card p-5">
-                <span className="flex size-8 items-center justify-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">{i + 1}</span>
+                <span className="fig flex size-8 items-center justify-center rounded-full bg-[var(--marigold)] text-sm font-bold text-[#111]">{i + 1}</span>
                 <h3 className="mt-3 font-semibold">{title}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{text}</p>
               </li>
@@ -132,7 +129,7 @@ export default function Pricing() {
           ))}
         </section>
 
-        <section className="flex flex-col items-center gap-3 rounded-2xl border border-primary/30 bg-card p-8 text-center">
+        <section className="flex flex-col items-center gap-3 rounded-3xl bg-[var(--surface)] p-8 text-center">
           <h2 className="text-2xl font-semibold">Not sure which plan fits?</h2>
           <p className="text-sm text-muted-foreground">Email us your sales file or a question and we'll reply within one business day.</p>
           <Button asChild size="lg"><a href={mail("Which plan fits?")}><Mail />{CONTACT_EMAIL}</a></Button>
@@ -140,6 +137,17 @@ export default function Pricing() {
 
         <p className="text-center text-xs text-muted-foreground">The free allowance is counted in this browser. The code is MIT licensed, so you can also run it yourself; paid plans pay for our time making, checking and localising videos.</p>
       </main>
+      <Footer />
     </>
+  )
+}
+
+// one mark per video the plan includes, so the plans compare at a glance
+function Videos({ n, hot }) {
+  if (!n) return null
+  return (
+    <div className="mt-3 flex flex-wrap gap-1" aria-label={`${n} videos`}>
+      {Array.from({ length: n }, (_, i) => <span key={i} className={"h-4 w-2.5 rounded-[3px] " + (hot ? "bg-[var(--marigold)]" : "bg-foreground")} style={{ animation: `pop var(--motion-surface-enter) ${i * 25}ms both` }} />)}
+    </div>
   )
 }
