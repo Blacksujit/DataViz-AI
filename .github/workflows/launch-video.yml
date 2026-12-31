@@ -6,7 +6,7 @@ on:
     branches: [launch-video-023]
     paths: ["launch/**", "src/engine/**", ".github/workflows/launch-video.yml"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -27,3 +27,22 @@ jobs:
         with:
           name: dataviz-ai-launch-video
           path: launch/out/*.mp4
+      # a few frames as PNGs on the launch-stills branch, so the look can be checked without downloading the video
+      - name: Frames for review
+        working-directory: launch
+        run: |
+          mkdir -p out/stills
+          for f in 60 200 420 760 1020 1220 1420; do
+            npx remotion still src/index.jsx Launch out/stills/wide-$f.png --frame=$f
+            npx remotion still src/index.jsx LaunchVertical out/stills/tall-$f.png --frame=$f --scale=0.5
+          done
+      - name: Push frames
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan launch-stills
+          git rm -rq --cached . || true
+          cp launch/out/stills/*.png .
+          git add *.png
+          git commit -qm "Launch video frames for review"
+          git push -f origin launch-stills
