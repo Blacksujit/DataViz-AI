@@ -46,7 +46,7 @@ public sample sales file.
   year, and the product that led. Shorter files get a falling-quarter, new-best-seller or steady-growth story.
 - **A finished video.** Voice-over, music composed from your own numbers, captions, your colour and logo.
 - **Every shape.** 9:16 for Reels and Status, 1:1 for the feed, 16:9 for YouTube, plus a PNG infographic and a caption.
-- **Six styles**, previewed with your figures before you edit: Cinematic, Kinetic, Classic, Daylight, Ledger, Blueprint.
+- **Seven styles**, previewed with your figures before you edit: Cinematic, Kinetic, Classic, Daylight, Ledger, Blueprint, Festive.
 
 <div align="center">
 <img src="docs/images/findings.png" width="49%" alt="What it found: sales by month with the peak in marigold, best month and top product share">
@@ -97,7 +97,7 @@ flowchart LR
   subgraph Browser["Your browser"]
     IN[CSV, Excel or a sentence] --> S[story.js and season.js<br/>facts, story and script]
     S --> P[ad.js<br/>scene plan]
-    P --> R[canvas renderers<br/>six styles]
+    P --> R[canvas renderers<br/>seven styles]
     P --> TTS[Kokoro-82M<br/>voice in a web worker]
     S --> M[mixer.js<br/>music from your numbers]
     M --> A[audio.js]
