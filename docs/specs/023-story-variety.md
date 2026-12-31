@@ -1,6 +1,7 @@
 # 023 Story variety and real-world files
 
-**Status:** plan, for review (2027-01-01). Nothing built yet.
+**Status:** phases 1 to 3 shipped (2027-01-01), except Hindi captions, which moved to its own issue. Acceptance
+checks below were run; results are under "Results".
 
 ## Problem
 Every video tells the same story the same way: "one month carried the year", shown as twelve bars, in four scenes.
@@ -102,6 +103,30 @@ Every number in a line comes from the fact's computed values, and `checks.js` ch
 2. Festival calendar, top seller unit grid, rising star race, streak, milestone, the fact cards in the studio, the
    "Every number from your rows" end card.
 3. Daily rate and biggest order, a five-card image pack for Instagram carousels and WhatsApp, Hindi captions.
+
+## Results (2027-01-01)
+| Check | Result |
+|---|---|
+| Edge-case suite | Every file in the Problem table has a test in `tests/variety.test.js`, `tests/variety2.test.js` and `tests/variety3.test.js`; all pass, 0 wrong figures |
+| Variety benchmark | `tests/benchmark.test.js`: 30 files, 30 different sequences of scenes, more than 8 layouts |
+| Truth | Every line in all 30 videos passes `unknownFigures`; every new scene passes `checkScene` in 6 styles and 4 shapes (9:16, 1:1, 16:9, 4:5) |
+| Look | Frames from the sample shops and test files checked in the browser preview by the builder; a review by a second person is still to do |
+
+What shipped, by phase:
+1. **PR 14.** 12 monthly rows, April-to-March years, Rs./INR and lakh amounts, readable dates, daily files led by their
+   spike; two peaks, steady year, year on year, best day (calendar heatmap), busiest weekday (ring).
+2. **PRs 21 and 25.** Festival in the best month (Diwali, Eid al-Fitr and Christmas dates, checked 2027-01-01) with the
+   festival week compared to a normal week; top seller as 100 squares; rising star as a race (it has to outgrow the shop,
+   not only the season); streak above the average; milestone such as a first ₹10 lakh year; fact cards in the studio
+   (keep up to three); every video ends on "Every number from your N rows". Returns are kept out of the totals.
+3. **PRs 23 and 28.** Daily rate from a quantity column; biggest single order from an order or invoice number; three
+   openers (the year's line, the year's total, a question); a third middle fact when the file has a strong one; a pack
+   of five 4:5 cards after recording; the findings page names missing months.
+
+Not done, and where it went:
+- Hindi captions and voice: [issue 19](https://github.com/Blacksujit/DataViz-AI/issues/19).
+- Best week of the year: [issue 18](https://github.com/Blacksujit/DataViz-AI/issues/18).
+- Transitions that carry the highlighted mark from one scene to the next (section 4) are not built.
 
 ## Out of scope
 - Model-written numbers, ever.
