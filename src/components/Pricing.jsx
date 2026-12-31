@@ -5,7 +5,7 @@ import Nav from "./Nav.jsx";
 const CONTACT = "https://sujit.top";
 const PLANS = [
   { name: "Self-serve", price: "$0", points: ["The full studio", "AI voice-over and music", "Unlimited exports on your device"], href: "/studio", action: "Start now" },
-  { name: "Brand setup", price: "$149", unit: "once", points: ["Your colours, logo and tone set up", "3 finished ads from your data", "One round of changes"] },
+  { name: "Brand setup", price: "$149", unit: "once", points: ["Your colours, logo and tone set up", "3 finished ads from your data", "One round of changes"], href: "https://nirmalsujit.gumroad.com/l/dataviz-brand-setup", action: "Order on Gumroad" },
   { name: "Done for you", price: "$249", unit: "/ month", hot: true, points: ["20 ads a month from your data", "Vertical, square or landscape", "One round of changes each"] },
   { name: "Distribution partner", price: "$2,500", unit: "+ 30% of sales", points: ["Localisation for one market", "Hosted deployment under your brand", "Scope agreed before work starts"] },
 ];
@@ -17,7 +17,7 @@ export default function Pricing() {
     <>
       <Nav current="pricing" cta />
       <main className="wrap">
-        <section className="head"><h1>Pricing</h1><p className="muted">Early-access prices in US dollars. There is no online checkout yet; paid work is agreed directly.</p></section>
+        <section className="head"><h1>Pricing</h1><p className="muted">Early-access prices in US dollars. Brand setup can be ordered on Gumroad, with 50% paid upfront and 50% on delivery. Other paid plans are agreed directly.</p></section>
         <section className="cards">
           {PLANS.map((p) => (
             <article className={p.hot ? "card hot" : "card"} key={p.name}>
