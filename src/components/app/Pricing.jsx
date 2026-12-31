@@ -22,7 +22,7 @@ export default function Pricing() {
     <>
       <Top><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10">
-        <div><h1 className="text-4xl font-semibold">Pricing</h1><p className="mt-2 text-sm text-muted-foreground">Early-access prices in US dollars. Brand setup can be ordered on Gumroad, with 50% paid upfront and 50% on delivery. Other paid plans are agreed directly.</p></div>
+        <div><h1 className="text-4xl font-semibold">Pricing</h1><p className="mt-2 text-sm text-muted-foreground">Early-access prices in US dollars. Brand setup can be ordered on Gumroad, with 50% paid upfront and 50% on delivery. Businesses in India can <a className="underline" href="https://nirmalsujit.gumroad.com/l/dataviz-brand-setup-india">order it for ₹2,999</a>. Other paid plans are agreed directly.</p></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLANS.map(([name, price, unit, points, action]) => (
             <Card key={name} className={name === "Done for you" ? "border-primary" : ""}>

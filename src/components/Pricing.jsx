@@ -17,7 +17,7 @@ export default function Pricing() {
     <>
       <Nav current="pricing" cta />
       <main className="wrap">
-        <section className="head"><h1>Pricing</h1><p className="muted">Early-access prices in US dollars. Brand setup can be ordered on Gumroad, with 50% paid upfront and 50% on delivery. Other paid plans are agreed directly.</p></section>
+        <section className="head"><h1>Pricing</h1><p className="muted">Early-access prices in US dollars. Brand setup can be ordered on Gumroad, with 50% paid upfront and 50% on delivery. Businesses in India can <a href="https://nirmalsujit.gumroad.com/l/dataviz-brand-setup-india">order it for ₹2,999</a>. Other paid plans are agreed directly.</p></section>
         <section className="cards">
           {PLANS.map((p) => (
             <article className={p.hot ? "card hot" : "card"} key={p.name}>
