@@ -170,7 +170,7 @@ DataViz AI is built in the open, and there's plenty a first contribution can do:
 
 - **Add a sample shop** for a kind of business we don't cover yet (`src/components/site/shops.js`).
 - **Add a story type** the engine doesn't find yet, like a slow season (`src/engine/season.js` and `fact-render.js`).
-- **Add a style** to the six video styles (`src/engine/season-*.js`).
+- **Add a style** to the seven video styles (a palette in `src/engine/season-kinetic.js`, like Festive).
 - **Send a file it reads wrongly**, with names and figures replaced, using the
   [wrong file form](https://github.com/Blacksujit/DataViz-AI/issues/new?template=wrong-file.yml).
 
@@ -186,20 +186,20 @@ shop owners and developers find it.
 **Working today**
 
 - [x] Sales-year story from CSV or Excel, with a column picker: 12 monthly rows, April-to-March years, lakh and crore
-- [x] Thirteen kinds of fact, each with its own scene: peak month, two seasons, steady year, year on year, best day,
-      busiest weekday, festival week, top seller, rising star, streak, milestone, daily rate, biggest order
+- [x] Fourteen kinds of fact, each with its own scene: peak month, two seasons, steady year, year on year, best day,
+      best week, busiest weekday, festival week, top seller, rising star, streak, milestone, daily rate, biggest order
 - [x] Fact cards in the studio, three kinds of opener, and an end card that says where every number came from
 - [x] Falling-quarter, new-best-seller and steady-growth stories
 - [x] Editor, saved brand, caption and export in three shapes, plus five 4:5 cards for carousels
 - [x] Voice-over and music composed from the data
-- [x] Six styles, live sample shops, figure check that blocks a wrong number
+- [x] Seven styles (Festive is the newest), live sample shops, figure check that blocks a wrong number
+- [x] Hindi script and captions, with every figure exactly as in the file
 - [x] My videos, offline use after one visit, install from the browser
 
 **Next** (help welcome)
 
-- [ ] Best week of the year ([issue 18](https://github.com/Blacksujit/DataViz-AI/issues/18))
-- [ ] Hindi captions and voice-over ([issue 19](https://github.com/Blacksujit/DataViz-AI/issues/19))
-- [ ] A seventh video style ([issue 20](https://github.com/Blacksujit/DataViz-AI/issues/20))
+- [ ] A Hindi voice-over ([issue 19](https://github.com/Blacksujit/DataViz-AI/issues/19))
+- [ ] A pharmacy sample shop ([issue 16](https://github.com/Blacksujit/DataViz-AI/issues/16)) and Tally and Vyapar exports ([issue 17](https://github.com/Blacksujit/DataViz-AI/issues/17)), both being built by a contributor
 - [ ] Scene-to-scene transitions that carry the highlighted mark
 - [ ] Generated backing tracks as a music option
 - [ ] Data-locked AI visuals ([spec 008](docs/specs/008-data-locked-generation.md))

@@ -26,6 +26,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [019 Trends, saved videos, offline](019-trends-and-saved.md) | Built; real phones untested |
 | [020 Smaller models on the phone](020-on-device.md) | Plan; phone voice download built |
 | [021 Pricing and the free export cap](021-pricing-and-free-cap.md) | Built; prices untested with buyers |
-| [023 Story variety and real-world files](023-story-variety.md) | Shipped (phases 1 to 3); Hindi captions and scene-to-scene transitions open |
+| [023 Story variety and real-world files](023-story-variety.md) | Shipped; a Hindi voice and scene-to-scene transitions open |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
