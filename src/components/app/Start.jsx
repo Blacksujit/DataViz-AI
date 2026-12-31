@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Upload, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/ui/button";
 import { Textarea } from "@/ui/textarea";
 import { SidebarTrigger } from "@/ui/sidebar";
 import { SAMPLES } from "../studio/samples.js";
 import { buildStory } from "../../engine/story.js";
-import { table, guessColumns, mappedCSV, sheetToCSV } from "../../engine/columns.js";
+import { table, guessColumns, mappedCSV } from "../../engine/columns.js";
 import Columns from "./Columns.jsx";
+import { SHOPS } from "../site/shops.js";
+import { fileToText, takeOver } from "../site/pending.js";
 
 const read = (text) => { try { return buildStory(text); } catch { return null; } };
 
@@ -20,19 +22,28 @@ export default function Start({ s, next }) {
   async function open(file) {
     if (!file) return;
     setProblem(""); setAsk(null);
-    if (file.size > 1e7) return setProblem("Please use a file under 10 MB.");
     let text;
-    try {
-      if (/\.xlsx$/i.test(file.name)) {
-        const { readSheet } = await import("read-excel-file/browser");
-        text = sheetToCSV(await readSheet(file));
-      } else text = await file.text();
-    } catch { return setProblem("That file could not be read. Save it as .xlsx or .csv and try again."); }
+    try { text = await fileToText(file); } catch (e) { return setProblem(e.message); }
+    openText(text);
+  }
+
+  function openText(text) {
     const built = read(text), found = table(text);
     // many rows but no sales-year story: ask which columns are which instead of guessing
     if (!built?.season && !built?.pattern && found && found.header.length >= 2 && found.body.length >= 24) return setAsk({ text, table: found, cols: guessColumns(found), simple: Boolean(built) });
     use(s.build(text));
   }
+
+  // a file dropped on the landing page, or a sample shop picked there
+  useEffect(() => {
+    const handed = takeOver();
+    if (handed?.text) return openText(handed.text);
+    const id = new URLSearchParams(location.search).get("sample");
+    const shop = SHOPS.find((x) => x.id === id);
+    if (shop) use(s.build(shop.csv));
+    // runs once, when the studio opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function readColumns() {
     try {
@@ -42,23 +53,26 @@ export default function Start({ s, next }) {
       use(s.build(csv));
     } catch (e) { setProblem(e.message); }
   }
-  const [first, ...others] = Object.entries(SAMPLES);
+  const [, ...others] = Object.entries(SAMPLES);
   return (
     <>
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 font-medium"><SidebarTrigger />New video</header>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:py-12">
         <h1 className="text-3xl font-semibold md:text-4xl">Add your sales file</h1>
-        <label className={"flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-10 text-center focus-within:border-primary " + (over ? "border-primary" : "")}
+        <label className={"flex cursor-pointer flex-col items-center gap-3 press rounded-2xl border-2 border-dashed bg-[var(--surface)] p-10 text-center focus-within:border-[var(--marigold)] " + (over ? "border-solid border-[var(--marigold)] bg-[var(--accent)]" : "")}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); open(e.dataTransfer.files[0]); }}>
-          <Upload className="size-8 text-primary" /><span className="font-medium">Choose a CSV or Excel file, or drop it here</span>
+          <Upload className="size-8" /><span className="font-medium">Choose a CSV or Excel file, or drop it here</span>
           <span className="text-sm text-muted-foreground">It needs a date column and an amount column</span>
           <input type="file" accept=".csv,.tsv,.txt,.xlsx" className="sr-only" onChange={(e) => { open(e.target.files[0]); e.target.value = ""; }} />
         </label>
         {s.status.error && <p role="alert" className="text-sm text-destructive">{s.status.text}</p>}
         {problem && !ask && <p role="alert" className="text-sm text-destructive">{problem}</p>}
         {ask && <Columns table={ask.table} cols={ask.cols} problem={problem} onChange={(cols) => { setProblem(""); setAsk({ ...ask, cols }); }} onDone={readColumns} asIs={ask.simple ? () => use(s.build(ask.text)) : null} />}
-        <Button variant="outline" size="lg" onClick={() => use(s.build(first[1]))}><FileSpreadsheet />Try sample sales</Button>
+        <div className="flex flex-col gap-2 rounded-xl border bg-[var(--surface)] p-3">
+          <span className="flex items-center gap-2 text-sm font-medium"><FileSpreadsheet className="size-4" />No file to hand? Start from a sample shop</span>
+          <div className="flex flex-wrap gap-2">{SHOPS.map((shop) => <Button key={shop.id} variant="outline" size="sm" className="press rounded-full bg-background" onClick={() => use(s.build(shop.csv))}>{shop.label}</Button>)}</div>
+        </div>
         <div className="flex flex-wrap justify-center gap-2">
           {others.map(([name, text]) => <Button key={name} variant="ghost" size="sm" onClick={() => use(s.build(text))}>{name} sample</Button>)}
         </div>

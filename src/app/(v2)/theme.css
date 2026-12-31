@@ -1,7 +1,8 @@
 /* Darkmatter theme from tweakcn (Apache-2.0), https://github.com/jnsahaj/tweakcn. Components: shadcn/ui (MIT). */
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/hanken-grotesk";
 @source "../../ui";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
@@ -14,42 +15,61 @@
  --radius-sm:calc(var(--radius) * .6); --radius-md:calc(var(--radius) * .8); --radius-lg:var(--radius); --radius-xl:calc(var(--radius) * 1.4);
  --font-sans:var(--font); --font-mono:var(--font-figures); --shadow-xs:var(--sh); --shadow-sm:var(--sh); --shadow:var(--sh);
 }
-@layer base { *{ border-color:var(--border); } body{ margin:0; background:var(--background); color:var(--foreground); font-family:var(--font); } button{cursor:pointer} h1,h2,h3{ color:#f2f1f3; text-wrap:balance; letter-spacing:-0.015em } p{ text-wrap:pretty } }
+@layer base { *{ border-color:var(--border); } body{ margin:0; background:var(--background); color:var(--foreground); font-family:var(--font); } button{cursor:pointer} h1,h2,h3{ color:#111111; text-wrap:balance; letter-spacing:-0.02em } p{ text-wrap:pretty } }
 :root{
-  --background:#121113;
-  --foreground:#c1c1c1;
-  --card:#18171a;
-  --card-foreground:#c1c1c1;
-  --popover:#121113;
-  --popover-foreground:#c1c1c1;
-  --primary:#e78a53;
-  --primary-foreground:#121113;
-  --secondary:#5f8787;
-  --secondary-foreground:#121113;
-  --muted:#222222;
-  --muted-foreground:#8f8f8f;
-  --accent:#333333;
-  --accent-foreground:#c1c1c1;
-  --destructive:#5f8787;
-  --destructive-foreground:#121113;
-  --border:#222222;
-  --input:#222222;
-  --ring:#e78a53;
-  --chart-1:#5f8787;
-  --chart-2:#e78a53;
-  --chart-3:#fbcb97;
-  --chart-4:#888888;
-  --chart-5:#999999;
-  --sidebar:#121212;
-  --sidebar-foreground:#c1c1c1;
-  --sidebar-primary:#e78a53;
-  --sidebar-primary-foreground:#121113;
-  --sidebar-accent:#333333;
-  --sidebar-accent-foreground:#c1c1c1;
-  --sidebar-border:#222222;
-  --sidebar-ring:#e78a53;
+  /* values from DESIGN.md; keep the two in step */
+  --background:#ffffff; --foreground:#111111;
+  --card:#ffffff; --card-foreground:#111111;
+  --popover:#ffffff; --popover-foreground:#111111;
+  --primary:#111111; --primary-foreground:#ffffff;
+  --secondary:#faf8f3; --secondary-foreground:#111111;
+  --muted:#faf8f3; --muted-foreground:#5c5c5c;
+  --accent:#fff4d6; --accent-foreground:#111111;
+  --destructive:#b91c1c; --destructive-foreground:#ffffff;
+  --border:#e7e3da; --input:#e7e3da; --ring:#1d4ed8;
+  --chart-1:#ffb000; --chart-2:#111111; --chart-3:#15803d; --chart-4:#b91c1c; --chart-5:#5c5c5c;
+  --sidebar:#faf8f3; --sidebar-foreground:#111111; --sidebar-primary:#111111; --sidebar-primary-foreground:#ffffff;
+  --sidebar-accent:#fff4d6; --sidebar-accent-foreground:#111111; --sidebar-border:#e7e3da; --sidebar-ring:#1d4ed8;
+  --marigold:#ffb000; --surface:#faf8f3; --match:#15803d; --match-soft:#e9f7ee; --flag:#b91c1c; --flag-soft:#fdecec;
   --radius:0.75rem;
-  --font:'Geist Variable', system-ui, sans-serif;
-  --font-figures:'Geist Mono Variable', ui-monospace, monospace;
-  --sh:0px 1px 4px 0px color-mix(in srgb, #000000 5%, transparent);
-  }
+  --font:'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-figures:'JetBrains Mono Variable', ui-monospace, monospace;
+  --sh:0px 1px 2px 0px rgb(17 17 17 / 0.06);
+  /* motion tokens from DESIGN.md, named for the moment they serve */
+  --ease-productive:cubic-bezier(0.2,0,0.38,0.9); --ease-entrance:cubic-bezier(0,0,0.38,0.9); --ease-exit:cubic-bezier(0.2,0,1,0.9);
+  --ease-expressive:cubic-bezier(0,0,0.3,1); --ease-expressive-standard:cubic-bezier(0.4,0.14,0.3,1);
+  --motion-press:90ms var(--ease-productive); --motion-state-change:150ms var(--ease-productive);
+  --motion-surface-enter:240ms var(--ease-entrance); --motion-surface-exit:150ms var(--ease-exit);
+  --motion-file-accept:240ms var(--ease-expressive); --motion-finding-reveal:400ms var(--ease-expressive) 60ms;
+  --motion-figure-count:700ms; --motion-match-check:240ms var(--ease-expressive-standard);
+  --motion-flag-nudge:240ms var(--ease-productive); --motion-preview-swap:240ms var(--ease-productive);
+}
+
+/* Motion. Only transform and opacity move, so it stays smooth on cheap phones. */
+@keyframes rise { from { opacity:0; transform:translateY(12px) } to { opacity:1; transform:none } }
+@keyframes pop { from { opacity:0; transform:translateY(8px) scale(.98) } to { opacity:1; transform:none } }
+@keyframes fade { from { opacity:0 } to { opacity:1 } }
+@keyframes nudge { 0%,100% { transform:none } 30% { transform:translateX(-4px) } 65% { transform:translateX(3px) } }
+@keyframes draw { from { stroke-dashoffset:24 } to { stroke-dashoffset:0 } }
+@keyframes grow { from { transform:scaleY(0) } to { transform:scaleY(1) } }
+@keyframes drift { from { transform:translateX(0) } to { transform:translateX(-50%) } }
+.press { transition:transform var(--motion-press), background-color var(--motion-state-change), border-color var(--motion-state-change), box-shadow var(--motion-state-change) }
+.press:active { transform:scale(.98) }
+.reveal { animation:rise var(--motion-finding-reveal) both }
+.surface-enter { animation:pop var(--motion-surface-enter) both }
+.swap { animation:fade var(--motion-preview-swap) both }
+.flag-nudge { animation:nudge var(--motion-flag-nudge) 1 }
+.tick path { stroke-dasharray:24; animation:draw var(--motion-match-check) both }
+.bar-grow { transform-origin:bottom; animation:grow var(--motion-finding-reveal) both }
+.marquee { animation:drift 40s linear infinite }
+.marquee:hover { animation-play-state:paused }
+.fig { font-family:var(--font-figures); font-variant-numeric:tabular-nums }
+/* sections reveal once as they come into view; js adds .seen */
+[data-reveal] { opacity:0; transform:translateY(12px); transition:opacity var(--motion-finding-reveal), transform var(--motion-finding-reveal) }
+[data-reveal].seen { opacity:1; transform:none }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:1ms !important; animation-iteration-count:1 !important; transition-duration:100ms !important; scroll-behavior:auto !important }
+  .press:active { transform:none }
+  [data-reveal] { transform:none }
+  .marquee { animation:none }
+}

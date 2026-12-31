@@ -52,7 +52,7 @@ export default function Editor({ s, restart }) {
           )}
           {s.status.text && !exporting && <p role="status" className={"text-center text-sm " + (s.status.error ? "text-destructive" : "text-muted-foreground")}>{s.status.text}</p>}
           {s.freeLeft === 0 && !exporting && <p role="alert" className="text-center text-sm">You've made your {FREE_EXPORTS} free videos this month. More open on the 1st, or <a href="/pricing" className="underline">see Pricing</a> to have us make them.</p>}
-          {unknown.length > 0 && <p role="alert" className="text-sm text-destructive">The script has a figure that is not in your data. Fix it to export.</p>}
+          {unknown.length > 0 && <p role="alert" className="flag-nudge rounded-md bg-[var(--flag-soft)] px-3 py-2 text-sm text-[var(--flag)]">The script has a figure that is not in your file. Fix it to download.</p>}
           <ol className="flex w-full max-w-xl gap-2 overflow-x-auto p-1">
             {story && s.scenes.map((scene, i) => {
               const from = adLength(s.scenes.slice(0, i));

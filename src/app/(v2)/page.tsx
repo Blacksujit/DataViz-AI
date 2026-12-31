@@ -1,4 +1,4 @@
-import Landing from "../../components/app/Landing.jsx";
+import Landing from "../../components/site/Landing.jsx";
 
 export default function Page() {
   return <Landing />;

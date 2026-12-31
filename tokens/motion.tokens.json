@@ -1,0 +1,416 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "motion": {
+    "$type": "transition",
+    "press": {
+      "$value": {
+        "duration": {
+          "value": 90,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.2,
+          0.0,
+          0.38,
+          0.9
+        ]
+      }
+    },
+    "state-change": {
+      "$value": {
+        "duration": {
+          "value": 150,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.2,
+          0.0,
+          0.38,
+          0.9
+        ]
+      }
+    },
+    "surface-enter": {
+      "$value": {
+        "duration": {
+          "value": 240,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.0,
+          0.0,
+          0.38,
+          0.9
+        ]
+      }
+    },
+    "surface-exit": {
+      "$value": {
+        "duration": {
+          "value": 150,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.2,
+          0.0,
+          1.0,
+          0.9
+        ]
+      }
+    },
+    "file-accept": {
+      "$value": {
+        "duration": {
+          "value": 240,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.0,
+          0.0,
+          0.3,
+          1.0
+        ]
+      }
+    },
+    "finding-reveal": {
+      "$value": {
+        "duration": {
+          "value": 400,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 60,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.0,
+          0.0,
+          0.3,
+          1.0
+        ]
+      }
+    },
+    "figure-count": {
+      "$value": {
+        "duration": {
+          "value": 700,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 120,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.0,
+          0.0,
+          0.3,
+          1.0
+        ]
+      }
+    },
+    "match-check": {
+      "$value": {
+        "duration": {
+          "value": 240,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.4,
+          0.14,
+          0.3,
+          1.0
+        ]
+      }
+    },
+    "flag-nudge": {
+      "$value": {
+        "duration": {
+          "value": 240,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.2,
+          0.0,
+          0.38,
+          0.9
+        ]
+      }
+    },
+    "preview-swap": {
+      "$value": {
+        "duration": {
+          "value": 240,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.2,
+          0.0,
+          0.38,
+          0.9
+        ]
+      }
+    },
+    "hero-loop": {
+      "$value": {
+        "duration": {
+          "value": 4000,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.4,
+          0.14,
+          0.3,
+          1.0
+        ]
+      }
+    }
+  },
+  "motion-reduced": {
+    "$type": "transition",
+    "press": {
+      "$value": {
+        "duration": {
+          "value": 90,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "state-change": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "surface-enter": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "surface-exit": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "file-accept": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "finding-reveal": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "figure-count": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "match-check": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "flag-nudge": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "preview-swap": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    },
+    "hero-loop": {
+      "$value": {
+        "duration": {
+          "value": 100,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "$description": "prefers-reduced-motion: opacity only"
+    }
+  }
+}
