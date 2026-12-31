@@ -287,7 +287,7 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
   } else if (scene.type === "fact-rising") {
     kicker(ctx, "Rising star", head, u, accent);
     lines(ctx, C, [[f.rising.label, true]], head, 8.5 * u, t, accent);
-    write(ctx, `${f.rising.growth}× in a year`, head.x, head.y + 13 * u, 4.6 * u, { color: C.soft, weight: 700, max: head.w });
+    write(ctx, `${f.rising.growth}× its ${mn(f, 0).slice(0, 3)} to ${mn(f, 2).slice(0, 3)} sales`, head.x, head.y + 13 * u, 4.6 * u, { color: C.soft, weight: 700, max: head.w });
     race(ctx, C, f, { ...v, y: v.y + 4 * u, h: v.h - 4 * u }, u, t, accent);
   } else if (scene.type === "fact-streak") {
     kicker(ctx, "Above your average", head, u, accent);
