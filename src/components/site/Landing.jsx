@@ -56,10 +56,10 @@ function Hero() {
   const vertical = format.id === "9:16";
   return (
     <section className="relative overflow-hidden">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 md:grid-cols-[1.05fr_1fr] md:pb-24 md:pt-16">
-        <div className="reveal flex flex-col items-start gap-6">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-8 md:grid-cols-[1.1fr_1fr] md:pb-16 md:pt-10">
+        <div className="reveal flex flex-col items-start gap-5">
           <span className="rounded-full bg-[var(--accent)] px-3 py-1 text-sm font-medium">For shops, cafés and online sellers</span>
-          <h1 className="text-[2.6rem] font-bold leading-[1.04] tracking-[-0.035em] sm:text-6xl">Your sales file, turned into a Reel your customers stop for.</h1>
+          <h1 className="text-[2.5rem] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[3.4rem]">Your sales file, turned into a Reel your customers stop for.</h1>
           <p className="max-w-xl text-lg text-muted-foreground">Drop in last month's sales. You get a 20-second video with your best story, a voice-over and music, ready for Instagram and WhatsApp Status. Every figure in it comes from your rows.</p>
           <div className="w-full max-w-xl"><DropZone /></div>
           <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -74,14 +74,14 @@ function Hero() {
           </ul>
         </div>
 
-        <div className="relative flex min-h-[560px] items-center justify-center md:min-h-[640px]">
+        <div className="relative flex min-h-[520px] items-center justify-center md:min-h-[560px]">
           {/* the next sample waits behind, tilted, so the stack reads as more than one shop */}
           {vertical && (
-            <div aria-hidden className="absolute left-[4%] top-[12%] hidden w-[220px] -rotate-6 rounded-[32px] bg-[#111] p-2 shadow-xl sm:block">
+            <div aria-hidden className="absolute left-[2%] top-[14%] hidden w-[190px] -rotate-6 rounded-[32px] bg-[#111] p-2 shadow-xl sm:block">
               <AdCanvas key={next.id} shop={next} playing={false} width={360} height={640} className="block w-full rounded-[26px]" />
             </div>
           )}
-          <div className={"relative z-10 bg-[#111] p-2 shadow-[0_30px_60px_-20px_rgb(17_17_17/0.45)] transition-[width] duration-300 " + (vertical ? "w-[290px] rounded-[38px] sm:w-[310px]" : format.id === "1:1" ? "w-[380px] max-w-full rounded-3xl" : "w-[460px] max-w-full rounded-3xl")}>
+          <div className={"relative z-10 bg-[#111] p-2 shadow-[0_30px_60px_-20px_rgb(17_17_17/0.45)] transition-[width] duration-300 " + (vertical ? "w-[260px] rounded-[36px] lg:w-[272px]" : format.id === "1:1" ? "w-[360px] max-w-full rounded-3xl" : "w-[460px] max-w-full rounded-3xl")}>
             <AdCanvas key={shop.id + format.id} shop={shop} width={format.w} height={format.h} className={"swap block h-auto w-full " + (vertical ? "rounded-[30px]" : "rounded-2xl")} />
           </div>
           <div key={shop.id} className="surface-enter absolute bottom-6 left-0 z-20 flex items-center gap-3 rounded-2xl border bg-background/95 px-4 py-3 shadow-lg backdrop-blur sm:left-2">
@@ -223,7 +223,9 @@ function FigureCheck() {
               ? <p className="mt-3 flex items-center gap-2 text-sm font-medium text-[var(--match)]"><svg viewBox="0 0 24 24" className="tick size-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Matches your file. Ready to download.</p>
               : <p className="mt-3 text-sm text-[var(--flag)]"><b className="fig">{typed || "That figure"}</b> is not in your file. <button type="button" className="press font-semibold underline underline-offset-2" onClick={() => { setTyped(real); setTries((n) => n + 1); }}>Use {real}</button></p>}
           </div>
-          <button type="button" disabled={!ok} className="press mt-4 w-full rounded-lg bg-[#111] py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-[#d9d5cc] disabled:text-[#5c5c5c]">Download video</button>
+          {ok
+            ? <a href="/studio" className="press mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#111] py-3 text-sm font-semibold text-white hover:bg-black">Try it with your own file<ArrowRight className="size-4" /></a>
+            : <button type="button" disabled className="mt-4 w-full cursor-not-allowed rounded-lg bg-[#d9d5cc] py-3 text-sm font-semibold text-[#5c5c5c]">Download video</button>}
         </div>
       </div>
     </section>
