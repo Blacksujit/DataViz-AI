@@ -2,7 +2,7 @@
 // festival, the top seller, the rising star, the streak, the milestone and the end card.
 // Each fact has its own picture, so two files with different facts get different videos. Every figure drawn here
 // comes from the season facts; nothing is typed in.
-import { mn, shortFigure, WEEKDAYS } from "./season.js";
+import { mn, shortFigure, weekSpan, WEEKDAYS } from "./season.js";
 import { fmt } from "./story.js";
 import { box, caption, clamp, ease, font, layout, wrap, write } from "./season-render.js";
 import { DARK, LIGHT, LEDGER, BLUEPRINT, readable, lifted, span, pop } from "./season-kinetic.js";
@@ -246,6 +246,21 @@ function receipt(ctx, C, f, v, u, t, accent) {
   }
 }
 
+// Every whole week of the year as a thin bar; the best one rises last and lights up.
+function weekStrip(ctx, C, f, v, u, t, accent) {
+  const { weeks, index } = f.bestWeek, max = Math.max(...weeks) || 1, slot = v.w / weeks.length, base = v.y + v.h - 5 * u;
+  weeks.forEach((val, i) => {
+    const hot = i === index, grow = ease(span(t, 0.3 + (i / weeks.length) * 0.9, 0.5));
+    const h = (val / max) * (v.h - 8 * u) * (hot ? ease(span(t, 1.5, 0.6)) : grow);
+    ctx.globalAlpha = hot ? 1 : 0.55;
+    box(ctx, v.x + i * slot + slot * 0.15, base - h, Math.max(1, slot * 0.7), h, Math.min(slot * 0.3, u), hot ? accent : C.bar);
+  });
+  ctx.globalAlpha = 1;
+  // the year's first and last month under the strip, as on a timeline
+  write(ctx, mn(f, 0).slice(0, 3), v.x, base + 4.2 * u, 3 * u, { color: C.off, weight: 700 });
+  write(ctx, mn(f, 11).slice(0, 3), v.x + v.w, base + 4.2 * u, 3 * u, { color: C.off, weight: 700, align: "right" });
+}
+
 // The signature: the end card says where every number came from.
 function stamp(ctx, C, f, v, u, t, accent) {
   const p = ease(span(t, 0.9, 0.6));
@@ -351,6 +366,11 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
     kicker(ctx, f.milestone.first ? "A first" : "This year", head, u, accent);
     lines(ctx, C, [[f.milestone.first ? "Your first" : "You passed"], [f.milestone.first ? `${f.milestone.label} year` : f.milestone.label, true]], head, 8.5 * u, t, accent);
     climb(ctx, C, f, { ...v, y: v.y + 8 * u, h: v.h - 8 * u }, u, t, accent);
+  } else if (scene.type === "fact-best-week") {
+    kicker(ctx, "Your best week", head, u, accent);
+    lines(ctx, C, [[weekSpan(f), true]], head, 7.5 * u, t, accent);
+    write(ctx, `${shortFigure(f.bestWeek.value, f.unit)} · ${f.bestWeek.multiple}× a normal week`, head.x, head.y + 13 * u, 4.4 * u, { color: C.soft, weight: 700, max: head.w });
+    weekStrip(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
   } else if (scene.type === "fact-daily") {
     kicker(ctx, f.daily.label ? `${f.daily.label}, every day` : "Every day", head, u, accent);
     big(`${Math.max(1, Math.round(f.daily.value * ease(span(t, 0.4, 2))))}`, head.y + 6 * u, accent);

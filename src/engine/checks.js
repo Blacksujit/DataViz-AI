@@ -73,6 +73,7 @@ const required = (scene, f) => ({
   "fact-streak": f.streak ? [`${f.streak.length} months`] : [],
   "fact-milestone": f.milestone ? [f.milestone.label] : [],
   "fact-daily": f.daily ? [`${f.daily.value}`] : [],
+  "fact-best-week": f.bestWeek ? [shortFigure(f.bestWeek.value, f.unit)] : [],
   "fact-order": f.order ? [shortFigure(f.order.value, f.unit)] : [],
 })[scene] ?? [];
 

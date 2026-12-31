@@ -26,6 +26,7 @@ export function sceneCues(scene) {
   if (scene.type === "fact-yoy" || scene.type === "fact-weekday") return [["whoosh", 0], ...run("tick", 0.8, 12, 0.1), ["pop", 2.1]];
   if (scene.type === "fact-best-day") return [["whoosh", 0], ...run("brick", 0.3, 10, 0.08), ["boom", 2.05]];
   if (scene.type === "fact-two-peaks") return [["whoosh", 0], ["boom", 1.6], ["boom", 2.0]];
+  if (scene.type === "fact-best-week") return [["whoosh", 0], ...run("tick", 0.3, 12, 0.08), ["boom", 1.7]];
   if (scene.type === "fact-daily") return [["whoosh", 0], ...run("tick", 0.4, 16, 0.12)];
   if (scene.type === "fact-order") return [["whoosh", 0], ...run("brick", 0.3, 10, 0.14), ["pop", 1.9]];
   if (scene.type === "fact-top-seller") return [["whoosh", 0], ...run("tick", 0.5, 12, 0.2)];
