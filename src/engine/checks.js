@@ -72,6 +72,8 @@ const required = (scene, f) => ({
   "fact-rising": f.rising ? [f.rising.label, `${f.rising.growth}`] : [],
   "fact-streak": f.streak ? [`${f.streak.length} months`] : [],
   "fact-milestone": f.milestone ? [f.milestone.label] : [],
+  "fact-daily": f.daily ? [`${f.daily.value}`] : [],
+  "fact-order": f.order ? [shortFigure(f.order.value, f.unit)] : [],
 })[scene] ?? [];
 
 // draw(ctx, t) is one scene. series: values the scene must chart truthfully, if it charts them.
