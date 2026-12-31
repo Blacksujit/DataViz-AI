@@ -101,7 +101,7 @@ function Facts() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: SANS, fontSize: 30 * u }}>
               <b>{shop.label}</b><span style={{ fontSize: 22 * u, color: T.soft, border: `1.5px solid ${T.rule}`, borderRadius: 99, padding: `${4 * u}px ${14 * u}px` }}>{shop.real ? "public sample data" : "made-up sample"}</span>
             </div>
-            <div style={{ fontFamily: SANS, fontSize: 32 * u, lineHeight: 1.3, color: T.ink }}>{shop.main}</div>
+            <div style={{ fontFamily: SANS, fontSize: (v ? 32 : 36) * u, lineHeight: 1.3, color: T.ink }}>{shop.main}</div>
             <div style={{ display: "flex", gap: 10 * u, flexWrap: "wrap" }}>
               {shop.extra.map((type, k) => <span key={type} style={{ fontFamily: SANS, fontWeight: 700, fontSize: 22 * u, background: T.marigoldSoft, borderRadius: 99, padding: `${6 * u}px ${16 * u}px`, opacity: rise(frame, 50 + i * 22 + k * 8) }}>{NAMES[type] ?? type}</span>)}
             </div>
@@ -116,7 +116,7 @@ function Facts() {
 function Ads() {
   const frame = useCurrentFrame(); const { v, u } = useV();
   const picks = shops.filter((s) => s.id !== "toys"), t = frame / FPS;
-  const height = (v ? 620 : 700) * u;
+  const height = (v ? 620 : 760) * u;
   return (
     <AbsoluteFill style={{ background: T.surface, alignItems: "center", justifyContent: "center", gap: 46 * u, padding: 60 * u }}>
       <In frame={frame} at={0}><H size={(v ? 76 : 80) * u} style={{ textAlign: "center" }}>Each video is built from its own file.</H></In>
@@ -139,7 +139,7 @@ function Check() {
   return (
     <AbsoluteFill style={{ background: T.bg, justifyContent: "center", padding: v ? 80 * u : 160 * u, gap: 44 * u }}>
       <In frame={frame} at={0} style={{ display: "flex", alignItems: "center", gap: 24 * u }}><Tick size={86 * u} /><H size={(v ? 80 : 88) * u}>Every number from your {n(f.rows)} rows.</H></In>
-      <In frame={frame} at={16} style={{ borderLeft: `8px solid ${flagged ? T.flag : T.marigold}`, paddingLeft: 32 * u, fontFamily: SANS, fontSize: 44 * u, lineHeight: 1.5 }}>
+      <In frame={frame} at={16} style={{ borderLeft: `8px solid ${flagged ? T.flag : T.marigold}`, paddingLeft: 32 * u, fontFamily: SANS, fontSize: (v ? 46 : 56) * u, lineHeight: 1.5 }}>
         {mn(f, f.peak)} brought in <span style={{ fontFamily: MONO, fontWeight: 700 }}>{shortFigure(f.value, f.unit)}</span>, that's{" "}
         <span style={{ fontFamily: MONO, fontWeight: 700, color: flagged ? T.flag : T.ink, background: flagged ? T.flagSoft : "transparent", opacity: typed, padding: "0 .2em", borderRadius: 6 }}>4.5×</span> a normal month.
       </In>
