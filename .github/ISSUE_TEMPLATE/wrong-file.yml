@@ -1,0 +1,39 @@
+name: A file was read wrongly
+description: Your sales file gave a wrong figure, no story, or an error
+labels: ["bug", "file reading"]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste real customer data. Replace names and figures with made-up ones that still show the problem."
+  - type: textarea
+    id: columns
+    attributes:
+      label: Column names and three made-up rows
+      description: Copy the header row exactly, then three rows with invented values in the same format.
+      placeholder: |
+        Invoice Date,Item,Qty,Net Amount
+        03/11/2025,Kaju katli 500g,2,"1,240.00"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: The wrong figure, the error message, or what the studio said.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where the file came from
+      options: [Excel, Google Sheets, Tally, Vyapar, Zoho, Shopify, POS or billing app, Other]
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Android, Safari on iPhone 13
