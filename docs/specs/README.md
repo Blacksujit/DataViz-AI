@@ -26,5 +26,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [019 Trends, saved videos, offline](019-trends-and-saved.md) | Built; real phones untested |
 | [020 Smaller models on the phone](020-on-device.md) | Plan; phone voice download built |
 | [021 Pricing and the free export cap](021-pricing-and-free-cap.md) | Built; prices untested with buyers |
+| [022 Identity, interface and launch](022-identity-and-interface.md) | Draft; direction to be picked |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
