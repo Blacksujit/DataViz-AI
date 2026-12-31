@@ -212,6 +212,40 @@ function climb(ctx, C, f, v, u, t, accent) {
   write(ctx, f.milestone.label, v.x, lineY - 2 * u, 3.6 * u, { color: C.text, weight: 700, max: v.w * 0.3 });
 }
 
+// A day as 24 hour marks around a circle that fill in, under the count that ticks up.
+function clockface(ctx, C, f, v, u, t, accent) {
+  const r = Math.min(v.w, v.h) * 0.4, cx = v.x + v.w / 2, cy = v.y + v.h / 2, p = ease(span(t, 0.4, 2));
+  for (let i = 0; i < 24; i++) {
+    const a = -Math.PI / 2 + (i / 24) * Math.PI * 2, lit = i / 24 < p;
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, s = (lit ? 2.2 : 1.6) * u;
+    ctx.globalAlpha = lit ? 1 : 0.4;
+    box(ctx, x - s, y - s, 2 * s, 2 * s, s, lit ? accent : C.bar);
+  }
+  ctx.globalAlpha = 1;
+  write(ctx, "a day", cx, cy + 2 * u, 5 * u, { align: "center", color: C.soft, weight: 700 });
+}
+
+// A receipt that prints out, ending on the order's total.
+function receipt(ctx, C, f, v, u, t, accent) {
+  const wR = Math.min(v.w * 0.7, 48 * u), x = v.x + (v.w - wR) / 2, full = v.h * 0.92;
+  const h = full * ease(span(t, 0.3, 1.1));
+  box(ctx, x, v.y, wR, h, 1.2 * u, C.light ? "#ffffff" : "#f4f1ea");
+  const ink = "#1a1a1a", rowsN = 6, gap = full / (rowsN + 3);
+  for (let i = 0; i < rowsN; i++) {
+    const y = v.y + gap * (i + 1);
+    if (y + gap > v.y + h) break;
+    ctx.globalAlpha = 0.25;
+    box(ctx, x + 4 * u, y, wR * (0.35 + ((i * 37) % 30) / 100), 1.6 * u, 0.8 * u, ink);
+    box(ctx, x + wR - 4 * u - wR * 0.18, y, wR * 0.18, 1.6 * u, 0.8 * u, ink);
+    ctx.globalAlpha = 1;
+  }
+  if (t > 1.4) {
+    const y = v.y + gap * (rowsN + 1.6);
+    write(ctx, "TOTAL", x + 4 * u, y, 3.4 * u, { color: ink, weight: 800 });
+    write(ctx, shortFigure(f.order.value, f.unit), x + wR - 4 * u, y, 4.4 * u, { color: ink, align: "right", max: wR * 0.6 });
+  }
+}
+
 // The signature: the end card says where every number came from.
 function stamp(ctx, C, f, v, u, t, accent) {
   const p = ease(span(t, 0.9, 0.6));
@@ -237,7 +271,26 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
   const v = wide ? viz : { ...viz, h: viz.h - low };
   const big = (text, y = head.y + 6 * u, color = C.text) => write(ctx, text, head.x, y, 16 * u, { max: head.w, color });
 
-  if (scene.type === "fact-hook") {
+  if (scene.type === "hook-total") {
+    kicker(ctx, brand.name ? `${brand.name} · ${f.period ?? f.year}` : `${f.period ?? f.year}`, head, u, accent);
+    const shown = f.total * ease(span(t, 0.3, 1.8));
+    big(shortFigure(t > 2.1 ? f.total : Math.round(shown), f.unit), head.y + 6 * u, accent);
+    lines(ctx, C, [["in sales. Here is"], ["what was inside it.", true]], { ...head, y: head.y + 15 * u }, 5.2 * u, t, accent, 1.2);
+    spark(ctx, C, f, { ...v, y: v.y + 10 * u, h: v.h - 14 * u }, u, t, accent);
+  } else if (scene.type === "hook-question") {
+    kicker(ctx, brand.name ? `${brand.name} · ${f.period ?? f.year}` : `Your ${f.period ?? f.year} sales`, head, u, accent);
+    const q = { peak: [["Which month"], ["paid for", true], ["your year?", true]], "two-peaks": [["When does your"], ["shop make", true], ["its money?", true]],
+      steady: [["Does your shop"], ["have a big", true], ["month?", true]], days: [["Which days"], ["carry", true], ["your shop?", true]] }[f.shape ?? "peak"];
+    lines(ctx, C, q, head, 9 * u, t, accent);
+    // a big question mark where there is room under the words; the year's line where there is not
+    if (w === h) spark(ctx, C, f, { ...v, y: v.y + 10 * u, h: v.h - 10 * u }, u, t, accent);
+    else {
+      const p = ease(span(t, 1.4, 1));
+      ctx.globalAlpha = p;
+      write(ctx, "?", v.x + v.w / 2, v.y + v.h * 0.7, 40 * u * (0.8 + 0.2 * p), { align: "center", color: accent });
+      ctx.globalAlpha = 1;
+    }
+  } else if (scene.type === "fact-hook") {
     kicker(ctx, brand.name ? `${brand.name} · ${f.period ?? f.year}` : `Your ${f.period ?? f.year} sales`, head, u, accent);
     const words = { steady: [["Steady"], ["all year.", true]], days: [["Your year,"], ["day by day.", true]] }[f.shape] ?? [["Two big"], ["seasons.", true]];
     lines(ctx, C, words, head, 10 * u, t, accent);
@@ -298,6 +351,16 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
     kicker(ctx, f.milestone.first ? "A first" : "This year", head, u, accent);
     lines(ctx, C, [[f.milestone.first ? "Your first" : "You passed"], [f.milestone.first ? `${f.milestone.label} year` : f.milestone.label, true]], head, 8.5 * u, t, accent);
     climb(ctx, C, f, { ...v, y: v.y + 8 * u, h: v.h - 8 * u }, u, t, accent);
+  } else if (scene.type === "fact-daily") {
+    kicker(ctx, f.daily.label ? `${f.daily.label}, every day` : "Every day", head, u, accent);
+    big(`${Math.max(1, Math.round(f.daily.value * ease(span(t, 0.4, 2))))}`, head.y + 6 * u, accent);
+    write(ctx, "sold a day, on average", head.x, head.y + 15 * u, 4.6 * u, { color: C.soft, weight: 700, max: head.w });
+    clockface(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
+  } else if (scene.type === "fact-order") {
+    kicker(ctx, "Biggest single order", head, u, accent);
+    big(shortFigure(f.order.value, f.unit));
+    write(ctx, `${f.order.multiple}× a typical order`, head.x, head.y + 15 * u, 4.6 * u, { color: accent, weight: 700, max: head.w });
+    receipt(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
   } else {
     kicker(ctx, "What to do", head, u, accent);
     const words = f.shape === "days" ? [["Plan for your"], ["busiest days.", true]]

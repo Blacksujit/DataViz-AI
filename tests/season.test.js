@@ -35,7 +35,8 @@ test("builds four narrated scenes from a CSV", () => {
   const csv = [header, ...rows(data)].map((r) => r.join(",")).join("\n");
   const scenes = planAd(buildStory(csv), {});
   // 2004 is 34% up on 2003, so the year-on-year fact comes first, then the leading category; the end card closes it
-  assert.deepEqual(scenes.map((s) => s.type), ["season-hook", "season-peak", "fact-yoy", "fact-top-seller", "fact-action"]);
+  assert.deepEqual(scenes.map((s) => s.type).slice(1), ["season-peak", "fact-yoy", "fact-top-seller", "fact-action"]);
+  assert.match(scenes[0].type, /^(season-hook|hook-total|hook-question)$/);
   assert.match(scenes[1].voice, /November brought in 1\.09M.*more than three times/);
 });
 test("every figure in the written script comes from the data; typed ones that do not are flagged", () => {

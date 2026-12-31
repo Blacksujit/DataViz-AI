@@ -84,7 +84,7 @@ test("every phase 2 scene, in every style and shape, passes the scene checks", (
         let at = 0;
         for (const scene of list) {
           const start = at; at += scene.seconds;
-          if (!scene.type.startsWith("fact-")) continue;
+          if (!scene.type.startsWith("fact-") && !scene.type.startsWith("hook-")) continue;
           const draw = (ctx, t) => { ctx.canvas = { width: w, height: h }; drawAd(ctx, story, list, "aurora", { color: "#ffb000", style }, start + t); };
           const failures = checkScene(draw, { w, h, seconds: scene.seconds, facts: f, scene: scene.type }).filter((x) => x.rule !== "shape_hidden");
           assert.deepEqual(failures, [], `${style} ${w}x${h} ${scene.type}`);

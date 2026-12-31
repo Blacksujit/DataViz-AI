@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { buildStory } from "../src/engine/story.js";
 import { planAd, drawAd, SEASON_STYLES } from "../src/engine/ad.js";
 import { checkScene } from "../src/engine/checks.js";
-import { seasonScript, unknownFigures } from "../src/engine/season.js";
+import { factCandidates, seasonScript, unknownFigures } from "../src/engine/season.js";
 
 const NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const months = (values, { year = 2025, start = 1 } = {}) => ["Date,Sales,Product", ...values.flatMap((v, i) => {
@@ -32,7 +32,7 @@ test("day-first dates with Rs. and lakh amounts find the October peak", () => {
   assert.deepEqual([f.peak, f.value], [9, 345000]);
 });
 test("two big months tell a two-season story", () => {
-  assert.deepEqual(types(months([100, 100, 400, 100, 100, 100, 100, 100, 100, 410, 100, 100])).slice(0, 2), ["fact-hook", "fact-two-peaks"]);
+  assert.equal(types(months([100, 100, 400, 100, 100, 100, 100, 100, 100, 410, 100, 100]))[1], "fact-two-peaks");
 });
 test("a flat year is told as steady, never as a fall", () => {
   const t = types(months([100, 102, 98, 101, 99, 103, 100, 97, 102, 100, 101, 99]));
@@ -57,7 +57,9 @@ test("a month of days keeps every day and leads with the spike", () => {
 });
 test("two years of data add the year-on-year fact", () => {
   const year = [100, 110, 90, 120, 105, 100, 130, 140, 120, 300, 620, 180];
-  assert.ok(types(months([...year, ...year.map((v) => v * 1.2)])).includes("fact-yoy"));
+  const f = buildStory(months([...year, ...year.map((v) => v * 1.2)])).season;
+  assert.equal(f.change, 20);
+  assert.ok(factCandidates(f).some(([type]) => type === "fact-yoy"));
 });
 test("different shapes of year get different videos", () => {
   const files = [
@@ -77,7 +79,7 @@ test("every new scene, in every style and shape, passes the scene checks and say
       let at = 0;
       for (const scene of scenes) {
         const start = at; at += scene.seconds;
-        if (!scene.type.startsWith("fact-")) continue;
+        if (!scene.type.startsWith("fact-") && !scene.type.startsWith("hook-")) continue;
         const draw = (ctx, t) => { ctx.canvas = { width: w, height: h }; drawAd(ctx, story, scenes, "aurora", { color: "#ffb000", style }, start + t); };
         const failures = checkScene(draw, { w, h, seconds: scene.seconds, facts: story.season, scene: scene.type }).filter((f) => f.rule !== "shape_hidden");
         assert.deepEqual(failures, [], `${style} ${w}x${h} ${scene.type}`);
