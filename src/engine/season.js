@@ -126,6 +126,24 @@ function window12(totals) {
 
 const median = (list) => { const s = [...list].sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
 
+// Months with no rows inside a file that would otherwise cover a year, e.g. ["March 2025"]. Saying which months are
+// missing beats guessing them. Empty when nothing is missing or the file is not a dated sales export.
+export function missingMonths(rawHeader, rawBody) {
+  let read;
+  try { read = readDated(rawHeader, rawBody); } catch { return []; }
+  if (!read) return [];
+  const keys = new Set();
+  for (const r of read.body) { const when = monthOf(r[read.dateCol], read.dayFirst); if (when && number(r[read.amountCol]) !== null) keys.add(when[0] * 12 + when[1]); }
+  const sorted = [...keys].sort((a, b) => a - b);
+  if (sorted.length < 8 || sorted.at(-1) - sorted[0] < 11) return [];
+  const totals = new Map(sorted.map((k) => [k, 1]));
+  if (window12(totals) !== null) return [];
+  // the latest twelve months that the file spans
+  const from = sorted.at(-1) - 11;
+  const gaps = Array.from({ length: 12 }, (_, i) => from + i).filter((k) => !keys.has(k));
+  return gaps.length && gaps.length <= 4 ? gaps.map((k) => `${MONTHS[k % 12]} ${Math.floor(k / 12)}`) : [];
+}
+
 export function seasonFacts(rawHeader, rawBody) {
   // 12 monthly totals from an Excel summary are enough
   if (rawBody.length < 12) return null;

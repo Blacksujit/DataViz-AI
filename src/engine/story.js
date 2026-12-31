@@ -1,5 +1,5 @@
 // Story engine: turns text or CSV into facts and scenes. Every number is computed here.
-import { seasonFacts, monthOf, dayOf, MONTHS } from "./season.js";
+import { seasonFacts, missingMonths, monthOf, dayOf, MONTHS } from "./season.js";
 import { trendStory } from "./trends.js";
 const TIME = /^(q[1-4]\b.*|(19|20)\d{2}([-/]\d{1,2}([-/]\d{1,2})?)?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(\s*\d{2,4})?$/i;
 
@@ -210,6 +210,7 @@ export function parseInput(text) {
   if (start > 0 && rows.length - start >= 3 && rows.slice(start).every((r) => r.length === rows[start].length)) rows = rows.slice(start);
   const looksTabular = rows.length >= 3 && rows[0].length >= 2 && rows.every((r) => r.length === rows[0].length);
   const data = looksTabular ? parseTable(rows) : parseChange(source) ?? parseNamed(source) ?? parseSentence(source);
+  if (looksTabular) Object.defineProperty(data, "table", { value: [rows[0], rows.slice(1)], enumerable: false });
   if (data.items.length < 2) throw new Error("Need at least two values. Try a CSV, or “60% phones and 40% laptops”.");
   return data;
 }
@@ -278,7 +279,10 @@ export function buildStory(text) {
   const cut = hidden ? `Showing ${time ? "latest" : "top"} ${shown.length} of ${items.length}` : "";
   const note = [data.summary, cut].filter(Boolean).join(". ");
   title = title.charAt(0).toUpperCase() + title.slice(1);
+  // a year with holes gets no sales-year story; say which months are missing instead of guessing them
+  const missing = data.season || !data.table ? [] : missingMonths(...data.table);
   return { items: shown, unit, name, chart, title, takeaway, note, highlight: data.highlight ?? shown.indexOf(top), duration: 8, ...(data.season && { season: data.season }),
+    ...(missing.length && { missing }),
     ...(data.pattern && { pattern: data.pattern, voice: data.voice }) };
 }
 

@@ -66,13 +66,17 @@ export default function Findings({ s, next, back }) {
                 {f.category && <Card><CardHeader><CardDescription>{f.category.top} share</CardDescription><CardTitle className="fig text-3xl">{f.category.share}%</CardTitle></CardHeader></Card>}
               </div>
               <FactCards s={s} f={f} />
+              {f.returns && <p className="text-sm text-muted-foreground">Returns of {shortFigure(f.returns, f.unit)} are counted on their own and kept out of the monthly totals.</p>}
               <p className="flex items-center gap-2 text-sm text-muted-foreground"><svg viewBox="0 0 24 24" className="tick size-4 text-[var(--match)]" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Every figure matches your file: worked out from {f.rows.toLocaleString("en-IN")} rows, on this device.</p>
             </>
           ) : (
+            <>
+            {story.missing?.length > 0 && <p className="flag-nudge rounded-md bg-[var(--flag-soft)] px-3 py-2 text-sm text-[var(--flag)]">Your file has no rows for {story.missing.join(", ")}. Add {story.missing.length > 1 ? "those months" : "that month"} to get the full sales-year story.</p>}
             <Card>
               <CardHeader><CardTitle>{story.takeaway}</CardTitle><CardDescription>{story.pattern ? story.note : `${story.items.length} values, shown as a ${story.chart} chart`}</CardDescription></CardHeader>
               <CardContent><ul className="space-y-1 text-sm">{story.items.slice(-12).map((d, i) => <li key={i} className="flex justify-between gap-3 border-b py-1"><span className="truncate">{d.label}</span><span className="font-mono tabular-nums">{d.value.toLocaleString("en")}</span></li>)}</ul></CardContent>
             </Card>
+            </>
           )}
         </div>
         <Card className="self-start">

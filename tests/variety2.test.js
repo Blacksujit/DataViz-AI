@@ -93,3 +93,10 @@ test("every phase 2 scene, in every style and shape, passes the scene checks", (
     }
   }
 });
+test("a year with missing months says which months are missing", () => {
+  const rows = ["Date,Sales"];
+  for (let m = 0; m < 12; m++) if (m !== 2 && m !== 6) rows.push(`2025-${String(m + 1).padStart(2, "0")}-10,${m === 10 ? 900 : 200}`);
+  const story = buildStory(rows.join("\n"));
+  assert.equal(story.season, undefined);
+  assert.deepEqual(story.missing, ["March 2025", "July 2025"]);
+});
