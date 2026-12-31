@@ -30,7 +30,7 @@
   --chart-1:#ffb000; --chart-2:#111111; --chart-3:#15803d; --chart-4:#b91c1c; --chart-5:#5c5c5c;
   --sidebar:#faf8f3; --sidebar-foreground:#111111; --sidebar-primary:#111111; --sidebar-primary-foreground:#ffffff;
   --sidebar-accent:#fff4d6; --sidebar-accent-foreground:#111111; --sidebar-border:#e7e3da; --sidebar-ring:#1d4ed8;
-  --marigold:#ffb000; --surface:#faf8f3; --match:#15803d; --match-soft:#e9f7ee; --flag:#b91c1c; --flag-soft:#fdecec;
+  --marigold:#ffb000; --marigold-soft:#fff4d6; --surface:#faf8f3; --match:#15803d; --match-soft:#e9f7ee; --flag:#b91c1c; --flag-soft:#fdecec;
   --radius:0.75rem;
   --font:'Hanken Grotesk Variable', system-ui, sans-serif;
   --font-figures:'JetBrains Mono Variable', ui-monospace, monospace;

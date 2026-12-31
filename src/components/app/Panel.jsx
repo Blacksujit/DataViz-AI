@@ -13,7 +13,7 @@ import Variants from "../studio/Variants.jsx";
 import Styles from "./Styles.jsx";
 import { adLength } from "../../engine/ad.js";
 
-const BEATS = { "fact-hook": "Opening", "fact-two-peaks": "Two seasons", "fact-steady": "Steady year", "fact-yoy": "Year on year", "fact-best-day": "Best day", "fact-weekday": "Busiest weekday", "fact-action": "What to do", "season-hook": "Opening", "season-peak": "Peak month", "season-share": "Leader", "season-action": "What to do" };
+const BEATS = { "fact-top-seller": "Top seller", "fact-festival": "Festival", "fact-rising": "Rising star", "fact-streak": "Streak", "fact-milestone": "Milestone", "fact-hook": "Opening", "fact-two-peaks": "Two seasons", "fact-steady": "Steady year", "fact-yoy": "Year on year", "fact-best-day": "Best day", "fact-weekday": "Busiest weekday", "fact-action": "What to do", "season-hook": "Opening", "season-peak": "Peak month", "season-share": "Leader", "season-action": "What to do" };
 
 const Field = ({ label, children }) => <label className="grid gap-2 text-sm font-medium">{label}{children}</label>;
 const Pick = ({ label, value, onChange, options, disabled }) => (
@@ -41,7 +41,7 @@ function Script({ s }) {
       </>
     );
   }
-  return Object.entries(seasonScript(story.season, script.lines)).map(([type, line]) => {
+  return Object.entries(seasonScript(story.season, script.lines, s.facts)).map(([type, line]) => {
     const unknown = unknownFigures(line, story.season);
     const longer = draft.longer?.[type] ?? 0;
     const at = s.scenes.findIndex((scene) => scene.type === type);

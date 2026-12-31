@@ -1,6 +1,7 @@
 // Scores a canvas scene without rendering pixels: the scene draws on a recorder, and the rules read what it drew.
 // The same result is a pass/fail gate for the studio and a reward for a model that writes drawing code.
-import { MONTHS, shortFigure, unknownFigures } from "./season.js";
+import { mn, shortFigure, unknownFigures } from "./season.js";
+import { fmt } from "./story.js";
 
 const INK = "#0b0d16";
 
@@ -62,9 +63,15 @@ function chartsValues(boxes, values) {
 
 // What each scene type has to tell the viewer.
 const required = (scene, f) => ({
-  "season-peak": [shortFigure(f.value, f.unit), MONTHS[f.peak]],
+  "season-peak": [shortFigure(f.value, f.unit), mn(f, f.peak)],
   "season-share": f.category ? [`${f.category.share}%`, f.category.top] : [],
-  "season-action": [MONTHS[(f.peak + 11) % 12]],
+  "season-action": [mn(f, f.peak - 1)],
+  "fact-action": [`every number from your ${fmt(f.rows)} rows`, ...(f.shape === "peak" || f.shape === "two-peaks" ? [mn(f, f.peak - 1)] : [])],
+  "fact-top-seller": f.category ? [f.category.top, `${f.category.share}`] : [],
+  "fact-festival": f.festival ? [f.festival.name, mn(f, f.festival.month)] : [],
+  "fact-rising": f.rising ? [f.rising.label, `${f.rising.growth}`] : [],
+  "fact-streak": f.streak ? [`${f.streak.length} months`] : [],
+  "fact-milestone": f.milestone ? [f.milestone.label] : [],
 })[scene] ?? [];
 
 // draw(ctx, t) is one scene. series: values the scene must chart truthfully, if it charts them.

@@ -1,7 +1,9 @@
-// Scenes for the facts of spec 023: two seasons, a steady year, year on year, the best day and the best weekday.
+// Scenes for the facts of spec 023: two seasons, a steady year, year on year, the best day, the best weekday, the
+// festival, the top seller, the rising star, the streak, the milestone and the end card.
 // Each fact has its own picture, so two files with different facts get different videos. Every figure drawn here
 // comes from the season facts; nothing is typed in.
 import { mn, shortFigure, WEEKDAYS } from "./season.js";
+import { fmt } from "./story.js";
 import { box, caption, clamp, ease, font, layout, wrap, write } from "./season-render.js";
 import { DARK, LIGHT, LEDGER, BLUEPRINT, readable, lifted, span, pop } from "./season-kinetic.js";
 
@@ -134,6 +136,98 @@ function ring(ctx, C, f, v, u, t, accent) {
   write(ctx, WEEKDAYS[f.weekday.day].slice(0, 3).toUpperCase(), cx, cy + 2 * u, 7 * u, { align: "center", color: C.text });
 }
 
+// 100 squares, one for each rupee (or dollar) of sales; the leader's share lights up in order.
+function unitGrid(ctx, C, f, v, u, t, accent) {
+  const side = Math.min(v.w, v.h), cell = side / 10, gap = cell * 0.14;
+  const x0 = v.x + (v.w - side) / 2, y0 = v.y + (v.h - side) / 2;
+  for (let i = 0; i < 100; i++) {
+    const hot = i < f.category.share;
+    const p = hot ? ease(span(t, 0.5 + i * 0.025, 0.25)) : 1;
+    const col = i % 10, row = Math.floor(i / 10);
+    ctx.globalAlpha = hot ? 1 : 0.35;
+    box(ctx, x0 + col * cell + gap / 2, y0 + row * cell + gap / 2, cell - gap, cell - gap, cell * 0.2, hot && p > 0.5 ? accent : C.bar);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// The month that held the festival, with the festival's days ringed and the shop's own days shaded.
+function festivalGrid(ctx, C, f, v, u, t, accent) {
+  const { length, first, marks, values } = f.festival, rows = Math.ceil((first + length) / 7);
+  const cell = Math.min(v.w / 7, v.h / (rows + 0.6)) * 0.9, gap = cell * 0.12;
+  const x0 = v.x + (v.w - 7 * cell) / 2, y0 = v.y + cell * 0.6;
+  const max = values ? Math.max(...values) || 1 : 1;
+  ["S", "M", "T", "W", "T", "F", "S"].forEach((d, i) => write(ctx, d, x0 + i * cell + cell / 2, y0 - gap * 2, 3 * u, { align: "center", color: C.off, weight: 700 }));
+  for (let i = 0; i < length; i++) {
+    const pos = first + i, cx = x0 + (pos % 7) * cell, cy = y0 + Math.floor(pos / 7) * cell;
+    const hot = marks.includes(i + 1), p = ease(span(t, 0.3 + i * 0.025, 0.4));
+    const lit = hot && t > 1.6;
+    ctx.globalAlpha = p * (lit ? 1 : values ? 0.2 + 0.6 * (values[i] / max) : 0.35);
+    box(ctx, cx + gap / 2, cy + gap / 2, cell - gap, cell - gap, cell * 0.18, lit ? accent : C.bar);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// The four biggest items as bars that run from their first three months to their last three, and reorder.
+function race(ctx, C, f, v, u, t, accent) {
+  const p = ease(span(t, 0.8, 2.2));
+  const rows = f.rising.race.map((r) => ({ ...r, now: r.first + (r.last - r.first) * p }));
+  const max = Math.max(...rows.flatMap((r) => [r.first, r.last])) || 1;
+  const order = [...rows].sort((a, b) => b.now - a.now);
+  const slot = v.h / 4, label = 3.6 * u;
+  rows.forEach((r) => {
+    const rank = order.indexOf(r), y = v.y + rank * slot;
+    const hot = r.label === f.rising.label;
+    const wBar = Math.max(2 * u, (r.now / max) * v.w * 0.98);
+    box(ctx, v.x, y + label * 1.5, wBar, slot - label * 2.6, 1.2 * u, hot ? accent : C.bar);
+    write(ctx, r.label, v.x, y + label * 1.05, label, { color: hot ? accent : C.soft, weight: 700, max: v.w });
+  });
+}
+
+// The twelve months as dots; the run above the average fills in one after another.
+function dots(ctx, C, f, v, u, t, accent) {
+  const { from, length } = f.streak, cols = v.w > v.h * 1.5 ? 12 : 6, rowsN = 12 / cols;
+  const cell = Math.min(v.w / cols, v.h / (rowsN * 1.7)), r = cell * 0.36;
+  const x0 = v.x + (v.w - cols * cell) / 2, y0 = v.y + (v.h - rowsN * cell * 1.7) / 2;
+  for (let i = 0; i < 12; i++) {
+    const cx = x0 + (i % cols) * cell + cell / 2, cy = y0 + Math.floor(i / cols) * cell * 1.7 + cell / 2;
+    const run = i >= from && i < from + length, p = run ? pop(span(t, 0.8 + (i - from) * 0.18, 0.4)) : 1;
+    ctx.globalAlpha = run ? 1 : 0.4;
+    const s = r * (run ? 0.6 + 0.4 * clamp(p) : 0.8);
+    box(ctx, cx - s, cy - s, 2 * s, 2 * s, s, run && p > 0.3 ? accent : C.bar);
+    ctx.globalAlpha = 1;
+    write(ctx, mn(f, i).slice(0, 1), cx, cy + r + 4.4 * u, 3 * u, { align: "center", color: run ? accent : C.off, weight: 700 });
+  }
+}
+
+// A column that climbs to the year's total and passes the round figure's line.
+function climb(ctx, C, f, v, u, t, accent) {
+  const top = Math.max(f.total, f.milestone.value) * 1.12, base = v.y + v.h;
+  const lineY = base - (f.milestone.value / top) * v.h;
+  const colW = Math.min(v.w * 0.34, 30 * u), x = v.x + (v.w - colW) / 2;
+  const h = (f.total / top) * v.h * ease(span(t, 0.4, 1.8));
+  box(ctx, x, base - h, colW, h, 1.5 * u, base - h <= lineY ? accent : C.bar);
+  ctx.globalAlpha = 0.9;
+  box(ctx, v.x, lineY - 0.3 * u, v.w, 0.6 * u, 0, C.text);
+  ctx.globalAlpha = 1;
+  write(ctx, f.milestone.label, v.x, lineY - 2 * u, 3.6 * u, { color: C.text, weight: 700, max: v.w * 0.3 });
+}
+
+// The signature: the end card says where every number came from.
+function stamp(ctx, C, f, v, u, t, accent) {
+  const p = ease(span(t, 0.9, 0.6));
+  if (p <= 0) return;
+  const text = `Every number from your ${fmt(f.rows)} rows`;
+  ctx.globalAlpha = p;
+  const size = 3.8 * u, d = 9 * u, y = v.y + v.h / 2;
+  box(ctx, v.x, y - d / 2, d, d, d / 2, accent);
+  ctx.strokeStyle = C.onAccent;
+  ctx.lineWidth = 1.1 * u;
+  ctx.beginPath(); ctx.moveTo(v.x + d * 0.28, y); ctx.lineTo(v.x + d * 0.45, y + d * 0.17); ctx.lineTo(v.x + d * 0.74, y - d * 0.18); ctx.stroke();
+  ctx.font = font(size);
+  for (const [i, row] of wrap(ctx, text, v.w - d - 3 * u).entries()) write(ctx, row, v.x + d + 3 * u, y + size * 0.35 + i * size * 1.15, size, { color: C.text, max: v.w - d - 3 * u });
+  ctx.globalAlpha = 1;
+}
+
 export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) {
   const C = PALETTES[style] ?? DARK;
   const accent = C.light ? readable(raw, C.sky) : style === "blueprint" ? lifted(raw, C.sky) : raw;
@@ -180,9 +274,36 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
     big(`${WEEKDAYS[f.weekday.day]}s`);
     write(ctx, `${Math.round(f.weekday.share * ease(span(t, 0.8, 1.2)))}% of all sales`, head.x, head.y + 15 * u, 5 * u, { color: accent, max: head.w });
     ring(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
+  } else if (scene.type === "fact-top-seller") {
+    kicker(ctx, "Top seller", head, u, accent);
+    lines(ctx, C, [[f.category.top, true]], head, 8.5 * u, t, accent);
+    write(ctx, `${Math.round(f.category.share * ease(span(t, 0.5, 2.5)))} of every 100 in sales`, head.x, head.y + 13 * u, 4.6 * u, { color: C.soft, weight: 700, max: head.w });
+    unitGrid(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
+  } else if (scene.type === "fact-festival") {
+    kicker(ctx, `${mn(f, f.festival.month)} ${f.years ? f.years[f.festival.month] : f.year}`, head, u, accent);
+    lines(ctx, C, [[f.festival.name, true], ["month"]], head, 9 * u, t, accent);
+    if (f.festival.multiple) write(ctx, `${f.festival.multiple}× a normal week`, head.x, head.y + 21 * u, 4.6 * u, { color: C.soft, weight: 700, max: head.w });
+    festivalGrid(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
+  } else if (scene.type === "fact-rising") {
+    kicker(ctx, "Rising star", head, u, accent);
+    lines(ctx, C, [[f.rising.label, true]], head, 8.5 * u, t, accent);
+    write(ctx, `${f.rising.growth}× in a year`, head.x, head.y + 13 * u, 4.6 * u, { color: C.soft, weight: 700, max: head.w });
+    race(ctx, C, f, { ...v, y: v.y + 4 * u, h: v.h - 4 * u }, u, t, accent);
+  } else if (scene.type === "fact-streak") {
+    kicker(ctx, "Above your average", head, u, accent);
+    big(`${Math.max(1, Math.round(f.streak.length * ease(span(t, 0.8, 1.4))))} months`);
+    write(ctx, `in a row, from ${mn(f, f.streak.from).slice(0, 3)}`, head.x, head.y + 15 * u, 4.6 * u, { color: accent, weight: 700, max: head.w });
+    dots(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
+  } else if (scene.type === "fact-milestone") {
+    kicker(ctx, f.milestone.first ? "A first" : "This year", head, u, accent);
+    lines(ctx, C, [[f.milestone.first ? "Your first" : "You passed"], [f.milestone.first ? `${f.milestone.label} year` : f.milestone.label, true]], head, 8.5 * u, t, accent);
+    climb(ctx, C, f, { ...v, y: v.y + 8 * u, h: v.h - 8 * u }, u, t, accent);
   } else {
     kicker(ctx, "What to do", head, u, accent);
-    const end = lines(ctx, C, f.shape === "days" ? [["Plan for your"], ["busiest days.", true]] : [["Keep the"], ["steady months", true], ["coming."]], head, 9 * u, t, accent);
+    const words = f.shape === "days" ? [["Plan for your"], ["busiest days.", true]]
+      : f.shape === "steady" ? [["Keep the"], ["steady months", true], ["coming."]]
+      : [["Be ready"], [`by ${mn(f, f.peak - 1)}.`, true]];
+    const end = lines(ctx, C, words, head, 9 * u, t, accent);
     const cta = brand.cta?.trim() || "See what your own file says";
     ctx.font = font(4.2 * u);
     const width = Math.min(head.w, ctx.measureText(cta).width + 8 * u);
@@ -195,6 +316,7 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
       const s = Math.min((22 * u) / brand.logo.width, (9 * u) / brand.logo.height);
       ctx.drawImage(brand.logo, head.x, head.y - 24 * u, brand.logo.width * s, brand.logo.height * s);
     }
+    stamp(ctx, C, f, wide ? v : { ...v, y: v.y + v.h * 0.35, h: v.h * 0.4 }, u, t, accent);
   }
   if (brand.captions) caption(ctx, scene.voice, t, scene.spokenFor ?? scene.seconds - 0.6, w, h, u);
 }
