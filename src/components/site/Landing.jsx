@@ -133,7 +133,7 @@ function Examples() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {SHOPS.map((s, i) => <Example key={s.id} shop={s} i={i} playing={hover === s.id} onPlay={(on) => setHover(on ? s.id : null)} />)}
         </div>
-        <p className="mt-6 text-xs text-muted-foreground">The sweet shop, café and boutique are sample shops with made-up figures. The toy shop video uses the public sample sales file that ships with the studio.</p>
+        <p className="mt-6 text-xs text-muted-foreground">Each file gets the story its numbers support: one big month, two seasons, its best days or a steady year. The sweet shop, café and boutique are sample shops with made-up figures; the toy shop uses the public sample sales file that ships with the studio.</p>
       </div>
     </section>
   );
@@ -151,7 +151,7 @@ function Example({ shop, i, playing, onPlay }) {
       </div>
       <div>
         <p className="font-semibold">{shop.label} <span className="font-normal text-muted-foreground">· {shop.name}</span></p>
-        <p className="text-sm text-muted-foreground">{d.month} was <span className="fig font-semibold text-foreground">{d.multiple}×</span> an average month{d.top ? `, led by ${d.top}` : ""}</p>
+        <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">{d.line}</span>{d.extra ? `, ${d.extra}` : ""}</p>
       </div>
     </a>
   );

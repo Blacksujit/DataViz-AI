@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildStory } from "../../engine/story.js";
 import { planAd, adLength, drawAd } from "../../engine/ad.js";
+import { mn } from "../../engine/season.js";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // story, scenes and the figures we show beside the video, from the shop's own rows
@@ -13,9 +13,16 @@ export function useShop(shop) {
     const story = buildStory(shop.csv);
     const scenes = planAd(story, {});
     const s = story.season;
-    let peakAt = 0;
-    for (const sc of scenes) { if (sc.type === "season-peak") break; peakAt += sc.seconds; }
-    return { story, scenes, length: adLength(scenes), still: peakAt + 3.2, value: s.value, month: MONTHS[s.peak], year: s.year, multiple: s.multiple, rows: s.rows, top: s.category?.top, share: s.category?.share };
+    // the still frame is the main fact, the second scene, whatever kind it is
+    const still = scenes[0].seconds + Math.min(3.2, scenes[1].seconds - 0.5);
+    const month = mn(s, s.peak);
+    // one line about what this file's video says, in the gallery under each video
+    const line = s.shape === "two-peaks" ? `${month} and ${mn(s, s.second.index)} carried the year`
+      : s.shape === "days" && s.bestDay ? `Best day ${s.bestDay.day} ${mn(s, s.bestDay.month).slice(0, 3)}: ${s.bestDay.multiple}× a normal day`
+      : s.shape === "steady" ? "Steady all year" : `${month} was ${s.multiple}× an average month`;
+    const extra = s.change ? `${s.change > 0 ? "up" : "down"} ${Math.abs(s.change)}% on the year before`
+      : s.weekday ? `${["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"][s.weekday.day]} bring ${s.weekday.share}%` : s.category ? `led by ${s.category.top}` : "";
+    return { story, scenes, length: adLength(scenes), still, value: s.value, month, year: s.year, multiple: s.multiple, rows: s.rows, top: s.category?.top, share: s.category?.share, line, extra, shape: s.shape };
   }, [shop]);
 }
 
