@@ -8,6 +8,8 @@ export const LIGHT = { light: true, sky: "#ffffff", edge: "#eef0f6", grid: "#3b4
 export const LEDGER = { sky: "#f4f9ef", edge: "#e3efdc", grid: "#2f7d4f", text: "#12261a", cell: "#d5e6cf", off: "#4f6b57", soft: "#3f5c49", bar: "#86b596", empty: "#d5e6cf", step1: "#bcd9bf", step2: "#86b596", outline: "#12261a", onAccent: "#ffffff", onStep: "#12261a", light: true, ruled: 0.16 };
 // A drawing office sheet: deep blue with a white grid.
 export const BLUEPRINT = { sky: "#14509e", edge: "#0a2c61", grid: "#ffffff", text: "#ffffff", cell: "#1b5296", off: "#a9c4ea", soft: "#d3e2f7", bar: "#6f9bd8", empty: "#1b5296", step1: "#2d66ac", step2: "#4a82c6", outline: "#ffffff", onAccent: INK, onStep: "#ffffff", ruled: 0.14 };
+// Festive: deep sindoor red with marigold, and a toran of marigold flowers along the top, for festival-season ads.
+export const FESTIVE = { sky: "#6e1118", edge: "#2a0507", grid: "#ffb000", text: "#fff4e0", cell: "#4d0b11", off: "#e7b39c", soft: "#f4d3c1", bar: "#c75a3f", empty: "#4d0b11", step1: "#8f2b22", step2: "#b6452f", outline: "#fff4e0", onAccent: INK, onStep: "#fff4e0", ruled: 0.05, garland: true };
 let C = DARK; // set at the start of each frame
 
 // Contrast between two #rrggbb colours, as WCAG defines it.
@@ -60,6 +62,18 @@ export function backdrop(ctx, w, h, u, t, accent, heat) {
   glow.addColorStop(1, accent + "00");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
+  if (C.garland) garland(ctx, w, u, t);
+}
+
+// A toran: marigold flowers on a string that swings a little, kept in the top three percent of the frame, clear of text.
+export function garland(ctx, w, u, t) {
+  const n = Math.max(12, Math.round(w / (5 * u))), sway = Math.sin(t * 1.6) * 0.25 * u;
+  for (let i = 0; i <= n; i++) {
+    const x = (i / n) * w, sag = Math.sin((i / n) * Math.PI * 4) ** 2 * 0.9 * u;
+    const r = (i % 2 ? 0.8 : 1.05) * u, y = 1.2 * u + sag + sway;
+    ctx.fillStyle = i % 3 === 2 ? "#ff6a00" : "#ffb000";
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
 }
 
 export function kicker(ctx, text, head, u, t, accent) {
@@ -185,7 +199,7 @@ function stairs(ctx, f, v, u, t, accent, at) {
 export function drawSeason(ctx, f, scene, t, { accent: chosen, brand, w, h, palette = DARK }) {
   C = palette;
   // a dark sheet needs a light accent, a light sheet a dark one
-  const accent = C.light ? readable(chosen, C.edge) : C === BLUEPRINT ? lifted(chosen, C.sky) : chosen;
+  const accent = C.light ? readable(chosen, C.edge) : C === BLUEPRINT || C === FESTIVE ? lifted(chosen, C.sky) : chosen;
   const { u, head, viz } = layout(w, h);
   const spoken = scene.spokenFor ?? scene.seconds - 0.6, at = beats(scene.voice, spoken);
   const wide = w > h, low = w === h ? 7 * u : 0;
@@ -241,4 +255,4 @@ const sheet = (palette) => (ctx, f, scene, t, options) => {
   try { drawSeason(ctx, f, scene, t, { ...options, palette }); }
   finally { C = DARK; }
 };
-export const drawDaylight = sheet(LIGHT), drawLedger = sheet(LEDGER), drawBlueprint = sheet(BLUEPRINT);
+export const drawDaylight = sheet(LIGHT), drawLedger = sheet(LEDGER), drawBlueprint = sheet(BLUEPRINT), drawFestive = sheet(FESTIVE);

@@ -100,3 +100,18 @@ test("the best-week scene passes the scene checks in every style and shape", () 
     }
   }
 });
+test("the festive style draws every scene of the toy, sweet, café and boutique videos and passes the scene checks", async () => {
+  const { SHOPS } = await import("../src/components/site/shops.js");
+  for (const shop of SHOPS) {
+    const story = buildStory(shop.csv), f = story.season, list = planAd(story, {});
+    for (const [w, h] of [[540, 960], [720, 720], [960, 540], [1080, 1350]]) {
+      let at = 0;
+      for (const scene of list) {
+        const start = at; at += scene.seconds;
+        const draw = (ctx, t) => { ctx.canvas = { width: w, height: h }; drawAd(ctx, story, list, "aurora", { color: shop.color, style: "festive", name: shop.name }, start + t); };
+        const failures = checkScene(draw, { w, h, seconds: scene.seconds, facts: f, scene: scene.type }).filter((x) => x.rule !== "shape_hidden");
+        assert.deepEqual(failures, [], `${shop.id} ${w}x${h} ${scene.type}`);
+      }
+    }
+  }
+});
