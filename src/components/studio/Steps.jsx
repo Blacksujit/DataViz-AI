@@ -52,7 +52,7 @@ function Findings({ f }) {
   );
 }
 
-const BEATS = { "fact-hook": "Opening", "fact-two-peaks": "Two seasons", "fact-steady": "Steady year", "fact-yoy": "Year on year", "fact-best-day": "Best day", "fact-weekday": "Busiest weekday", "fact-action": "What to do", "season-hook": "Opening", "season-peak": "Peak month", "season-share": "Leader", "season-action": "What to do" };
+const BEATS = { "fact-top-seller": "Top seller", "fact-festival": "Festival", "fact-rising": "Rising star", "fact-streak": "Streak", "fact-milestone": "Milestone", "fact-hook": "Opening", "fact-two-peaks": "Two seasons", "fact-steady": "Steady year", "fact-yoy": "Year on year", "fact-best-day": "Best day", "fact-weekday": "Busiest weekday", "fact-action": "What to do", "season-hook": "Opening", "season-peak": "Peak month", "season-share": "Leader", "season-action": "What to do" };
 
 export function StoryStep({ s, next }) {
   const { story, script, setScript, draft, set, busy } = s;

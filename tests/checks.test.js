@@ -2,16 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { checkScene, score } from "../src/engine/checks.js";
 import { drawSeason } from "../src/engine/season-render.js";
+import { drawFact } from "../src/engine/fact-render.js";
 import { planSeason } from "../src/engine/season.js";
 import { FORMATS } from "../src/engine/render.js";
 
 const months = [317, 311, 206, 206, 273, 287, 327, 462, 321, 553, 1089, 373].map((v) => v * 1000);
-const facts = { year: 2004, months, before: months.map((v) => v * 0.9), peak: 10, value: 1089000, unit: "", multiple: 3.2, repeats: true,
+const facts = { year: 2004, rows: 2823, shape: "peak", months, before: months.map((v) => v * 0.9), peak: 10, value: 1089000, unit: "", multiple: 3.2, repeats: true,
   category: { name: "PRODUCTLINE", top: "Classic Cars", share: 39, items: [] } };
 const brand = { name: "Toy shop", accent: "#ffb020", captions: true };
 
 const check = (scene, [w, h], extra) => checkScene(
-  (ctx, t) => { drawSeason(ctx, facts, scene, t, { accent: brand.accent, brand, w, h }); extra?.(ctx, w, h); },
+  (ctx, t) => { (scene.type.startsWith("fact-") ? drawFact : drawSeason)(ctx, facts, scene, t, { accent: brand.accent, brand, w, h }); extra?.(ctx, w, h); },
   { w, h, seconds: scene.seconds, facts, scene: scene.type, series: scene.type === "season-peak" ? months : undefined });
 
 for (const [format, size] of Object.entries(FORMATS)) {

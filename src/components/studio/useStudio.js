@@ -51,7 +51,11 @@ export function useStudio() {
   const sound = useRef(null);
   const stopper = useRef(null);
 
-  const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, color: draft.color, logo, backdrop, product, captions: draft.captions };
+  // the owner's choice of facts belongs to one file; a new file starts from the strongest facts again
+  const factsKey = story?.season ? `${story.season.rows}:${story.season.total}` : null;
+  const facts = draft.facts?.key === factsKey ? draft.facts.list : undefined;
+  const setFacts = (list) => set({ facts: { key: factsKey, list } });
+  const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, facts, color: draft.color, logo, backdrop, product, captions: draft.captions };
   const key = (scenes) => JSON.stringify([draft.voice, draft.pace, scenes.map((s) => s.voice)]);
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
@@ -215,7 +219,7 @@ export function useStudio() {
 
   return {
     cancelExport: () => stopper.current?.abort(),
-    freeLeft, result, clearResult: () => setResult(null), draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
+    freeLeft, result, clearResult: () => setResult(null), draft, set, facts, setFacts, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     logo, backdrop, clearBackdrop: () => setBackdrop(null),
     product, clearProduct: () => setProduct(null),
     setProductFile: async (file) => {
