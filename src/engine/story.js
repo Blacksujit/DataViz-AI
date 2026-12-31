@@ -1,5 +1,5 @@
 // Story engine: turns text or CSV into facts and scenes. Every number is computed here.
-import { seasonFacts } from "./season.js";
+import { seasonFacts, monthOf, dayOf, MONTHS } from "./season.js";
 import { trendStory } from "./trends.js";
 const TIME = /^(q[1-4]\b.*|(19|20)\d{2}([-/]\d{1,2}([-/]\d{1,2})?)?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(\s*\d{2,4})?$/i;
 
@@ -170,7 +170,9 @@ function parseTable(rows) {
   // a dated sales export with a standout month gets the sales-year story, unless it is only the end of a steady climb
   const season = seasonFacts(header, body);
   const trend = trendStory(header, body);
-  if (season && !(trend?.pattern === "growth" && season.peak === 11)) {
+  // a steady climb or fall is the trend's story, not a peak at one end of the year
+  const end = trend && ((trend.pattern === "growth" && season?.peak === 11) || (trend.pattern === "fall" && season?.peak <= 1));
+  if (season && !end) {
     const items = season.category?.items ?? season.months.map((value, i) => ({ label: String(i + 1), value }));
     const summary = `${readable(season.name)} from ${season.rows.toLocaleString("en")} dated rows`;
     return { items, unit: season.unit, name: readable(season.name), time: !season.category, summary, season };
@@ -224,12 +226,28 @@ export const fmt = (v, unit = "") => {
   return money ? sign + unit + digits : sign + digits + unit;
 };
 
+function readableDates(items) {
+  const labels = items.map((d) => String(d.label));
+  const dayFirst = labels.some((l) => +(l.match(/^(\d{1,2})[-/.]\d{1,2}[-/.]\d{2,4}/)?.[1] ?? 0) > 12);
+  const parsed = labels.map((l) => { const m = monthOf(l, dayFirst); return m && { m, d: dayOf(l, dayFirst) }; });
+  if (!parsed.every(Boolean)) return items;
+  const byDay = new Set(parsed.map((p) => p.d)).size > 1;
+  const oneYear = new Set(parsed.map((p) => p.m[0])).size === 1;
+  return items.map((it, i) => {
+    const { m: [y, mo], d } = parsed[i], short = MONTHS[mo].slice(0, 3);
+    return { ...it, label: byDay && d ? `${d} ${short}${oneYear ? "" : ` ${y}`}` : `${short}${oneYear ? "" : ` ${y}`}` };
+  });
+}
+
 export function buildStory(text) {
   const data = parseInput(text);
   const { unit, name, time } = data;
   let items = data.items;
   if (!time) items = [...items].sort((a, b) => b.value - a.value);
-  const hidden = Math.max(0, items.length - (time ? 24 : 8));
+  // dates are shown as people say them: "23 Nov", "Oct 2025", never 15/10/2025
+  if (time) items = readableDates(items);
+  // a month of days fits, so a spike on any day of it stays in the chart
+  const hidden = Math.max(0, items.length - (time ? 31 : 8));
   const shown = time ? items.slice(hidden) : items.slice(0, items.length - hidden);
   const top = shown.reduce((a, b) => (b.value > a.value ? b : a));
   const low = shown.reduce((a, b) => (b.value < a.value ? b : a));
@@ -243,7 +261,11 @@ export function buildStory(text) {
     // a percentage change means nothing from zero or a negative start, so state the amount instead
     const by = unit === "%" ? `${fmt(Math.abs(diff))} points`
       : first.value > 0 && last.value >= 0 ? `${fmt(Math.round(Math.abs((diff / first.value) * 1000)) / 10)}%` : `by ${fmt(Math.abs(diff), unit)}`;
-    title = diff === 0 ? `${name} held at ${fmt(last.value, unit)}` : `${name} ${verb} ${by}`;
+    // one point far above the rest is the story, whatever the first and last points did
+    const typical = [...shown].map((d) => d.value).sort((a, b) => a - b)[Math.floor(shown.length / 2)];
+    const spike = shown.length >= 6 && typical > 0 && top.value >= 2 * typical && top !== last;
+    title = spike ? `${name} peaked at ${fmt(top.value, unit)} in ${top.label}`
+      : diff === 0 ? `${name} held at ${fmt(last.value, unit)}` : `${name} ${verb} ${by}`;
     takeaway = `Peak: ${fmt(top.value, unit)} in ${top.label}`;
     chart = "line";
   } else {

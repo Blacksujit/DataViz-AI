@@ -1,5 +1,5 @@
 // Canvas scenes for the sales-year story. Laid out from the frame size, so 9:16, 1:1 and 16:9 all work.
-import { MONTHS, shortFigure } from "./season.js";
+import { mn, yearAt, shortFigure } from "./season.js";
 
 export const clamp = (v) => Math.min(1, Math.max(0, v));
 export const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
@@ -72,7 +72,7 @@ function calendar(ctx, f, v, u, t, accent) {
       box(ctx, x, y, cw, ch, 2 * u, accent);
     }
     ctx.globalAlpha = p;
-    write(ctx, MONTHS[i].slice(0, 3).toUpperCase(), x + cw / 2, y + ch / 2 + 1.4 * u, 4 * u, { align: "center", color: lit > 0.5 ? INK : MUTED });
+    write(ctx, mn(f, i).slice(0, 3).toUpperCase(), x + cw / 2, y + ch / 2 + 1.4 * u, 4 * u, { align: "center", color: lit > 0.5 ? INK : MUTED });
   });
   ctx.globalAlpha = 1;
 }
@@ -95,11 +95,11 @@ function bars(ctx, f, v, u, t, accent) {
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
     }
-    write(ctx, MONTHS[i][0], x + slot / 2, base + 4.5 * u, 3.2 * u, { align: "center", color: i === f.peak ? accent : MUTED, weight: 600 });
+    write(ctx, mn(f, i)[0], x + slot / 2, base + 4.5 * u, 3.2 * u, { align: "center", color: i === f.peak ? accent : MUTED, weight: 600 });
   });
   if (f.before && f.repeats) {
     ctx.globalAlpha = ease((t - 3) / 0.8);
-    write(ctx, `dashed: ${f.year - 1}`, v.x, v.y, 3.2 * u, { color: BLUE, weight: 600 });
+    write(ctx, `dashed: ${f.start ? "the year before" : f.year - 1}`, v.x, v.y, 3.2 * u, { color: BLUE, weight: 600 });
     ctx.globalAlpha = 1;
   }
 }
@@ -118,7 +118,7 @@ function steps(ctx, f, v, u, t, accent, cta) {
     const y = v.y + i * (h + 2 * u), hot = i === 2;
     ctx.globalAlpha = p;
     box(ctx, v.x + (1 - p) * 6 * u, y, v.w, h, 2.5 * u, hot ? accent : CELL);
-    write(ctx, MONTHS[(f.peak + 10 + i) % 12], v.x + 4 * u, y + h / 2 + 1.8 * u, 5 * u, { color: hot ? INK : TEXT, max: v.w * 0.5 });
+    write(ctx, mn(f, (f.peak + 10 + i) % 12), v.x + 4 * u, y + h / 2 + 1.8 * u, 5 * u, { color: hot ? INK : TEXT, max: v.w * 0.5 });
     write(ctx, name, v.x + v.w - 4 * u, y + h / 2 + 1.4 * u, 3.8 * u, { align: "right", color: hot ? INK : MUTED, weight: 600 });
   });
   const pop = ease((t - 2) / 0.5);
@@ -169,11 +169,11 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
   const wide = w > h;
   const low = w === h ? 7 * u : 0; // square frames: keep charts above the caption
   if (scene.type === "season-hook") {
-    kicker(brand.name ? `${brand.name} · ${f.year}` : `Your ${f.year} sales`);
+    kicker(brand.name ? `${brand.name} · ${f.period ?? f.year}` : `Your ${f.period ?? f.year} sales`);
     title(ctx, [["One month"], ["carries it.", true]], head, 10 * u, t, accent);
     calendar(ctx, f, viz, u, t, accent);
   } else if (scene.type === "season-peak") {
-    kicker(`${MONTHS[f.peak]} ${f.year}`);
+    kicker(`${mn(f, f.peak)} ${yearAt(f, f.peak)}`);
     write(ctx, shortFigure(f.value * ease((t - 0.3) / 1.6), f.unit), head.x, head.y + 6 * u, 18 * u, { max: head.w });
     const p = ease((t - 1.8) / 0.6);
     ctx.globalAlpha = p;
@@ -191,8 +191,8 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h }) {
     const top = wide ? viz.y : viz.y + 6 * u;
     waffle(ctx, f, { ...viz, y: top, h: viz.h - (top - viz.y) - low }, u, t, accent);
   } else {
-    kicker(`Next ${MONTHS[f.peak]}`);
-    title(ctx, [["Be ready by"], [`${MONTHS[(f.peak + 11) % 12]}.`, true]], head, 9 * u, t, accent);
+    kicker(`Next ${mn(f, f.peak)}`);
+    title(ctx, [["Be ready by"], [`${mn(f, (f.peak + 11) % 12)}.`, true]], head, 9 * u, t, accent);
     steps(ctx, f, viz, u, t, accent, brand.cta?.trim() || "See your own peak month");
     if (brand.logo) {
       const s = Math.min((22 * u) / brand.logo.width, (9 * u) / brand.logo.height);

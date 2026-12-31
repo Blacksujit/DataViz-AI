@@ -2,6 +2,7 @@
 import { fmt, tween } from "./story.js";
 import { coverRect } from "./backdrop.js";
 import { planSeason } from "./season.js";
+import { drawFact } from "./fact-render.js";
 import { drawSeason as cinematic } from "./season-cinematic.js";
 import { drawSeason as kinetic, drawDaylight, drawLedger, drawBlueprint } from "./season-kinetic.js";
 import { drawSeason as classic } from "./season-render.js";
@@ -147,7 +148,8 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const unit = Math.min(w, h);
   const { scene, local, start } = sceneAt(scenes, t);
   if (story.season) {
-    (SEASON_STYLES[brand.style] ?? SEASON_STYLES.cinematic)[1](ctx, story.season, scene, local, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
+    if (scene.type.startsWith("fact-")) drawFact(ctx, story.season, scene, local, { accent, brand, w, h, style: brand.style ?? "cinematic" });
+    else (SEASON_STYLES[brand.style] ?? SEASON_STYLES.cinematic)[1](ctx, story.season, scene, local, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
     ctx.fillStyle = accent;
     ctx.fillRect(0, h - 8, w * Math.min(1, t / adLength(scenes)), 8);
     return;

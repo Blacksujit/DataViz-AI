@@ -22,5 +22,10 @@ export function sceneCues(scene) {
   if (scene.type === "season-hook") return [...run("tick", 0.55, 12, 0.05), ["boom", (at[1] ?? 2.4) + 0.35]];
   if (scene.type === "season-peak") return [["whoosh", 0], ...run("tick", 0.6, 14, 0.09), ["boom", 1.9], ["pop", at[1] ?? 2.5]];
   if (scene.type === "season-share") return [["whoosh", 0], ["whoosh", 0.4], ...run("tick", 1.45, 10, 0.09)];
+  if (scene.type === "fact-hook") return [...run("tick", 0.4, 10, 0.12), ["pop", (at[1] ?? 2) + 0.2]];
+  if (scene.type === "fact-yoy" || scene.type === "fact-weekday") return [["whoosh", 0], ...run("tick", 0.8, 12, 0.1), ["pop", 2.1]];
+  if (scene.type === "fact-best-day") return [["whoosh", 0], ...run("brick", 0.3, 10, 0.08), ["boom", 2.05]];
+  if (scene.type === "fact-two-peaks") return [["whoosh", 0], ["boom", 1.6], ["boom", 2.0]];
+  if (scene.type === "fact-steady") return [["whoosh", 0], ...run("tick", 0.9, 12, 0.08)];
   return [["whoosh", 0], ...[0, 1, 2].flatMap((c) => run("brick", 0.92 + c * 0.3, 6, 0.13)), ["boom", 2.2], ["pop", at[1] ?? 2.2]];
 }
