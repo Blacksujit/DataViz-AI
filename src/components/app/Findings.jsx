@@ -19,8 +19,9 @@ function FactCards({ s, f }) {
   const found = factCandidates(f).map(([type]) => type);
   if (!found.length) return null;
   const chosen = seasonBeats(f, s.facts).slice(2, -1);
-  const lines = seasonScript(f, {}, found.slice(0, 3));
-  const text = (type) => lines[type] ?? seasonScript(f, {}, [type])[type];
+  const lang = s.draft.lang;
+  const lines = seasonScript(f, {}, found.slice(0, 3), lang);
+  const text = (type) => lines[type] ?? seasonScript(f, {}, [type], lang)[type];
   const toggle = (type) => s.setFacts(chosen.includes(type) ? chosen.filter((t) => t !== type) : [...chosen, type].slice(-3));
   return (
     <Card className="reveal">

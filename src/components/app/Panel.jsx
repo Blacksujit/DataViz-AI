@@ -41,7 +41,13 @@ function Script({ s }) {
       </>
     );
   }
-  return Object.entries(seasonScript(story.season, script.lines, s.facts)).map(([type, line]) => {
+  const language = (
+    <div key="language" className="grid gap-1">
+      <Pick label="Script language" value={draft.lang ?? "en"} disabled={busy} onChange={(lang) => set(lang === "hi" ? { lang, captions: true } : { lang })} options={[["en", "English"], ["hi", "हिन्दी (Hindi)"]]} />
+      {draft.lang === "hi" && <p className="text-xs text-muted-foreground">Hindi script and captions, with every figure from your file. A Hindi voice isn't ready yet, so the video has captions and music only.</p>}
+    </div>
+  );
+  return [language, ...Object.entries(seasonScript(story.season, script.lines, s.facts, draft.lang)).map(([type, line]) => {
     const unknown = unknownFigures(line, story.season);
     const longer = draft.longer?.[type] ?? 0;
     const at = s.scenes.findIndex((scene) => scene.type === type);
@@ -56,7 +62,7 @@ function Script({ s }) {
           <Slider aria-label={`${BEATS[type]} extra seconds`} min={0} max={2} step={1} value={[longer]} disabled={busy} onValueChange={([v]) => set({ longer: { ...draft.longer, [type]: v } })} /></div>
       </div>
     );
-  });
+  })];
 }
 
 function Look({ s }) {
@@ -89,6 +95,7 @@ function Sound({ s }) {
   return (
     <>
       <Pick label="Voice" value={draft.voice} disabled={busy} onChange={(voice) => set({ voice })} options={[["af_heart", "Heart (female, US)"], ["am_michael", "Michael (male, US)"], ["bf_emma", "Emma (female, UK)"], ["af_bella", "Bella (female, US)"], ["am_fenrir", "Fenrir (male, US)"], ["", "No voice"]]} />
+      {draft.lang === "hi" && <p className="text-xs text-muted-foreground">Your script is in Hindi. A Hindi voice isn't ready yet, so this video has no voice-over.</p>}
       {draft.voice && <Pick label="Pace" value={String(draft.pace ?? 1)} disabled={busy} onChange={(pace) => set({ pace: Number(pace) })} options={[["0.9", "Calm"], ["1", "Normal"], ["1.12", "Brisk"]]} />}
       {draft.voice && <p className="text-xs text-muted-foreground">The first play downloads the voice once: about 330 MB with a graphics chip, 90 MB without.</p>}
       <Toggle label="Captions" checked={draft.captions} disabled={busy} onChange={(captions) => set({ captions })} />
