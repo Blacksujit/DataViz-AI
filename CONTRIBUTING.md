@@ -1,27 +1,68 @@
 # Contributing to DataViz AI
 
-Thanks for helping. Bug reports, sales files that are read wrongly, new styles and fixes are all welcome.
+Thanks for helping. DataViz AI turns a small shop's sales file into a short video, in the browser, with every figure
+taken from the file. Fixes, new stories, new styles, sample shops, translations and files that are read wrongly are
+all welcome.
 
-## Setup
+## Find something to work on
+
+- **[Good first issues](https://github.com/Blacksujit/DataViz-AI/issues?q=is%3Aopen+label%3A%22good+first+issue%22)**
+  are small, well described and have a pointer to the file to change.
+- **[Help wanted](https://github.com/Blacksujit/DataViz-AI/issues?q=is%3Aopen+label%3A%22help+wanted%22)** are larger.
+- Comment on an issue before you start, so two people don't build the same thing.
+
+## Set up
+
+Node 20.9 or newer.
 
 ```bash
+git clone https://github.com/Blacksujit/DataViz-AI.git
+cd DataViz-AI
 npm install
-npm run dev   # http://localhost:3000
-npm test
+npm run dev      # http://localhost:3000
+npm test         # must pass before a pull request
+npm run build    # must pass before a pull request
 ```
+
+Open `http://localhost:3000/studio?sample=cafe` to load a sample shop straight into the studio.
 
 ## The one rule
 
 Every figure on screen or in the voice-over is computed in code from the user's data. Generated pixels and generated
-text never introduce a number. A change that breaks this will not be merged.
+text never introduce a number. `src/engine/checks.js` enforces this, and a change that weakens it will not be merged.
+
+## Where things live
+
+| You want to | Look in |
+|---|---|
+| Add a sample shop | `src/components/site/shops.js` (label made-up figures as samples) |
+| Find a new kind of story | `src/engine/season.js`, `src/engine/trends.js`, with a test in `tests/` |
+| Add or change a video style | `src/engine/season-*.js` and `SEASON_STYLES` in `src/engine/ad.js` |
+| Change how a file is read | `src/engine/columns.js`, `src/engine/story.js` |
+| Change the site or studio look | `DESIGN.md` first, then `src/app/(v2)/theme.css` and the components |
 
 ## Making a change
 
-1. Open an issue first for anything larger than a fix.
-2. For a new feature, add a short spec in `docs/specs/`: problem, behaviour, how to check it.
-3. Keep the pull request focused and run `npm test` and `npm run build`.
-4. For anything visible, attach a screenshot at desktop and phone width.
+1. For anything larger than a fix, open an issue or comment on one first.
+2. For a new feature, add a short spec in `docs/specs/`: the problem, the behaviour and how to check it.
+3. Keep the pull request focused. Run `npm test` and `npm run build`.
+4. For anything visible, attach screenshots at desktop and phone width, and follow `DESIGN.md`: use its tokens and
+   its purpose-named motion tokens, and keep the reduced-motion fallback.
 
-Reuse other people's work only when its licence allows it, and credit it in the README.
+### Working with a coding agent
 
-Never attach a file with real customer data to an issue. Replace names and figures first.
+`DESIGN.md` and the specs are written so an agent can follow them. Point your agent at `DESIGN.md` for anything
+visible and at the relevant spec for behaviour. You are still responsible for reading and testing what it writes.
+
+## Data and privacy
+
+Never attach a file with real customer data to an issue or a pull request. Replace names and figures first; the
+[wrong file form](https://github.com/Blacksujit/DataViz-AI/issues/new?template=wrong-file.yml) asks for the column
+names and three made-up rows, which is usually enough.
+
+## Credit and licences
+
+Reuse other people's work only when its licence allows it, and credit it in the README's Credits table. By
+contributing you agree that your work is released under this repository's [LICENSE](LICENSE).
+
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).

@@ -27,14 +27,15 @@ test("reads day-first and ISO dates the same way", () => {
   for (const format of [(y, m) => `15/${m}/${y}`, (y, m) => `${y}-${String(m).padStart(2, "0")}-15`])
     assert.equal(seasonFacts(header, rows(data, format)).peak, 10);
 });
-test("ignores a year that is not complete, and flat sales", () => {
+test("ignores a year that is not complete, and tells a flat year as steady", () => {
   assert.equal(seasonFacts(header, rows({ ...data, 2005: [900, 9000] })).year, 2004);
-  assert.equal(seasonFacts(header, rows({ 2004: Array(12).fill(100) })), null);
+  assert.equal(seasonFacts(header, rows({ 2004: Array(12).fill(100) })).shape, "steady");
 });
 test("builds four narrated scenes from a CSV", () => {
   const csv = [header, ...rows(data)].map((r) => r.join(",")).join("\n");
   const scenes = planAd(buildStory(csv), {});
-  assert.deepEqual(scenes.map((s) => s.type), ["season-hook", "season-peak", "season-share", "season-action"]);
+  // 2004 is 34% up on 2003, so the year-on-year fact joins the leading category
+  assert.deepEqual(scenes.map((s) => s.type), ["season-hook", "season-peak", "fact-yoy", "season-share", "season-action"]);
   assert.match(scenes[1].voice, /November brought in 1\.09M.*more than three times/);
 });
 test("every figure in the written script comes from the data; typed ones that do not are flagged", () => {

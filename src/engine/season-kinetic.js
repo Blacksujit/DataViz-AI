@@ -1,8 +1,8 @@
 // Style 1 of spec 016: the reference ad's motion on the canvas renderer. Figures come from the same facts.
-import { MONTHS, shortFigure } from "./season.js";
+import { mn, yearAt, shortFigure } from "./season.js";
 import { INK, box, caption, clamp, ease, font, layout, sentences, wrap, write } from "./season-render.js";
 
-const DARK = { sky: "#1b2140", edge: "#07080d", grid: "#8aa0ff", text: "#f4f1ea", cell: "#141828", off: "#69708c", soft: "#aab0c4", bar: "#4350a8", empty: "#1b1f33", step1: "#323b8f", step2: "#5663d6", outline: "#ffffff", onAccent: INK, onStep: "#f4f1ea" };
+export const DARK = { sky: "#1b2140", edge: "#07080d", grid: "#8aa0ff", text: "#f4f1ea", cell: "#141828", off: "#69708c", soft: "#aab0c4", bar: "#4350a8", empty: "#1b1f33", step1: "#323b8f", step2: "#5663d6", outline: "#ffffff", onAccent: INK, onStep: "#f4f1ea" };
 export const LIGHT = { light: true, sky: "#ffffff", edge: "#eef0f6", grid: "#3b4a9c", text: "#10131f", cell: "#e2e5f0", off: "#6a7090", soft: "#565d7a", bar: "#8b97dc", empty: "#dde0ec", step1: "#c3caf0", step2: "#8b97dc", outline: "#10131f", onAccent: "#ffffff", onStep: "#10131f" };
 // Accounting paper: pale green, ruled, dark green ink.
 export const LEDGER = { sky: "#f4f9ef", edge: "#e3efdc", grid: "#2f7d4f", text: "#12261a", cell: "#d5e6cf", off: "#4f6b57", soft: "#3f5c49", bar: "#86b596", empty: "#d5e6cf", step1: "#bcd9bf", step2: "#86b596", outline: "#12261a", onAccent: "#ffffff", onStep: "#12261a", light: true, ruled: 0.16 };
@@ -111,7 +111,7 @@ export function calendar(ctx, f, v, u, t, accent, spotAt) {
     ctx.globalAlpha = hot ? 1 : 1 - 0.65 * ease(spot);
     if (hot && spot > 0.3) glowing(ctx, accent, 7 * u * spot, paint);
     else paint();
-    write(ctx, MONTHS[i].slice(0, 3).toUpperCase(), cx, cy + 1.5 * u, 4.2 * u * Math.min(1, size), { align: "center", color: hot && spot > 0.3 ? C.onAccent : C.off });
+    write(ctx, mn(f, i).slice(0, 3).toUpperCase(), cx, cy + 1.5 * u, 4.2 * u * Math.min(1, size), { align: "center", color: hot && spot > 0.3 ? C.onAccent : C.off });
   }
   ctx.globalAlpha = 1;
 }
@@ -139,11 +139,11 @@ export function bars(ctx, f, v, u, t, accent, heroAt, againAt) {
         ctx.globalAlpha = 1;
       }
     }
-    write(ctx, MONTHS[i][0], x + slot / 2, base + 4.5 * u, 3.2 * u, { align: "center", color: hot ? accent : C.off });
+    write(ctx, mn(f, i)[0], x + slot / 2, base + 4.5 * u, 3.2 * u, { align: "center", color: hot ? accent : C.off });
   });
   if (f.before && f.repeats) {
     ctx.globalAlpha = ease(span(t, againAt + 0.4, 0.4));
-    write(ctx, `dashed: ${f.year - 1}`, v.x, v.y, 3.2 * u, { color: C.soft, weight: 600 });
+    write(ctx, `dashed: ${f.start ? "the year before" : f.year - 1}`, v.x, v.y, 3.2 * u, { color: C.soft, weight: 600 });
     ctx.globalAlpha = 1;
   }
 }
@@ -178,7 +178,7 @@ function stairs(ctx, f, v, u, t, accent, at) {
     const paint = () => box(ctx, x, y, width, height, 2.4 * u, hot ? accent : i ? C.step2 : C.step1);
     if (hot) glowing(ctx, accent, 6 * u * clamp(height / v.h), paint);
     else paint();
-    if (height > 7 * u) write(ctx, MONTHS[from + i].slice(0, 3).toUpperCase(), x + width / 2, y + 5.5 * u, 4 * u, { align: "center", weight: 900, color: hot ? C.onAccent : C.onStep });
+    if (height > 7 * u) write(ctx, mn(f, from + i).slice(0, 3).toUpperCase(), x + width / 2, y + 5.5 * u, 4 * u, { align: "center", weight: 900, color: hot ? C.onAccent : C.onStep });
   });
 }
 
@@ -193,11 +193,11 @@ export function drawSeason(ctx, f, scene, t, { accent: chosen, brand, w, h, pale
   backdrop(ctx, w, h, u, t, accent, heat);
 
   if (scene.type === "season-hook") {
-    kicker(ctx, brand.name ? `${brand.name} · ${f.year}` : `Your ${f.year} sales`, head, u, t, accent);
+    kicker(ctx, brand.name ? `${brand.name} · ${f.period ?? f.year}` : `Your ${f.period ?? f.year} sales`, head, u, t, accent);
     headline(ctx, [["One month"], ["carries it.", true]], head, 11 * u, t, 0.15, accent);
     calendar(ctx, f, viz, u, t, accent, (at[1] ?? 2.4) + 0.2);
   } else if (scene.type === "season-peak") {
-    kicker(ctx, `${MONTHS[f.peak]} ${f.year}`, head, u, t, accent);
+    kicker(ctx, `${mn(f, f.peak)} ${yearAt(f, f.peak)}`, head, u, t, accent);
     const heroAt = at[0] + 0.5;
     ctx.globalAlpha = ease(span(t, heroAt - 0.2, 0.4));
     const climbed = f.value * ease(span(t, heroAt, 1.5));
@@ -213,8 +213,8 @@ export function drawSeason(ctx, f, scene, t, { accent: chosen, brand, w, h, pale
     const top = wide ? viz.y : viz.y + 6 * u;
     waffle(ctx, f, { ...viz, y: top, h: viz.h - (top - viz.y) - low }, u, t, accent, 0.9);
   } else {
-    kicker(ctx, `Next ${MONTHS[f.peak]}`, head, u, t, accent);
-    headline(ctx, [["Be ready by"], [`${MONTHS[(f.peak + 11) % 12]}.`, true]], head, 10 * u, t, 0.15, accent);
+    kicker(ctx, `Next ${mn(f, f.peak)}`, head, u, t, accent);
+    headline(ctx, [["Be ready by"], [`${mn(f, (f.peak + 11) % 12)}.`, true]], head, 10 * u, t, 0.15, accent);
     const area = wide ? viz : { ...viz, y: viz.y + 2 * u, h: viz.h - low - 16 * u };
     const tall = wide ? { ...area, h: area.h - 14 * u } : area;
     stairs(ctx, f, tall, u, t, accent, 0.6);

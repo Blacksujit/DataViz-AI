@@ -1,0 +1,22 @@
+name: Idea for a story, style or feature
+description: A kind of video, a style, a language or a feature you want
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea
+      options: [A new story the engine should find, A new video style, A language or voice, A kind of business we don't cover, Something else]
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who it is for and what they would post
+      placeholder: A pharmacy owner who wants to show that monsoon months sell more cough syrup
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What stops you today

@@ -1,6 +1,6 @@
 // Style 2 of spec 016: every cut is different, and the data carries the eye across it. The lit month becomes the
 // peak bar, the bar breaks into the share squares, and the lit squares rebuild as the run-up columns.
-import { MONTHS, shortFigure } from "./season.js";
+import { mn, yearAt, shortFigure } from "./season.js";
 import { INK, box, caption, clamp, ease, font, layout, wrap, write } from "./season-render.js";
 import { backdrop, bars, beats, calendar, glowing, headline, kicker, pill, pop, span } from "./season-kinetic.js";
 
@@ -140,7 +140,7 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h, pulse = 0 })
   dust(ctx, w, h, u, t, accent);
 
   if (scene.type === "season-hook") {
-    kicker(ctx, brand.name ? `${brand.name} · ${f.year}` : `Your ${f.year} sales`, head, u, t, accent);
+    kicker(ctx, brand.name ? `${brand.name} · ${f.period ?? f.year}` : `Your ${f.period ?? f.year} sales`, head, u, t, accent);
     headline(ctx, [["One month"], ["carries it.", true]], head, 11 * u, t, 0.15, accent);
     const spotAt = (at[1] ?? 2.4) + 0.2;
     calendar(ctx, f, viz, u, t, accent, spotAt);
@@ -148,7 +148,7 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h, pulse = 0 })
     impact(ctx, cell.x + cell.w / 2, cell.y + cell.h / 2, u, t - spotAt - 0.15, accent);
   } else if (scene.type === "season-peak") {
     const landed = 1.9, shake = t > landed && t < landed + 0.4 ? Math.sin((t - landed) * 70) * 1.6 * u * (1 - (t - landed) / 0.4) : 0;
-    kicker(ctx, `${MONTHS[f.peak]} ${f.year}`, head, u, t, accent);
+    kicker(ctx, `${mn(f, f.peak)} ${yearAt(f, f.peak)}`, head, u, t, accent);
     const climbed = f.value * ease(span(t, 0.6, 1.3));
     const punch = 1 + 0.18 * Math.sin(Math.PI * span(t, landed, 0.35));
     ctx.globalAlpha = span(t, 0.6, 0.2);
@@ -165,7 +165,7 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h, pulse = 0 })
       const foot = { x: bar.x, y: bar.y + bar.h - u, w: bar.w, h: u };
       const [a, b, p] = t < 0.26 ? [cell, full, inOut(t / 0.26)] : [full, foot, inOut((t - 0.26) / 0.36)];
       box(ctx, lerp(a.x, b.x, p), lerp(a.y, b.y, p), lerp(a.w, b.w, p), lerp(a.h, b.h, p), 2.6 * u, accent);
-      if (t < 0.3) write(ctx, MONTHS[f.peak].slice(0, 3).toUpperCase(), lerp(cell.x + cell.w / 2, w / 2, inOut(t / 0.26)), lerp(cell.y + cell.h / 2, h / 2, inOut(t / 0.26)) + 4 * u, lerp(4.2 * u, 22 * u, t / 0.3), { align: "center", color: INK, weight: 900 });
+      if (t < 0.3) write(ctx, mn(f, f.peak).slice(0, 3).toUpperCase(), lerp(cell.x + cell.w / 2, w / 2, inOut(t / 0.26)), lerp(cell.y + cell.h / 2, h / 2, inOut(t / 0.26)) + 4 * u, lerp(4.2 * u, 22 * u, t / 0.3), { align: "center", color: INK, weight: 900 });
     }
   } else if (scene.type === "season-share") {
     kicker(ctx, f.category.name.replace(/productline/i, "product line").replace(/_/g, " "), head, u, t, accent);
@@ -188,8 +188,8 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h, pulse = 0 })
       }
     }
   } else {
-    kicker(ctx, `Next ${MONTHS[f.peak]}`, head, u, t, accent);
-    cross(ctx, [["Be ready by"], [`${MONTHS[(f.peak + 11) % 12]}.`, true]], head, 10 * u, t, 0.2, accent);
+    kicker(ctx, `Next ${mn(f, f.peak)}`, head, u, t, accent);
+    cross(ctx, [["Be ready by"], [`${mn(f, (f.peak + 11) % 12)}.`, true]], head, 10 * u, t, 0.2, accent);
     const { list, area } = columns(f, l), grid = squares(l);
     // cut 3: the lit squares scatter upward and come back down as the run-up
     const lit = f.category?.share ?? 40;
@@ -209,7 +209,7 @@ export function drawSeason(ctx, f, scene, t, { accent, brand, w, h, pulse = 0 })
       if (hot) glowing(ctx, accent, 6 * u * done, paint);
       else paint();
       const inside = c.h > 7 * u;
-      write(ctx, MONTHS[c.month].slice(0, 3).toUpperCase(), c.x + c.w / 2, inside ? c.y + 5.5 * u : c.y - 1.8 * u, 4 * u, { align: "center", weight: 900, color: inside && hot ? INK : "#f4f1ea" });
+      write(ctx, mn(f, c.month).slice(0, 3).toUpperCase(), c.x + c.w / 2, inside ? c.y + 5.5 * u : c.y - 1.8 * u, 4 * u, { align: "center", weight: 900, color: inside && hot ? INK : "#f4f1ea" });
       ctx.globalAlpha = 1;
     });
     const top = list.at(-1);

@@ -1,0 +1,21 @@
+name: Something else broke
+description: The studio, a video, the export or the site did not work
+labels: ["bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: "1. Open the studio with the café sample\n2. Switch to 16:9\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
