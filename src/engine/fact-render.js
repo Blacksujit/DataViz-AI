@@ -228,7 +228,7 @@ function clockface(ctx, C, f, v, u, t, accent) {
 // A receipt that prints out, ending on the order's total.
 function receipt(ctx, C, f, v, u, t, accent) {
   const wR = Math.min(v.w * 0.7, 48 * u), x = v.x + (v.w - wR) / 2, full = v.h * 0.92;
-  const h = full * ease(span(t, 0.3, 1.6));
+  const h = full * ease(span(t, 0.3, 1.1));
   box(ctx, x, v.y, wR, h, 1.2 * u, C.light ? "#ffffff" : "#f4f1ea");
   const ink = "#1a1a1a", rowsN = 6, gap = full / (rowsN + 3);
   for (let i = 0; i < rowsN; i++) {
@@ -239,7 +239,7 @@ function receipt(ctx, C, f, v, u, t, accent) {
     box(ctx, x + wR - 4 * u - wR * 0.18, y, wR * 0.18, 1.6 * u, 0.8 * u, ink);
     ctx.globalAlpha = 1;
   }
-  if (t > 1.9) {
+  if (t > 1.4) {
     const y = v.y + gap * (rowsN + 1.6);
     write(ctx, "TOTAL", x + 4 * u, y, 3.4 * u, { color: ink, weight: 800 });
     write(ctx, shortFigure(f.order.value, f.unit), x + wR - 4 * u, y, 4.4 * u, { color: ink, align: "right", max: wR * 0.6 });
@@ -274,7 +274,7 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
   if (scene.type === "hook-total") {
     kicker(ctx, brand.name ? `${brand.name} · ${f.period ?? f.year}` : `${f.period ?? f.year}`, head, u, accent);
     const shown = f.total * ease(span(t, 0.3, 1.8));
-    big(t > 2.1 ? shortFigure(f.total, f.unit) : shortFigure(Math.round(shown / 1000) * 1000 || 0, f.unit), head.y + 6 * u, accent);
+    big(shortFigure(t > 2.1 ? f.total : Math.round(shown), f.unit), head.y + 6 * u, accent);
     lines(ctx, C, [["in sales. Here is"], ["what was inside it.", true]], { ...head, y: head.y + 15 * u }, 5.2 * u, t, accent, 1.2);
     spark(ctx, C, f, { ...v, y: v.y + 10 * u, h: v.h - 14 * u }, u, t, accent);
   } else if (scene.type === "hook-question") {
