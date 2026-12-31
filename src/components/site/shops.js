@@ -30,4 +30,7 @@ export const SHOPS = [
   { id: "boutique", label: "Boutique", name: "Threadline", style: "blueprint", color: "#7a1f5c",
     csv: year("boutique", [143, 128, 402, 139, 133, 120, 126, 158, 151, 238, 437, 162],
       [["Kurta sets", 0.41], ["Sarees", 0.24], ["Dupattas", 0.15], ["Jewellery", 0.12], ["Bags", 0.08]]) },
+  { id: "pharmacy", label: "Pharmacy", name: "Monsoon Pharmacy", style: "classic", color: "#287b70",
+    csv: year("pharmacy", [145, 138, 152, 148, 160, 175, 310, 480, 360, 190, 205, 170],
+      [["Cough Syrup", 0.32], ["Vitamins", 0.25], ["Baby Care", 0.18], ["Personal Care", 0.15], ["First Aid", 0.10]]) },
 ];
