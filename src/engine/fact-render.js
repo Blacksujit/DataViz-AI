@@ -5,11 +5,11 @@
 import { mn, shortFigure, weekSpan, WEEKDAYS } from "./season.js";
 import { fmt } from "./story.js";
 import { box, caption, clamp, ease, font, layout, wrap, write } from "./season-render.js";
-import { DARK, LIGHT, LEDGER, BLUEPRINT, readable, lifted, span, pop } from "./season-kinetic.js";
+import { DARK, LIGHT, LEDGER, BLUEPRINT, FESTIVE, garland, readable, lifted, span, pop } from "./season-kinetic.js";
 
-const PALETTES = { cinematic: DARK, kinetic: DARK, classic: DARK, daylight: LIGHT, ledger: LEDGER, blueprint: BLUEPRINT };
+const PALETTES = { cinematic: DARK, kinetic: DARK, classic: DARK, daylight: LIGHT, ledger: LEDGER, blueprint: BLUEPRINT, festive: FESTIVE };
 
-function backdrop(ctx, C, w, h, u, accent) {
+function backdrop(ctx, C, w, h, u, accent, t = 0) {
   ctx.fillStyle = C.sky; // a plain fill first, so text contrast can be measured against it
   ctx.fillRect(0, 0, w, h);
   const bg = ctx.createLinearGradient(0, 0, w, h);
@@ -29,6 +29,7 @@ function backdrop(ctx, C, w, h, u, accent) {
   glow.addColorStop(1, accent + "00");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
+  if (C.garland) garland(ctx, w, u, t);
 }
 
 // Words that rise in one after another, as in the other styles.
@@ -279,9 +280,9 @@ function stamp(ctx, C, f, v, u, t, accent) {
 
 export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) {
   const C = PALETTES[style] ?? DARK;
-  const accent = C.light ? readable(raw, C.sky) : style === "blueprint" ? lifted(raw, C.sky) : raw;
+  const accent = C.light ? readable(raw, C.sky) : style === "blueprint" || style === "festive" ? lifted(raw, C.sky) : raw;
   const { u, head, viz } = layout(w, h);
-  backdrop(ctx, C, w, h, u, accent);
+  backdrop(ctx, C, w, h, u, accent, t);
   const wide = w > h, low = w === h ? 7 * u : 0;
   const v = wide ? viz : { ...viz, h: viz.h - low };
   const big = (text, y = head.y + 6 * u, color = C.text) => write(ctx, text, head.x, y, 16 * u, { max: head.w, color });
