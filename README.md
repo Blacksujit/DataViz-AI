@@ -20,8 +20,8 @@
 The owner of a shop, café, sweet shop, boutique or online store who has a year of sales in a spreadsheet and no
 time or editor to turn it into something people watch. Dashboards have to be read. Reels get watched.
 
-DataViz AI reads the file, finds the one story worth telling (your best month, how far above the rest it was, what
-sold most) and turns it into a short video for Instagram Reels, WhatsApp Status, the feed or YouTube.
+DataViz AI reads the file, finds the stories worth telling (your best month, your festival week, what sold most, what is
+rising) and turns the strongest three into a short video for Instagram Reels, WhatsApp Status, the feed or YouTube.
 
 ## Try it in 30 seconds
 
@@ -169,7 +169,7 @@ Full numbers: [docs/NOTEBOOKS.md](docs/NOTEBOOKS.md). The data-locked AI visuals
 DataViz AI is built in the open, and there's plenty a first contribution can do:
 
 - **Add a sample shop** for a kind of business we don't cover yet (`src/components/site/shops.js`).
-- **Add a story type** the engine doesn't find yet, like a best week or a slow season (`src/engine/`).
+- **Add a story type** the engine doesn't find yet, like a slow season (`src/engine/season.js` and `fact-render.js`).
 - **Add a style** to the six video styles (`src/engine/season-*.js`).
 - **Send a file it reads wrongly**, with names and figures replaced, using the
   [wrong file form](https://github.com/Blacksujit/DataViz-AI/issues/new?template=wrong-file.yml).
@@ -185,23 +185,28 @@ shop owners and developers find it.
 
 **Working today**
 
-- [x] Sales-year story from CSV or Excel, with a column picker
+- [x] Sales-year story from CSV or Excel, with a column picker: 12 monthly rows, April-to-March years, lakh and crore
+- [x] Thirteen kinds of fact, each with its own scene: peak month, two seasons, steady year, year on year, best day,
+      busiest weekday, festival week, top seller, rising star, streak, milestone, daily rate, biggest order
+- [x] Fact cards in the studio, three kinds of opener, and an end card that says where every number came from
 - [x] Falling-quarter, new-best-seller and steady-growth stories
-- [x] Editor, saved brand, caption and export in three shapes
+- [x] Editor, saved brand, caption and export in three shapes, plus five 4:5 cards for carousels
 - [x] Voice-over and music composed from the data
 - [x] Six styles, live sample shops, figure check that blocks a wrong number
 - [x] My videos, offline use after one visit, install from the browser
 
 **Next** (help welcome)
 
-- [ ] More story shapes and layouts, so two shops never get the same video
-- [ ] Voices in Hindi and other Indian languages
+- [ ] Best week of the year ([issue 18](https://github.com/Blacksujit/DataViz-AI/issues/18))
+- [ ] Hindi captions and voice-over ([issue 19](https://github.com/Blacksujit/DataViz-AI/issues/19))
+- [ ] A seventh video style ([issue 20](https://github.com/Blacksujit/DataViz-AI/issues/20))
+- [ ] Scene-to-scene transitions that carry the highlighted mark
 - [ ] Generated backing tracks as a music option
 - [ ] Data-locked AI visuals ([spec 008](docs/specs/008-data-locked-generation.md))
 
 ## Limitations
 
-- The full story needs at least one calendar year and a month that stands out.
+- The full story needs twelve months in a row. With a month missing, the studio says which one and tells a simpler story.
 - The AI voice downloads about 92 MB on phones and up to 330 MB on computers on first use, and sounds flat on some lines.
 - Trained models are not in the app yet.
 - Not yet tested on a wide range of real phones or real business exports.
