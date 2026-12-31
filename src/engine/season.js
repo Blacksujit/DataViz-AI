@@ -279,12 +279,16 @@ function festivalOf(k, months, peak, second, days, inWindow) {
 // The item whose last three months grew most on its first three: at least half as much again, and a real part of sales.
 function risingStar(category, total) {
   if (!category?.months || category.items.length < 3) return null;
+  // the shop's own growth over the same months: a rising star has to outgrow it, not just ride the season
+  const lists = Object.values(category.months);
+  const allFirst = sum(lists.map((l) => sum(l.slice(0, 3)))), allLast = sum(lists.map((l) => sum(l.slice(9))));
+  const overall = allFirst > 0 ? allLast / allFirst : 1;
   let best = null;
   for (const [label, list] of Object.entries(category.months)) {
     const first = sum(list.slice(0, 3)), last = sum(list.slice(9));
     if (first <= 0 || sum(list) < total * 0.03) continue;
     const growth = Math.floor((last / first) * 10) / 10;
-    if (growth >= 1.5 && (!best || growth > best.growth)) best = { label, growth, first: cents(first), last: cents(last) };
+    if (growth >= 1.5 && last / first >= 1.5 * overall && (!best || growth > best.growth)) best = { label, growth, first: cents(first), last: cents(last) };
   }
   if (!best) return null;
   // the race: the four biggest items, with the rising one always in it
@@ -442,7 +446,7 @@ export function seasonScript(f, lines = {}, pick) {
     "fact-festival": f.festival && `${f.festival.name} fell in ${mn(f, f.festival.month)}`
       + (f.festival.month === f.peak ? ", your best month." : ", your second season.")
       + (f.festival.multiple ? ` ${f.festival.name} week sold ${f.festival.multiple} times a normal week.` : ""),
-    "fact-rising": f.rising && `Rising star: ${f.rising.label}. It sold ${f.rising.growth} times as much in ${quarter(f, 9)} as in ${quarter(f, 0)}.`,
+    "fact-rising": f.rising && `${f.rising.label} is your rising star. It sold ${f.rising.growth} times as much in ${quarter(f, 9)} as in ${quarter(f, 0)}.`,
     "fact-streak": f.streak && `${f.streak.length} months in a row above your monthly average of ${shortFigure(f.streak.mean, f.unit)}, from ${mn(f, f.streak.from)} to ${mn(f, f.streak.from + f.streak.length - 1)}.`,
     "fact-milestone": f.milestone && (f.milestone.first
       ? `Your first ${f.milestone.label} year: ${shortFigure(f.total, f.unit)} in all.`
