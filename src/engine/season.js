@@ -216,7 +216,7 @@ export function seasonFacts(rawHeader, rawBody) {
   }
 
   // Facts from single days, when the file has them: needs at least eight weeks of days inside the twelve months.
-  let bestDay = null, weekday = null;
+  let bestDay = null, weekday = null, bestWeek = null;
   const inWindow = [...days].filter(([key]) => { const m = +key.split("-")[0]; return m >= k && m < k + 12; });
   if (inWindow.length >= 56) {
     const values = inWindow.map(([, v]) => v), typical = median(values);
@@ -228,6 +228,7 @@ export function seasonFacts(rawHeader, rawBody) {
       const daysOfMonth = Array.from({ length }, (_, i) => cents(days.get(`${m}-${i + 1}`) ?? 0));
       bestDay = { month: m - k, day: d, value: cents(top), multiple: Math.floor((top / typical) * 10) / 10, days: daysOfMonth, first };
     }
+    bestWeek = bestWeekOf(inWindow, k);
     const byWeekday = Array(7).fill(0);
     for (const [kk, v] of inWindow) { const [mm, dd] = kk.split("-").map(Number); byWeekday[new Date(Date.UTC(Math.floor(mm / 12), mm % 12, dd)).getUTCDay()] += v; }
     const all = sum(byWeekday), best = byWeekday.indexOf(Math.max(...byWeekday));
@@ -247,7 +248,7 @@ export function seasonFacts(rawHeader, rawBody) {
     repeats: Boolean(before) && before.indexOf(Math.max(...before)) === peak,
     second: second === null ? null : { index: second, value: months[second] },
     low: Math.min(...months), high: value,
-    bestDay, weekday, change: change !== null && Math.abs(change) >= 5 ? change : null,
+    bestDay, weekday, bestWeek, change: change !== null && Math.abs(change) >= 5 ? change : null,
     name: header[amountCol], total: cents(total), returns: returns > 0 ? cents(returns) : null,
     festival: festivalOf(k, months, peak, second, days, inWindow),
     daily: dailyRate(body, { dateCol, dayFirst, quantityCol, k, inside, category }),
@@ -350,6 +351,32 @@ function biggestOrder(body, { dateCol, dayFirst, amountCol, orderCol, inside, k 
   return multiple >= 3 ? { value: cents(value), typical: cents(typical), multiple, count: orders.size, month, day } : null;
 }
 
+// The best Monday-to-Sunday week, when the file has days: at least 1.8 times a typical week. Weeks that run past either
+// end of the twelve months are left out, so every week compared is whole.
+function bestWeekOf(inWindow, k) {
+  const DAY = 864e5, byDate = new Map();
+  for (const [key, v] of inWindow) {
+    const [m, d] = key.split("-").map(Number);
+    byDate.set(Date.UTC(Math.floor(m / 12), m % 12, d), v);
+  }
+  const startAt = Date.UTC(Math.floor(k / 12), k % 12, 1), endAt = Date.UTC(Math.floor((k + 12) / 12), (k + 12) % 12, 1);
+  let monday = startAt + ((8 - new Date(startAt).getUTCDay()) % 7) * DAY;
+  const weeks = [];
+  for (; monday + 7 * DAY <= endAt; monday += 7 * DAY) {
+    weeks.push({ at: monday, value: Array.from({ length: 7 }, (_, i) => byDate.get(monday + i * DAY) ?? 0).reduce((a, b) => a + b, 0) });
+  }
+  if (weeks.length < 8) return null;
+  const typical = median(weeks.map((w) => w.value)), top = weeks.reduce((a, b) => (b.value > a.value ? b : a));
+  const multiple = typical > 0 ? Math.floor((top.value / typical) * 10) / 10 : 0;
+  if (multiple < 1.8) return null;
+  const from = new Date(top.at), to = new Date(top.at + 6 * DAY);
+  const monthIndex = (d) => d.getUTCFullYear() * 12 + d.getUTCMonth() - k;
+  return {
+    value: cents(top.value), multiple, index: weeks.indexOf(top), weeks: weeks.map((w) => cents(w.value)),
+    from: { month: monthIndex(from), day: from.getUTCDate() }, to: { month: monthIndex(to), day: to.getUTCDate() },
+  };
+}
+
 // The longest run of months above the monthly average: four or more, but not the whole year.
 function streakOf(months, mean) {
   let best = { from: 0, length: 0 }, from = 0, length = 0;
@@ -404,6 +431,9 @@ export function factCandidates(f) {
       && !(f.order && f.order.month === f.bestDay.month && f.order.day === f.bestDay.day)
       && ["fact-best-day", Math.min(1, f.bestDay.multiple / 6)],
     f.weekday && ["fact-weekday", Math.min(1, (f.weekday.share - 14) / 20)],
+    // a best week that is the festival week, or one big day, would repeat a fact already told
+    f.bestWeek && !(f.festival?.multiple && f.festival.month === f.bestWeek.from.month)
+      && !(f.bestDay && f.bestDay.value >= 0.5 * f.bestWeek.value) && ["fact-best-week", Math.min(1, f.bestWeek.multiple / 5)],
     // a festival in the best month is only a coincidence of dates unless its week also sold more
     f.festival && ["fact-festival", f.festival.multiple ? Math.min(1, 0.2 + f.festival.multiple / 4) : 0.4],
     f.rising && ["fact-rising", Math.min(1, f.rising.growth / 4)],
@@ -440,6 +470,11 @@ const HOOKS = {
   days: ["Your year, one day at a time.", "Some days matter more than others. Here are yours."],
 };
 
+// "20 to 26 October", or "28 October to 3 November" across a month end
+export const weekSpan = (f) => {
+  const { from, to } = f.bestWeek;
+  return from.month === to.month ? `${from.day} to ${to.day} ${mn(f, from.month)}` : `${from.day} ${mn(f, from.month)} to ${to.day} ${mn(f, to.month)}`;
+};
 const UNIT_WORD = { "₹": "rupees", $: "dollars", "€": "euros", "£": "pounds" };
 const quarter = (f, from) => `${mn(f, from)} to ${mn(f, from + 2)}`;
 
@@ -469,6 +504,7 @@ export function seasonScript(f, lines = {}, pick) {
     "fact-milestone": f.milestone && (f.milestone.first
       ? `Your first ${f.milestone.label} year: ${shortFigure(f.total, f.unit)} in all.`
       : `Your year passed ${f.milestone.label}: ${shortFigure(f.total, f.unit)} in all.`),
+    "fact-best-week": f.bestWeek && `Your best week was ${weekSpan(f)}: ${shortFigure(f.bestWeek.value, f.unit)}, ${f.bestWeek.multiple} times a normal week.`,
     "fact-daily": f.daily && (f.daily.label ? `${f.daily.label}: ${f.daily.value} sold a day, on average.` : `You sold ${f.daily.value} a day, on average.`),
     "fact-order": f.order && `Your biggest single order: ${shortFigure(f.order.value, f.unit)}, ${f.order.multiple} times a typical order.`,
     "fact-action": f.shape === "days" ? "Plan for your busiest days. See what your own file says."
@@ -478,7 +514,7 @@ export function seasonScript(f, lines = {}, pick) {
   return Object.fromEntries(seasonBeats(f, pick).map((type) => [type, lines[type]?.trim() || text[type]]));
 }
 
-const SECONDS = { "hook-total": 4.5, "hook-question": 4, "fact-daily": 5.5, "fact-order": 6.5, "fact-top-seller": 6, "fact-festival": 6.5, "fact-rising": 7, "fact-streak": 6.5, "fact-milestone": 6, "season-hook": 5, "fact-hook": 4.5, "season-peak": 9, "fact-two-peaks": 8, "fact-steady": 7, "season-share": 5.5, "fact-yoy": 6, "fact-best-day": 6.5, "fact-weekday": 6, "season-action": 5.5, "fact-action": 5 };
+const SECONDS = { "fact-best-week": 6.5, "hook-total": 4.5, "hook-question": 4, "fact-daily": 5.5, "fact-order": 6.5, "fact-top-seller": 6, "fact-festival": 6.5, "fact-rising": 7, "fact-streak": 6.5, "fact-milestone": 6, "season-hook": 5, "fact-hook": 4.5, "season-peak": 9, "fact-two-peaks": 8, "fact-steady": 7, "season-share": 5.5, "fact-yoy": 6, "fact-best-day": 6.5, "fact-weekday": 6, "season-action": 5.5, "fact-action": 5 };
 
 export const planSeason = (f, lines, pick) => Object.entries(seasonScript(f, lines, pick)).map(([type, voice]) => ({ type, voice, text: voice, seconds: SECONDS[type] }));
 
@@ -498,7 +534,8 @@ export function unknownFigures(line, f) {
     f.streak && [f.streak.length, shortFigure(f.streak.mean, f.unit)].join(" "),
     f.milestone && [f.milestone.label, shortFigure(f.milestone.value, f.unit)].join(" "),
     f.category && f.category.items.map((it) => it.label).join(" "), 100,
-    f.daily && f.daily.value, f.order && [shortFigure(f.order.value, f.unit), fmt(f.order.value, f.unit), f.order.multiple, shortFigure(f.order.typical, f.unit)].join(" "),
+    f.daily && f.daily.value,
+    f.bestWeek && [f.bestWeek.from.day, f.bestWeek.to.day, shortFigure(f.bestWeek.value, f.unit), fmt(f.bestWeek.value, f.unit), f.bestWeek.multiple].join(" "), f.order && [shortFigure(f.order.value, f.unit), fmt(f.order.value, f.unit), f.order.multiple, shortFigure(f.order.typical, f.unit)].join(" "),
   ].filter((x) => x !== null && x !== undefined && x !== false).join(" ")));
   return found(line).filter((n) => !known.has(n));
 }

@@ -68,3 +68,35 @@ test("the card pack zip holds each file whole", () => {
   assert.equal(view.getUint32(14, true), crc32(files[0].bytes));
   assert.equal(view.getUint16(out.length - 12, true), 2);
 });
+// a garden shop: a year of days, with one strong week in spring spread over all seven days
+function garden() {
+  const rows = ["Date,Sales"];
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(Date.UTC(2025, 0, 1) + i * 864e5), iso = d.toISOString().slice(0, 10);
+    const inWeek = iso >= "2025-04-14" && iso <= "2025-04-20";
+    rows.push(`${iso},${inWeek ? 3400 : 1000 + ((i * 53) % 300)}`);
+  }
+  return rows.join("\n");
+}
+test("a year of days finds the best Monday-to-Sunday week", () => {
+  const f = buildStory(garden()).season;
+  assert.deepEqual([f.bestWeek.from, f.bestWeek.to], [{ month: 3, day: 14 }, { month: 3, day: 20 }]);
+  assert.ok(f.bestWeek.multiple >= 2.5);
+  const line = seasonScript(f, {}, ["fact-best-week"])["fact-best-week"];
+  assert.match(line, /^Your best week was 14 to 20 April: [\d.,K]+, [\d.]+ times a normal week\.$/);
+  assert.deepEqual(unknownFigures(line, f), []);
+});
+test("the best-week scene passes the scene checks in every style and shape", () => {
+  const story = buildStory(garden()), f = story.season, list = planAd(story, { facts: ["fact-best-week"] });
+  assert.ok(list.some((s) => s.type === "fact-best-week"));
+  for (const style of Object.keys(SEASON_STYLES)) for (const [w, h] of [[540, 960], [720, 720], [960, 540], [1080, 1350]]) {
+    let at = 0;
+    for (const scene of list) {
+      const start = at; at += scene.seconds;
+      if (scene.type !== "fact-best-week") continue;
+      const draw = (ctx, t) => { ctx.canvas = { width: w, height: h }; drawAd(ctx, story, list, "aurora", { color: "#ffb000", style }, start + t); };
+      const failures = checkScene(draw, { w, h, seconds: scene.seconds, facts: f, scene: scene.type }).filter((x) => x.rule !== "shape_hidden");
+      assert.deepEqual(failures, [], `${style} ${w}x${h}`);
+    }
+  }
+});
