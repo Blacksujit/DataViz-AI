@@ -1,7 +1,7 @@
 # 023 Story variety and real-world files
 
-**Status:** shipped (2027-01-01). All three phases are built, including Hindi script and captions; a Hindi voice and
-scene-to-scene transitions are still open. Acceptance checks below were run; results are under "Results".
+**Status:** shipped (2027-01-01). All three phases are built, including Hindi script and captions and the cuts
+between scenes; a Hindi voice is still open. Acceptance checks below were run; results are under "Results".
 
 ## Problem
 Every video tells the same story the same way: "one month carried the year", shown as twelve bars, in four scenes.
@@ -127,10 +127,12 @@ After the phases, the same night:
 - **PR 31:** best week of the year ([issue 18](https://github.com/Blacksujit/DataViz-AI/issues/18)).
 - **PR 33:** a seventh style, Festive ([issue 20](https://github.com/Blacksujit/DataViz-AI/issues/20)).
 - **PR 35:** Hindi script and captions ([issue 19](https://github.com/Blacksujit/DataViz-AI/issues/19), first part).
+- **PR 39:** cuts between scenes (section 4): the last frame of a scene fades out over 0.35 seconds while the accent
+  sweeps across, so the eye moves to the next fact. Checked in the browser preview; a test pins it to the first third
+  of a second of each scene.
 
 Not done:
 - A Hindi voice-over: still open in issue 19, for a contributor who knows an open Hindi voice model.
-- Transitions that carry the highlighted mark from one scene to the next (section 4).
 
 ## Out of scope
 - Model-written numbers, ever.

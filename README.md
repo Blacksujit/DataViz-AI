@@ -200,7 +200,6 @@ shop owners and developers find it.
 
 - [ ] A Hindi voice-over ([issue 19](https://github.com/Blacksujit/DataViz-AI/issues/19))
 - [ ] A pharmacy sample shop ([issue 16](https://github.com/Blacksujit/DataViz-AI/issues/16)) and Tally and Vyapar exports ([issue 17](https://github.com/Blacksujit/DataViz-AI/issues/17)), both being built by a contributor
-- [ ] Scene-to-scene transitions that carry the highlighted mark
 - [ ] Generated backing tracks as a music option
 - [ ] Data-locked AI visuals ([spec 008](docs/specs/008-data-locked-generation.md))
 
