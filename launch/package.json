@@ -1,0 +1,18 @@
+{
+  "name": "dataviz-launch-video",
+  "private": true,
+  "description": "The DataViz AI launch video, made with Remotion from the real engine in the site's look (DESIGN.md).",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx Launch out/dataviz-ai-launch-16x9.mp4 && remotion render src/index.jsx LaunchVertical out/dataviz-ai-launch-9x16.mp4",
+    "still": "remotion still src/index.jsx Launch out/frame.png --frame=420"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.2.8",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
+    "@remotion/cli": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  }
+}
