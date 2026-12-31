@@ -13,6 +13,7 @@ import { planAd, adLength } from "../../engine/ad.js"
 import { MONTHS } from "../../engine/season.js"
 import { SAMPLES } from "../studio/samples.js"
 import { FREE_EXPORTS } from "../../engine/quota.js"
+import { useRegion, BRAND_SETUP } from "../till/region.js"
 
 const story = buildStory(SAMPLES["Toy vehicle sales"])
 const f = story.season
@@ -28,6 +29,8 @@ const QUESTIONS = [
 ]
 
 export default function Landing() {
+  const [region] = useRegion()
+  const setup = BRAND_SETUP[region]
   return (
     <div className="paper min-h-screen">
       <SiteTop action={{ href: "/studio", label: "Make my video" }} />
@@ -80,7 +83,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4 py-12">
           <div>
             <p className="sign m-0 text-3xl text-[var(--paper)] md:text-4xl">{FREE_EXPORTS} videos a month, free.</p>
-            <p className="m-0 mt-2 text-[#c9c5bc]">Or we make three for your brand from ₹2,999, about ₹1,000 a video.</p>
+            <p className="m-0 mt-2 text-[#c9c5bc]">Or we make three for your brand for {setup.price}, about {setup.each} a video.</p>
           </div>
           <a href="/pricing" className="inline-flex h-12 items-center rounded-sm bg-primary px-6 font-semibold text-primary-foreground hover:brightness-110">See pricing</a>
         </div>

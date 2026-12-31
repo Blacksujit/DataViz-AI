@@ -1,5 +1,6 @@
 "use client"
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { useRegion } from "../till/region.js"
 import { Slider } from "@/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/ui/toggle-group"
 import { FREE_EXPORTS } from "../../engine/quota.js"
@@ -53,11 +54,7 @@ const FAQ = [
 
 export default function Pricing() {
   const [ads, setAds] = useState(20)
-  const [region, setRegion] = useState("intl")
-  // the page is static, so the visitor's region is guessed after it loads
-  useEffect(() => {
-    try { if (/^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) setRegion("in") } catch {}
-  }, [])
+  const [region, setRegion] = useRegion()
   const r = REGIONS[region]
   const plans = main(r)
   return (

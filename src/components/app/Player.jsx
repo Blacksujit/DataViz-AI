@@ -15,7 +15,7 @@ export default function Player({ className }) {
     const began = performance.now();
     let id;
     const loop = (now) => {
-      drawAd(ctx, story, scenes, "aurora", { color: "#ffa826" }, still ? 9 : ((now - began) / 1000) % adLength(scenes));
+      drawAd(ctx, story, scenes, "aurora", { color: "#e0201b", style: "ledger" }, still ? 9 : ((now - began) / 1000) % adLength(scenes));
       if (!still) id = requestAnimationFrame(loop);
     };
     id = requestAnimationFrame(loop);
