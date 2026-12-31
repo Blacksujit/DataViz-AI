@@ -66,6 +66,17 @@ export function planAd(story, brand = {}) {
 
 export const adLength = (scenes) => scenes.reduce((sum, s) => sum + s.seconds, 0);
 
+// How long a cut between two scenes takes, and a second canvas for the frame being left, made once per size.
+const TRANSITION = 0.35;
+let spareSheet = null;
+function spare(w, h) {
+  if (spareSheet?.width === w && spareSheet?.height === h) return spareSheet;
+  if (typeof OffscreenCanvas !== "undefined") spareSheet = new OffscreenCanvas(w, h);
+  else if (typeof document !== "undefined") spareSheet = Object.assign(document.createElement("canvas"), { width: w, height: h });
+  else return null;
+  return spareSheet;
+}
+
 export function sceneAt(scenes, t) {
   let start = 0;
   for (const scene of scenes) {
@@ -148,8 +159,29 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const unit = Math.min(w, h);
   const { scene, local, start } = sceneAt(scenes, t);
   if (story.season) {
-    if (scene.type.startsWith("fact-") || scene.type.startsWith("hook-")) drawFact(ctx, story.season, scene, local, { accent, brand, w, h, style: brand.style ?? "cinematic" });
-    else (SEASON_STYLES[brand.style] ?? SEASON_STYLES.cinematic)[1](ctx, story.season, scene, local, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
+    const paint = (c, sc, lt) => {
+      if (sc.type.startsWith("fact-") || sc.type.startsWith("hook-")) drawFact(c, story.season, sc, lt, { accent, brand, w, h, style: brand.style ?? "cinematic" });
+      else (SEASON_STYLES[brand.style] ?? SEASON_STYLES.cinematic)[1](c, story.season, sc, lt, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
+    };
+    paint(ctx, scene, local);
+    // the cut: the last frame of the scene before fades out while the accent sweeps across, carrying the eye to the
+    // new fact (spec 023, section 4). Only where a second canvas can be made, so tests and the recorder see plain cuts.
+    const index = scenes.indexOf(scene);
+    if (index > 0 && local < TRANSITION && brand.transitions !== false) {
+      const sheet = spare(w, h);
+      if (sheet) {
+        const before = scenes[index - 1], sctx = sheet.getContext("2d");
+        sctx.save(); paint(sctx, before, before.seconds - 0.05); sctx.restore();
+        const p = ease(local / TRANSITION);
+        ctx.save();
+        ctx.globalAlpha = 1 - p;
+        ctx.drawImage(sheet, 0, 0);
+        ctx.globalAlpha = 0.85 * (1 - p * p);
+        ctx.fillStyle = accent;
+        ctx.fillRect(-w * 0.2 + p * w * 1.3, 0, unit * 0.05, h);
+        ctx.restore();
+      }
+    }
     ctx.fillStyle = accent;
     ctx.fillRect(0, h - 8, w * Math.min(1, t / adLength(scenes)), 8);
     return;
