@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Nav from "./Nav.jsx";
 
-const CONTACT = "https://sujit.top";
+const CONTACT = "mailto:nirmalsujit981@gmail.com?subject=DataViz%20AI";
 const PLANS = [
   { name: "Self-serve", price: "$0", points: ["3 video exports a month", "The full studio, voice-over and music", "Runs on your device"], href: "/studio", action: "Start now" },
   { name: "Brand setup", price: "$149", unit: "once", points: ["Your colours, logo and tone set up", "3 finished ads from your data", "One round of changes"], href: "https://nirmalsujit.gumroad.com/l/dataviz-brand-setup", action: "Order on Gumroad" },

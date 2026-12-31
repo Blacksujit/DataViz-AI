@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useState } from "react"
-import { Check } from "lucide-react"
+import { Check, Mail, Sparkles } from "lucide-react"
 import { Button } from "@/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/ui/card"
 import { Slider } from "@/ui/slider"
@@ -9,26 +9,44 @@ import { FREE_EXPORTS } from "../../engine/quota.js"
 import Top from "./Top.jsx"
 
 // Plans and prices: docs/specs/021-pricing-and-free-cap.md. India gets its own rupee prices.
-const CONTACT = "https://sujit.top"
+export const CONTACT_EMAIL = "nirmalsujit981@gmail.com"
+const mail = (subject) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`DataViz AI: ${subject}`)}`
+
 const REGIONS = {
   in: {
     label: "India (₹)", perAd: 499, minimum: 3999, money: (n) => `₹${n.toLocaleString("en-IN")}`,
-    brandSetup: { price: "₹2,999", href: "https://nirmalsujit.gumroad.com/l/dataviz-brand-setup-india" },
-    creator: "₹499", doneForYou: "₹9,980",
+    brandSetup: { price: "₹2,999", each: "about ₹1,000 a video", href: "https://nirmalsujit.gumroad.com/l/dataviz-brand-setup-india" },
+    creator: "₹499", doneForYou: "₹9,980", doneEach: "₹499 a video",
   },
   intl: {
     label: "International ($)", perAd: 12.45, minimum: 99, money: (n) => `$${n.toLocaleString("en")}`,
-    brandSetup: { price: "$149", href: "https://nirmalsujit.gumroad.com/l/dataviz-brand-setup" },
-    creator: "$12", doneForYou: "$249",
+    brandSetup: { price: "$149", each: "about $50 a video", href: "https://nirmalsujit.gumroad.com/l/dataviz-brand-setup" },
+    creator: "$12", doneForYou: "$249", doneEach: "$12.45 a video",
   },
 }
 
-const plans = (r) => [
-  { name: "Free", price: r.money(0), unit: "", points: [`${FREE_EXPORTS} video exports a month`, "The full studio, voice-over and music", "Unlimited previews and infographic PNGs", "Runs on your device, file never uploaded"], action: "Start now", href: "/studio" },
-  { name: "Creator", soon: true, price: r.creator, unit: "a month", points: ["30 video exports a month", "Everything in Free", "New styles and voices first"], action: "Tell me when it opens", href: CONTACT },
-  { name: "Brand setup", hot: true, price: r.brandSetup.price, unit: "once", points: ["Your colours, logo and tone", "3 finished ads made for you from your data", "One round of changes", "50% now, 50% on delivery"], action: "Order on Gumroad", href: r.brandSetup.href },
-  { name: "Done for you", price: r.doneForYou, unit: "a month", points: ["20 ads a month from your data", "Vertical, square or landscape", "One round of changes each"], action: "Get in touch", href: CONTACT },
-  { name: "Distribution partner", price: "$2,500", unit: "+ 30% of sales", points: ["Localisation for one market", "Hosted under your brand", "Scope agreed before work starts"], action: "Get in touch", href: CONTACT },
+const main = (r) => [
+  { name: "Free", tagline: "Make it yourself", price: r.money(0), unit: "forever", each: `${FREE_EXPORTS} videos a month`, points: [`${FREE_EXPORTS} video exports a month`, "The full studio, voice-over and music", "Unlimited previews and infographic PNGs", "Runs on your device, file never uploaded"], action: "Start now", href: "/studio" },
+  { name: "Brand setup", tagline: "We make your first 3", hot: true, price: r.brandSetup.price, unit: "one time", each: r.brandSetup.each, points: ["3 finished ads made from your sales data", "Your colours, logo and tone", "Voice-over, music, captions", "One round of changes", "50% now, 50% on delivery"], action: "Order on Gumroad", href: r.brandSetup.href },
+  { name: "Done for you", tagline: "A steady stream of ads", price: r.doneForYou, unit: "a month", each: r.doneEach, points: ["20 ads a month from your data", "Vertical, square or landscape", "One round of changes each", "Cancel any month"], action: "Email us", href: mail("Done for you") },
+]
+
+const side = (r) => [
+  { name: "Creator", badge: "Coming soon", price: `${r.creator} a month`, text: "30 exports a month in the studio, new styles and voices first.", action: "Get notified", href: mail("Creator plan waitlist") },
+  { name: "Distribution partner", price: "$2,500 + 30% of sales", text: "Localisation for one market, hosted under your brand. Scope agreed before work starts.", action: "Talk to us", href: mail("Distribution partner") },
+]
+
+const STEPS = [
+  ["Order", "Pay the 50% deposit on Gumroad. It takes a minute."],
+  ["Send your file", "We email you within one business day for your sales export, logo and colours."],
+  ["Get your ads", "Three finished videos with one round of changes, delivered on your order."],
+]
+
+const FAQ = [
+  ["What counts as a free video?", `Each finished export uses one of your ${FREE_EXPORTS} a month. Previews, edits and infographic PNGs are free and unlimited. The count resets on the 1st.`],
+  ["Can a video get a figure wrong?", "No figure is written by a model. Code adds up every number from your rows, and the editor refuses to export a figure that is not in your file."],
+  ["Why two prices?", "Businesses in India pay in rupees at a local price. Everyone else pays the international price in dollars."],
+  ["Who makes the done-for-you videos?", "We do, with the same studio you can use for free, and every video is checked by hand before delivery."],
 ]
 
 export default function Pricing() {
@@ -41,38 +59,86 @@ export default function Pricing() {
   const r = REGIONS[region]
   return (
     <>
-      <Top><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
-      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-4xl font-semibold">Pricing</h1>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Make {FREE_EXPORTS} videos a month free in the studio, or have us make them for you. Brand setup is ordered on Gumroad; other paid plans are agreed directly.</p>
-          </div>
-          <ToggleGroup type="single" variant="outline" size="sm" value={region} onValueChange={(v) => v && setRegion(v)} aria-label="Prices for">
-            {Object.entries(REGIONS).map(([k, v]) => <ToggleGroupItem key={k} value={k}>{v.label}</ToggleGroupItem>)}
+      <Top><Button size="sm" variant="ghost" asChild className="hidden sm:inline-flex"><a href={mail("Question")}><Mail />Email us</a></Button><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
+      <main className="relative mx-auto flex max-w-6xl flex-col gap-14 px-4 py-14">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 -z-10 mx-auto h-80 max-w-3xl rounded-full bg-primary/15 blur-3xl" />
+
+        <section className="flex flex-col items-center gap-4 text-center">
+          <span className="rounded-full border border-primary/40 px-3 py-1 font-mono text-xs uppercase tracking-widest text-primary">Pricing</span>
+          <h1 className="max-w-3xl text-4xl font-semibold sm:text-5xl">Sales data in, finished video ads out.</h1>
+          <p className="max-w-2xl text-muted-foreground">Make {FREE_EXPORTS} videos a month yourself for free, or have us make them for you. Every figure comes from your own file.</p>
+          <ToggleGroup type="single" variant="outline" size="sm" value={region} onValueChange={(v) => v && setRegion(v)} aria-label="Prices for" className="mt-2">
+            {Object.entries(REGIONS).map(([k, v]) => <ToggleGroupItem key={k} value={k} className="px-4">{v.label}</ToggleGroupItem>)}
           </ToggleGroup>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {plans(r).map((p) => (
-            <Card key={p.name} className={p.hot ? "border-primary" : ""}>
-              <CardHeader>
-                <CardDescription className="flex items-center gap-2">{p.name}{p.soon && <span className="rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide">Soon</span>}{p.hot && <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] uppercase tracking-wide text-primary-foreground">Popular</span>}</CardDescription>
-                <CardTitle className="font-mono text-3xl">{p.price}</CardTitle>
-                <p className="min-h-5 text-xs text-muted-foreground">{p.unit}</p>
+        </section>
+
+        <section className="grid items-stretch gap-5 md:grid-cols-3">
+          {main(r).map((p) => (
+            <Card key={p.name} className={"relative flex flex-col " + (p.hot ? "border-primary shadow-[0_0_60px_-15px_var(--primary)] md:-my-3 md:py-9" : "")}>
+              {p.hot && <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground"><Sparkles className="size-3" />Most popular</span>}
+              <CardHeader className="gap-1">
+                <CardTitle className="text-lg">{p.name}</CardTitle>
+                <CardDescription>{p.tagline}</CardDescription>
+                <div className="mt-4 flex items-baseline gap-2"><span className="font-mono text-4xl font-semibold text-foreground">{p.price}</span><span className="text-sm text-muted-foreground">{p.unit}</span></div>
+                <p className="text-xs text-primary">{p.each}</p>
               </CardHeader>
-              <CardContent className="flex-1"><ul className="space-y-2 text-sm">{p.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{x}</li>)}</ul></CardContent>
-              <CardFooter><Button asChild className="w-full" variant={p.hot ? "default" : "outline"}><a href={p.href}>{p.action}</a></Button></CardFooter>
+              <CardContent className="flex-1"><ul className="space-y-2.5 text-sm">{p.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{x}</li>)}</ul></CardContent>
+              <CardFooter><Button asChild size="lg" className="w-full" variant={p.hot ? "default" : "outline"}><a href={p.href}>{p.action}</a></Button></CardFooter>
             </Card>
           ))}
-        </div>
+        </section>
+
+        <section className="grid gap-4 md:grid-cols-2">
+          {side(r).map((p) => (
+            <Card key={p.name} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
+              <div className="flex-1">
+                <div className="flex items-center gap-2"><h3 className="font-semibold">{p.name}</h3>{p.badge && <span className="rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">{p.badge}</span>}</div>
+                <p className="mt-1 font-mono text-sm text-foreground">{p.price}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{p.text}</p>
+              </div>
+              <Button asChild variant="outline"><a href={p.href}>{p.action}</a></Button>
+            </Card>
+          ))}
+        </section>
+
+        <section className="flex flex-col gap-6">
+          <h2 className="text-center text-2xl font-semibold">How a Brand setup order works</h2>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="rounded-xl border bg-card p-5">
+                <span className="flex size-8 items-center justify-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">{i + 1}</span>
+                <h3 className="mt-3 font-semibold">{title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <Card>
           <CardHeader><CardTitle>Estimate a done-for-you month</CardTitle><CardDescription>{r.money(r.perAd)} per ad, with a {r.money(r.minimum)} monthly minimum</CardDescription></CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Slider value={[ads]} min={5} max={100} step={5} onValueChange={([v]) => setAds(v)} aria-label="Ads per month" />
-            <p className="text-lg">{ads} ads a month: <b>{r.money(Math.max(r.minimum, Math.round(ads * r.perAd)))}</b></p>
+            <p className="text-lg">{ads} ads a month: <b className="font-mono text-foreground">{r.money(Math.max(r.minimum, Math.round(ads * r.perAd)))}</b></p>
           </CardContent>
         </Card>
-        <p className="text-xs text-muted-foreground">The free allowance is counted in this browser. The code is MIT licensed, so you can also run it yourself; paid plans pay for our time making, checking and localising videos.</p>
+
+        <section className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+          <h2 className="mb-2 text-center text-2xl font-semibold">Questions</h2>
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="group rounded-xl border bg-card px-5 py-4">
+              <summary className="cursor-pointer list-none font-medium text-foreground marker:hidden">{q}<span className="float-right text-muted-foreground transition-transform group-open:rotate-45">+</span></summary>
+              <p className="mt-2 text-sm text-muted-foreground">{a}</p>
+            </details>
+          ))}
+        </section>
+
+        <section className="flex flex-col items-center gap-3 rounded-2xl border border-primary/30 bg-card p-8 text-center">
+          <h2 className="text-2xl font-semibold">Not sure which plan fits?</h2>
+          <p className="text-sm text-muted-foreground">Email us your sales file or a question and we'll reply within one business day.</p>
+          <Button asChild size="lg"><a href={mail("Which plan fits?")}><Mail />{CONTACT_EMAIL}</a></Button>
+        </section>
+
+        <p className="text-center text-xs text-muted-foreground">The free allowance is counted in this browser. The code is MIT licensed, so you can also run it yourself; paid plans pay for our time making, checking and localising videos.</p>
       </main>
     </>
   )
