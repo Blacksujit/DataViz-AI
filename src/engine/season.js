@@ -233,7 +233,7 @@ export function seasonFacts(rawHeader, rawBody) {
     name: header[amountCol], total: cents(total), returns: returns > 0 ? cents(returns) : null,
     festival: festivalOf(k, months, peak, second, days, inWindow),
     daily: dailyRate(body, { dateCol, dayFirst, quantityCol, k, inside, category }),
-    order: biggestOrder(body, { dateCol, dayFirst, amountCol, orderCol, inside }),
+    order: biggestOrder(body, { dateCol, dayFirst, amountCol, orderCol, inside, k }),
     rising: risingStar(category, total),
     streak: streakOf(months, total / 12),
     milestone: milestoneOf(total, before && sum(before), unit),
@@ -312,18 +312,20 @@ function dailyRate(body, { dateCol, dayFirst, quantityCol, k, inside, category }
 }
 
 // The largest single order, when the file has order numbers: at least 20 orders, and three times a typical one.
-function biggestOrder(body, { dateCol, dayFirst, amountCol, orderCol, inside }) {
+function biggestOrder(body, { dateCol, dayFirst, amountCol, orderCol, inside, k }) {
   if (orderCol < 0) return null;
-  const orders = new Map();
+  const orders = new Map(), when0 = new Map();
   for (const r of body) {
     const when = monthOf(r[dateCol], dayFirst), v = number(r[amountCol]), id = String(r[orderCol] ?? "").trim();
     if (!when || v === null || v < 0 || !id || !inside(when[0] * 12 + when[1])) continue;
     orders.set(id, (orders.get(id) ?? 0) + v);
+    if (!when0.has(id)) when0.set(id, [when[0] * 12 + when[1] - k, dayOf(r[dateCol], dayFirst)]);
   }
   if (orders.size < 20) return null;
   const values = [...orders.values()], typical = median(values), value = Math.max(...values);
   const multiple = typical > 0 ? Math.floor((value / typical) * 10) / 10 : 0;
-  return multiple >= 3 ? { value: cents(value), typical: cents(typical), multiple, count: orders.size } : null;
+  const id = [...orders].find(([, v]) => v === value)[0], [month, day] = when0.get(id);
+  return multiple >= 3 ? { value: cents(value), typical: cents(typical), multiple, count: orders.size, month, day } : null;
 }
 
 // The longest run of months above the monthly average: four or more, but not the whole year.
@@ -376,6 +378,8 @@ export function factCandidates(f) {
     f.change !== null && f.change !== undefined && ["fact-yoy", Math.min(1, Math.abs(f.change) / 40)],
     // a best day inside a festival week that is told already would say the same thing twice
     f.bestDay && !(f.festival?.multiple && f.festival.month === f.bestDay.month && f.festival.marks.some((d) => Math.abs(d - f.bestDay.day) <= 4))
+      // nor a best day that was one big order, told as the biggest order
+      && !(f.order && f.order.month === f.bestDay.month && f.order.day === f.bestDay.day)
       && ["fact-best-day", Math.min(1, f.bestDay.multiple / 6)],
     f.weekday && ["fact-weekday", Math.min(1, (f.weekday.share - 14) / 20)],
     // a festival in the best month is only a coincidence of dates unless its week also sold more
