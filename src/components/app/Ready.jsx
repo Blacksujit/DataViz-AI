@@ -25,7 +25,7 @@ export default function Ready({ s, restart }) {
       <main className={"mx-auto flex w-full max-w-3xl flex-col items-center gap-8 p-6 md:py-12 " + (s.draft.format === "16:9" ? "" : "md:flex-row")}>
         {url && <video src={url} controls playsInline className="max-h-[65svh] min-w-0 max-w-full rounded-lg border" />}
         <div className="flex w-full flex-col gap-3 md:max-w-xs">
-          <h1 className="flex items-center gap-2 text-2xl font-bold"><Check className="text-primary" />Your video is ready</h1>
+          <h1 className="sign m-0 flex items-center gap-3 text-3xl md:text-4xl"><Check className="size-7 text-[var(--mark)]" />Your video is ready.</h1>
           <p className="text-sm text-muted-foreground">{s.draft.format}, {Math.round(seconds)} seconds. A copy is in your downloads.</p>
           <Button size="lg" onClick={() => download(blob, file.name)}><Download />Download video</Button>
           {canShare && <Button size="lg" variant="outline" onClick={() => navigator.share({ files: [file] }).catch(() => {})}><Share2 />Share</Button>}

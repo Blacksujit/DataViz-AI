@@ -1,15 +1,17 @@
 "use client"
 import { useEffect, useState } from "react"
-import { Check, Mail, Sparkles } from "lucide-react"
-import { Button } from "@/ui/button"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/ui/card"
 import { Slider } from "@/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/ui/toggle-group"
 import { FREE_EXPORTS } from "../../engine/quota.js"
-import Top from "./Top.jsx"
+import SiteTop from "../till/SiteTop.jsx"
+import Receipt from "../till/Receipt.jsx"
+import LineItem from "../till/LineItem.jsx"
+import Questions from "../till/Questions.jsx"
+import Footer from "../till/Footer.jsx"
 
 // Plans and prices: docs/specs/021-pricing-and-free-cap.md. India gets its own rupee prices.
-export const CONTACT_EMAIL = "nirmalsujit981@gmail.com"
+import { CONTACT_EMAIL } from "../till/contact.js"
+export { CONTACT_EMAIL }
 const mail = (subject) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`DataViz AI: ${subject}`)}`
 
 const REGIONS = {
@@ -57,89 +59,74 @@ export default function Pricing() {
     try { if (/^Asia\/(Kolkata|Calcutta)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)) setRegion("in") } catch {}
   }, [])
   const r = REGIONS[region]
+  const plans = main(r)
   return (
-    <>
-      <Top><Button size="sm" variant="ghost" asChild className="hidden sm:inline-flex"><a href={mail("Question")}><Mail />Email us</a></Button><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
-      <main className="relative mx-auto flex max-w-6xl flex-col gap-14 px-4 py-14">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 -z-10 mx-auto h-80 max-w-3xl rounded-full bg-primary/15 blur-3xl" />
-
-        <section className="flex flex-col items-center gap-4 text-center">
-          <span className="rounded-full border border-primary/40 px-3 py-1 font-mono text-xs uppercase tracking-widest text-primary">Pricing</span>
-          <h1 className="max-w-3xl text-4xl font-semibold sm:text-5xl">Sales data in, finished video ads out.</h1>
-          <p className="max-w-2xl text-muted-foreground">Make {FREE_EXPORTS} videos a month yourself for free, or have us make them for you. Every figure comes from your own file.</p>
-          <ToggleGroup type="single" variant="outline" size="sm" value={region} onValueChange={(v) => v && setRegion(v)} aria-label="Prices for" className="mt-2">
+    <div className="paper min-h-screen">
+      <SiteTop action={{ href: "/studio", label: "Open studio" }} extra={<a href={mail("Question")} className="hidden text-sm hover:underline md:inline">Email us</a>} />
+      <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12 md:py-16">
+        <section className="flex flex-col items-start gap-5">
+          <p className="fig m-0 text-sm text-muted-foreground">Rate card</p>
+          <h1 className="sign m-0 max-w-4xl text-5xl sm:text-6xl">Make {FREE_EXPORTS} videos a month yourself, or have us make them.</h1>
+          <p className="m-0 max-w-2xl text-lg text-muted-foreground">Every plan uses the same studio, and every figure in every video comes from your own file.</p>
+          <ToggleGroup type="single" variant="outline" size="sm" value={region} onValueChange={(v) => v && setRegion(v)} aria-label="Prices for">
             {Object.entries(REGIONS).map(([k, v]) => <ToggleGroupItem key={k} value={k} className="px-4">{v.label}</ToggleGroupItem>)}
           </ToggleGroup>
         </section>
 
-        <section className="grid items-stretch gap-5 md:grid-cols-3">
-          {main(r).map((p) => (
-            <Card key={p.name} className={"relative flex flex-col " + (p.hot ? "border-primary shadow-[0_0_60px_-15px_var(--primary)] md:-my-3 md:py-9" : "")}>
-              {p.hot && <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground"><Sparkles className="size-3" />Most popular</span>}
-              <CardHeader className="gap-1">
-                <CardTitle className="text-lg">{p.name}</CardTitle>
-                <CardDescription>{p.tagline}</CardDescription>
-                <div className="mt-4 flex items-baseline gap-2"><span className="font-mono text-4xl font-semibold text-foreground">{p.price}</span><span className="text-sm text-muted-foreground">{p.unit}</span></div>
-                <p className="text-xs text-primary">{p.each}</p>
-              </CardHeader>
-              <CardContent className="flex-1"><ul className="space-y-2.5 text-sm">{p.points.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{x}</li>)}</ul></CardContent>
-              <CardFooter><Button asChild size="lg" className="w-full" variant={p.hot ? "default" : "outline"}><a href={p.href}>{p.action}</a></Button></CardFooter>
-            </Card>
+        <section className="grid items-start gap-6 md:grid-cols-[1fr_1.15fr_1fr]">
+          {plans.map((p) => (
+            <div key={p.name} className={"flex flex-col gap-4 " + (p.hot ? "md:-mt-4" : "")}>
+              <Receipt title={p.tagline} className={p.hot ? "border-2 border-b-0 border-[var(--ink)]" : ""}
+                total={<div className="flex flex-col gap-1"><div className="flex items-baseline justify-between gap-3"><span className="font-semibold">{p.name}</span><span className={"fig text-3xl font-semibold " + (p.hot ? "text-[var(--mark)]" : "")}>{p.price}</span></div><span className="text-right text-sm text-muted-foreground">{p.unit} · {p.each}</span></div>}>
+                {p.hot && <li className="mb-1"><span className="stamp">RECOMMENDED</span></li>}
+                {p.points.map((x) => <li key={x} className="flex gap-2 text-[15px]"><span aria-hidden="true" className="fig text-muted-foreground">·</span>{x}</li>)}
+              </Receipt>
+              <a href={p.href} className={"inline-flex h-12 items-center justify-center rounded-sm px-5 font-semibold " + (p.hot ? "bg-primary text-primary-foreground hover:brightness-110" : "border-2 border-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)]")}>{p.action}</a>
+            </div>
           ))}
         </section>
 
-        <section className="grid gap-4 md:grid-cols-2">
+        <section className="grid gap-x-12 gap-y-6 border-t pt-8 md:grid-cols-2">
           {side(r).map((p) => (
-            <Card key={p.name} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
-              <div className="flex-1">
-                <div className="flex items-center gap-2"><h3 className="font-semibold">{p.name}</h3>{p.badge && <span className="rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">{p.badge}</span>}</div>
-                <p className="mt-1 font-mono text-sm text-foreground">{p.price}</p>
-                <p className="mt-1 text-sm text-muted-foreground">{p.text}</p>
-              </div>
-              <Button asChild variant="outline"><a href={p.href}>{p.action}</a></Button>
-            </Card>
+            <div key={p.name} className="flex flex-col gap-2">
+              <ul className="m-0 p-0"><LineItem label={<span className="font-semibold">{p.name}{p.badge && <span className="stamp ml-3">{p.badge.toUpperCase()}</span>}</span>}>{p.price}</LineItem></ul>
+              <p className="m-0 text-muted-foreground">{p.text}</p>
+              <a href={p.href} className="self-start text-sm font-semibold underline underline-offset-4">{p.action}</a>
+            </div>
           ))}
         </section>
 
-        <section className="flex flex-col gap-6">
-          <h2 className="text-center text-2xl font-semibold">How a Brand setup order works</h2>
-          <ol className="grid gap-4 md:grid-cols-3">
-            {STEPS.map(([title, text], i) => (
-              <li key={title} className="rounded-xl border bg-card p-5">
-                <span className="flex size-8 items-center justify-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">{i + 1}</span>
-                <h3 className="mt-3 font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-              </li>
-            ))}
-          </ol>
+        <section className="grid gap-10 md:grid-cols-[1fr_1fr]">
+          <div>
+            <h2 className="sign m-0 mb-6 text-3xl">How a Brand setup order works</h2>
+            <ul className="m-0 flex flex-col gap-4 p-0 text-lg">
+              {STEPS.map(([title, text]) => <li key={title} className="flex flex-col"><span className="font-semibold">{title}</span><span className="text-base text-muted-foreground">{text}</span></li>)}
+            </ul>
+          </div>
+          <Receipt title="Done for you, estimate" className="self-start" total={<ul className="m-0 p-0"><LineItem label="A month" strong peak>{r.money(Math.max(r.minimum, Math.round(ads * r.perAd)))}</LineItem></ul>}>
+            <LineItem label="Per ad">{r.money(r.perAd)}</LineItem>
+            <LineItem label="Monthly minimum">{r.money(r.minimum)}</LineItem>
+            <LineItem label="Ads a month">{ads}</LineItem>
+            <li className="pt-2"><Slider value={[ads]} min={5} max={100} step={5} onValueChange={([v]) => setAds(v)} aria-label="Ads per month" /></li>
+          </Receipt>
         </section>
 
-        <Card>
-          <CardHeader><CardTitle>Estimate a done-for-you month</CardTitle><CardDescription>{r.money(r.perAd)} per ad, with a {r.money(r.minimum)} monthly minimum</CardDescription></CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <Slider value={[ads]} min={5} max={100} step={5} onValueChange={([v]) => setAds(v)} aria-label="Ads per month" />
-            <p className="text-lg">{ads} ads a month: <b className="font-mono text-foreground">{r.money(Math.max(r.minimum, Math.round(ads * r.perAd)))}</b></p>
-          </CardContent>
-        </Card>
-
-        <section className="mx-auto flex w-full max-w-3xl flex-col gap-3">
-          <h2 className="mb-2 text-center text-2xl font-semibold">Questions</h2>
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group rounded-xl border bg-card px-5 py-4">
-              <summary className="cursor-pointer list-none font-medium text-foreground marker:hidden">{q}<span className="float-right text-muted-foreground transition-transform group-open:rotate-45">+</span></summary>
-              <p className="mt-2 text-sm text-muted-foreground">{a}</p>
-            </details>
-          ))}
+        <section>
+          <h2 className="sign m-0 mb-8 text-3xl">Questions</h2>
+          <Questions items={FAQ} />
         </section>
 
-        <section className="flex flex-col items-center gap-3 rounded-2xl border border-primary/30 bg-card p-8 text-center">
-          <h2 className="text-2xl font-semibold">Not sure which plan fits?</h2>
-          <p className="text-sm text-muted-foreground">Email us your sales file or a question and we'll reply within one business day.</p>
-          <Button asChild size="lg"><a href={mail("Which plan fits?")}><Mail />{CONTACT_EMAIL}</a></Button>
+        <section className="flex flex-wrap items-end justify-between gap-6 bg-[var(--ink)] px-6 py-10 text-[var(--paper)]">
+          <div>
+            <p className="sign m-0 text-3xl text-[var(--paper)]">Not sure which plan fits?</p>
+            <p className="m-0 mt-2 text-[#c9c5bc]">Send your sales file or a question. We reply within one business day.</p>
+          </div>
+          <a href={mail("Which plan fits?")} className="fig inline-flex h-12 items-center rounded-sm bg-primary px-5 font-semibold text-primary-foreground hover:brightness-110">{CONTACT_EMAIL}</a>
         </section>
 
-        <p className="text-center text-xs text-muted-foreground">The free allowance is counted in this browser. The code is MIT licensed, so you can also run it yourself; paid plans pay for our time making, checking and localising videos.</p>
+        <p className="m-0 text-sm text-muted-foreground">The free allowance is counted in this browser. The code is MIT licensed, so you can also run it yourself; paid plans pay for our time making, checking and localising videos.</p>
       </main>
-    </>
+      <Footer />
+    </div>
   )
 }

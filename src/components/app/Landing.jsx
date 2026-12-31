@@ -1,55 +1,100 @@
 "use client"
-import { Clapperboard, FileSpreadsheet, ListChecks, Download, Plus, Star } from "lucide-react"
+// The landing page, set as the till roll a shop already has (spec 022). Every figure on it is computed from the sample file.
 import Github from "./Github.jsx"
-import { Button } from "@/ui/button"
-import Top from "./Top.jsx"
 import Player from "./Player.jsx"
+import SiteTop, { REPO } from "../till/SiteTop.jsx"
+import Receipt from "../till/Receipt.jsx"
+import LineItem from "../till/LineItem.jsx"
+import Chart from "../till/Chart.jsx"
+import Questions from "../till/Questions.jsx"
+import Footer from "../till/Footer.jsx"
+import { buildStory } from "../../engine/story.js"
+import { planAd, adLength } from "../../engine/ad.js"
+import { MONTHS } from "../../engine/season.js"
+import { SAMPLES } from "../studio/samples.js"
+import { FREE_EXPORTS } from "../../engine/quota.js"
 
-const REPO = "https://github.com/Blacksujit/DataViz-AI"
+const story = buildStory(SAMPLES["Toy vehicle sales"])
+const f = story.season
+const seconds = Math.round(adLength(planAd(story, {})))
+const total = f.months.reduce((a, b) => a + b, 0)
+const n = (v) => v.toLocaleString("en")
+
 const QUESTIONS = [
-  ["Is my file uploaded?", "No. It is read and turned into a video in your browser. Exports you keep under My videos are stored on this device too."],
+  ["Is my file uploaded?", "No. It is read and turned into a video in your browser. Videos you keep under My videos stay on this device too."],
   ["What file do I need?", "A CSV or Excel export with a date and an amount for each sale. A full year with one stand-out month gets the year story. Six months or more can show a fall, a new best seller or steady growth."],
   ["Can it get a figure wrong?", "Code adds up every figure from your rows. No model writes numbers. If you type one that is not in your file, the editor flags it and will not export."],
-  ["Does it work without a connection?", "The page and the music open offline after one visit. The AI voice has to download once, on first use."],
-]
-const STEPS = [
-  [FileSpreadsheet, "Add your file", "A CSV or Excel export. It is read on your device and never uploaded."],
-  [ListChecks, "Check what it found", "Your best month, how far above the others it was, and what sold most. Pick a style."],
-  [Download, "Edit and export", "Change the script, voice, music and brand, then save it vertical, square or wide."],
+  ["Does it work without a connection?", "The page and the music open offline after one visit. The AI voice downloads once, on first use."],
 ]
 
 export default function Landing() {
   return (
-    <>
-      <Top><Button variant="ghost" size="sm" asChild><a href={REPO} aria-label="GitHub"><Github /><span className="hidden sm:inline">GitHub</span></a></Button><Button variant="ghost" size="sm" asChild><a href="/pricing">Pricing</a></Button><Button size="sm" asChild><a href="/studio">Open studio</a></Button></Top>
-      <main className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-10 md:grid-cols-[1.2fr_1fr] md:py-16">
-        <div className="flex flex-col items-start gap-5">
-          <h1 className="text-4xl font-semibold leading-[1.05] !tracking-[-0.035em] sm:text-5xl md:text-6xl">Your sales file, told as a video</h1>
-          <p className="max-w-md text-lg text-muted-foreground">It finds the story in your numbers, such as the month that carried your year or a new best seller, writes the voice-over and animates it. Every figure comes from your file.</p>
-          <div className="flex flex-wrap gap-3"><Button size="lg" asChild><a href="/studio"><Clapperboard />Make my video</a></Button><Button size="lg" variant="outline" asChild><a href="/pricing">Have us make it</a></Button></div>
-          <p className="text-sm text-muted-foreground">Free in your browser. No account, and your file is never uploaded.</p>
+    <div className="paper min-h-screen">
+      <SiteTop action={{ href: "/studio", label: "Make my video" }} />
+
+      <main className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 md:grid-cols-[1.25fr_1fr] md:py-20">
+        <div className="flex flex-col items-start gap-6">
+          <p className="fig m-0 text-sm text-muted-foreground">From {n(f.rows)} rows of a toy shop's {f.year} sales:</p>
+          <h1 className="sign m-0 text-5xl sm:text-6xl lg:text-7xl">{MONTHS[f.peak]} carried the whole year.</h1>
+          <p className="m-0 max-w-[34rem] text-lg text-muted-foreground">DataViz AI reads your sales file, finds a story like this one, writes the voice-over and turns it into a video ad you can post. Every figure is checked against your file.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a href="/studio" className="inline-flex h-12 items-center rounded-sm bg-primary px-6 font-semibold text-primary-foreground hover:brightness-110">Make my video</a>
+            <a href="/pricing" className="inline-flex h-12 items-center rounded-sm border-2 border-[var(--ink)] px-6 font-semibold hover:bg-[var(--ink)] hover:text-[var(--paper)]">Have us make it</a>
+          </div>
+          <p className="m-0 text-sm text-muted-foreground">{FREE_EXPORTS} free videos a month in your browser. No account, and your file never leaves your device.</p>
         </div>
-        <div className="flex justify-center"><Player className="h-[520px] w-auto max-w-full rounded-lg border" /></div>
+        <div className="rounded-[10px] bg-[var(--screen)] p-4 text-[var(--screen-ink)]">
+          <Player className="mx-auto block h-[min(70vh,560px)] w-auto max-w-full rounded-md" />
+          <p className="fig m-0 mt-3 flex justify-between text-xs text-[var(--screen-soft)]"><span>Made from that file</span><span>{seconds} s · 9:16</span></p>
+        </div>
       </main>
-      <section className="mx-auto max-w-5xl px-4 pb-16">
-        <h2 className="mb-6 text-2xl font-semibold md:text-3xl">How it works</h2>
-        <ol className="grid gap-4 md:grid-cols-3">
-          {STEPS.map(([Icon, name, text]) => (
-            <li key={name} className="flex flex-col gap-2 rounded-xl border bg-card p-5"><Icon className="size-6 text-primary" /><h3 className="font-medium">{name}</h3><p className="text-sm text-muted-foreground">{text}</p></li>
-          ))}
-        </ol>
-        <h2 className="mb-4 mt-14 text-2xl font-semibold md:text-3xl">Questions</h2>
-        <div className="max-w-2xl divide-y border-y">
-          {QUESTIONS.map(([q, a]) => (
-            <details key={q} className="group py-4"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">{q}<Plus className="size-4 shrink-0 text-muted-foreground group-open:rotate-45" /></summary><p className="mt-2 max-w-prose text-muted-foreground">{a}</p></details>
-          ))}
-        </div>
-        <div className="mt-10 flex flex-col items-start gap-3 pt-2">
-          <p className="max-w-md text-muted-foreground">DataViz AI is open source under the MIT licence. If it is useful to you, a star helps other people find it.</p>
-          <Button variant="outline" asChild><a href={REPO}><Github />Star on GitHub</a></Button>
+
+      <section className="border-t bg-[#f4f3ef]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-[1.4fr_1fr]">
+          <div>
+            <h2 className="sign m-0 mb-10 text-3xl md:text-4xl">What it found in that file</h2>
+            <Chart title={`${MONTHS[f.peak]} sold ${f.multiple}× an average month`} note={`Sales by month, ${f.year}`} values={f.months} labels={MONTHS.map((m) => m[0])} peak={f.peak} peakLabel={n(f.value)} />
+          </div>
+          <Receipt title={`Sales file, ${f.year}`} className="self-start" total={<ul className="m-0 p-0"><LineItem label="Year total" strong>{n(total)}</LineItem></ul>}>
+            <LineItem label="Rows read">{n(f.rows)}</LineItem>
+            <LineItem label="Best month">{MONTHS[f.peak]}</LineItem>
+            <LineItem label={`${MONTHS[f.peak]} sales`} peak checked>{n(f.value)}</LineItem>
+            <LineItem label="Against an average month" checked>{f.multiple}×</LineItem>
+            {f.category && <LineItem label={`Top line: ${f.category.top}`}>{f.category.share}%</LineItem>}
+          </Receipt>
         </div>
       </section>
-    </>
+
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <h2 className="sign m-0 mb-8 text-3xl md:text-4xl">How it works</h2>
+        <ul className="m-0 flex max-w-3xl flex-col gap-5 p-0 text-lg">
+          <LineItem label="You drop in a sales export">CSV or Excel</LineItem>
+          <LineItem label="It is read on your device">never uploaded</LineItem>
+          <LineItem label="Code finds the story and adds up every figure">no model writes a number</LineItem>
+          <LineItem label="You change the script, voice, music and brand">in the studio</LineItem>
+          <LineItem label="You download the video">vertical, square or wide</LineItem>
+        </ul>
+      </section>
+
+      <section className="border-y bg-[var(--ink)] text-[var(--paper)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-4 py-12">
+          <div>
+            <p className="sign m-0 text-3xl text-[var(--paper)] md:text-4xl">{FREE_EXPORTS} videos a month, free.</p>
+            <p className="m-0 mt-2 text-[#c9c5bc]">Or we make three for your brand from ₹2,999, about ₹1,000 a video.</p>
+          </div>
+          <a href="/pricing" className="inline-flex h-12 items-center rounded-sm bg-primary px-6 font-semibold text-primary-foreground hover:brightness-110">See pricing</a>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <h2 className="sign m-0 mb-8 text-3xl md:text-4xl">Questions</h2>
+        <Questions items={QUESTIONS} />
+        <div className="mt-12 flex flex-wrap items-center gap-4">
+          <p className="m-0 max-w-md text-muted-foreground">The code is open. If it is useful to you, a star helps other people find it.</p>
+          <a href={REPO} className="inline-flex h-10 items-center gap-2 rounded-sm border-2 border-[var(--ink)] px-4 text-sm font-semibold"><Github className="size-4" />Star on GitHub</a>
+        </div>
+      </section>
+      <Footer />
+    </div>
   )
 }
-

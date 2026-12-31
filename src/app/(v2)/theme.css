@@ -1,7 +1,8 @@
-/* Darkmatter theme from tweakcn (Apache-2.0), https://github.com/jnsahaj/tweakcn. Components: shadcn/ui (MIT). */
+/* Till roll identity, spec 022. Tokens are named for what they mean in the product. Components: shadcn/ui (MIT). */
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/archivo/wdth.css";
 @source "../../ui";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
@@ -14,42 +15,56 @@
  --radius-sm:calc(var(--radius) * .6); --radius-md:calc(var(--radius) * .8); --radius-lg:var(--radius); --radius-xl:calc(var(--radius) * 1.4);
  --font-sans:var(--font); --font-mono:var(--font-figures); --shadow-xs:var(--sh); --shadow-sm:var(--sh); --shadow:var(--sh);
 }
-@layer base { *{ border-color:var(--border); } body{ margin:0; background:var(--background); color:var(--foreground); font-family:var(--font); } button{cursor:pointer} h1,h2,h3{ color:#f2f1f3; text-wrap:balance; letter-spacing:-0.015em } p{ text-wrap:pretty } }
+@layer base {
+  *{ border-color:var(--border); }
+  body{ margin:0; background:var(--background); color:var(--foreground); font-family:var(--text-font); }
+  button{cursor:pointer}
+  h1,h2,h3{ color:var(--head); text-wrap:balance; }
+  p{ text-wrap:pretty }
+}
+/* Contextual tokens */
 :root{
-  --background:#121113;
-  --foreground:#c1c1c1;
-  --card:#18171a;
-  --card-foreground:#c1c1c1;
-  --popover:#121113;
-  --popover-foreground:#c1c1c1;
-  --primary:#e78a53;
-  --primary-foreground:#121113;
-  --secondary:#5f8787;
-  --secondary-foreground:#121113;
-  --muted:#222222;
-  --muted-foreground:#8f8f8f;
-  --accent:#333333;
-  --accent-foreground:#c1c1c1;
-  --destructive:#5f8787;
-  --destructive-foreground:#121113;
-  --border:#222222;
-  --input:#222222;
-  --ring:#e78a53;
-  --chart-1:#5f8787;
-  --chart-2:#e78a53;
-  --chart-3:#fbcb97;
-  --chart-4:#888888;
-  --chart-5:#999999;
-  --sidebar:#121212;
-  --sidebar-foreground:#c1c1c1;
-  --sidebar-primary:#e78a53;
-  --sidebar-primary-foreground:#121113;
-  --sidebar-accent:#333333;
-  --sidebar-accent-foreground:#c1c1c1;
-  --sidebar-border:#222222;
-  --sidebar-ring:#e78a53;
-  --radius:0.75rem;
-  --font:'Geist Variable', system-ui, sans-serif;
-  --font-figures:'Geist Mono Variable', ui-monospace, monospace;
-  --sh:0px 1px 4px 0px color-mix(in srgb, #000000 5%, transparent);
-  }
+  --paper:#fbfbf9; --ink:#131313; --ink-soft:#5c5a55; --rule:#d9d6cf; --rest:#c9c5bc;
+  --peak:#e0201b; --peak-ink:#ffffff; --flag:#b00020;
+  --screen:#18181a; --screen-raise:#212124; --screen-ink:#eceae6; --screen-soft:#9a9893; --screen-rule:#2e2e32; --screen-rest:#4a4a4f; --screen-flag:#ff7a7a; --screen-peak-text:#ff5a52;
+  --sign-font:'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --text-font:'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --figure-font:'JetBrains Mono Variable', ui-monospace, monospace;
+
+  /* the studio: a dark screening room so the video is the brightest thing */
+  --background:var(--screen); --foreground:var(--screen-ink); --head:#fbfbf9;
+  --card:var(--screen-raise); --card-foreground:var(--screen-ink);
+  --popover:var(--screen-raise); --popover-foreground:var(--screen-ink);
+  --primary:var(--peak); --primary-foreground:var(--peak-ink);
+  --secondary:var(--screen-raise); --secondary-foreground:var(--screen-ink);
+  --muted:var(--screen-raise); --muted-foreground:var(--screen-soft);
+  --accent:#2a2a2e; --accent-foreground:var(--screen-ink);
+  --destructive:var(--screen-flag); --destructive-foreground:var(--screen);
+  --border:var(--screen-rule); --input:var(--screen-rule); --ring:var(--screen-peak-text);
+  --mark:var(--screen-peak-text); --bar-rest:var(--screen-rest); --flag-now:var(--screen-flag);
+  --sidebar:#141416; --sidebar-foreground:var(--screen-ink); --sidebar-primary:var(--peak); --sidebar-primary-foreground:var(--peak-ink);
+  --sidebar-accent:#2a2a2e; --sidebar-accent-foreground:var(--screen-ink); --sidebar-border:var(--screen-rule); --sidebar-ring:var(--screen-peak-text);
+  --radius:0.25rem;
+  --font:var(--text-font); --font-figures:var(--figure-font);
+  --sh:none;
+}
+/* the site: the paper a shop already has */
+.paper{
+  --background:var(--paper); --foreground:var(--ink); --head:var(--ink);
+  --card:#ffffff; --card-foreground:var(--ink); --popover:#ffffff; --popover-foreground:var(--ink);
+  --secondary:#f1efea; --secondary-foreground:var(--ink); --muted:#f1efea; --muted-foreground:var(--ink-soft);
+  --accent:#efede7; --accent-foreground:var(--ink);
+  --destructive:var(--flag); --destructive-foreground:#fff;
+  --border:var(--rule); --input:var(--rule); --ring:var(--ink);
+  --mark:var(--peak); --bar-rest:var(--rest); --flag-now:var(--flag);
+  background:var(--background); color:var(--foreground);
+}
+/* Shared parts */
+.sign{ font-family:var(--sign-font); font-weight:800; font-stretch:125%; letter-spacing:-0.012em; line-height:1.02; }
+.fig{ font-family:var(--figure-font); font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
+.leader{ flex:1; min-width:1.5rem; border-bottom:2px dotted currentColor; opacity:.35; transform:translateY(-0.3em); }
+.tear{ -webkit-mask:radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 0/16px 100% repeat-x; mask:radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 0/16px 100% repeat-x; padding-bottom:22px; }
+.stamp{ display:inline-block; font:600 10px/1.4 var(--figure-font); letter-spacing:.04em; color:var(--mark); border:1.5px solid var(--mark); padding:0 5px; border-radius:2px; transform:rotate(-4deg); white-space:nowrap; }
+.dash-top{ border-top:2px dashed currentColor; }
+.flagged{ color:var(--flag-now); text-decoration:underline wavy; text-underline-offset:3px; }
+@media (prefers-reduced-motion: reduce){ *{ animation:none!important; transition:none!important; } }

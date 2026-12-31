@@ -9,6 +9,7 @@ import { Textarea } from "@/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
 import { THEMES } from "../../engine/render.js";
 import { seasonScript, unknownFigures } from "../../engine/season.js";
+import ScriptLine from "../till/ScriptLine.jsx";
 import Variants from "../studio/Variants.jsx";
 import Styles from "./Styles.jsx";
 import { adLength } from "../../engine/ad.js";
@@ -51,7 +52,8 @@ function Script({ s }) {
       <div key={type} className={"grid gap-2 border-l-2 pl-3 " + (playingNow ? "border-primary" : "border-transparent")}
         onFocus={() => !playingNow && at >= 0 && s.seek(from + 1.8)}>
         <Field label={BEATS[type]}><Textarea rows={3} disabled={busy} aria-invalid={unknown.length > 0} value={script.lines?.[type] ?? line} onChange={(e) => setScript({ ...script, lines: { ...script.lines, [type]: e.target.value } })} /></Field>
-        {unknown.length > 0 && <p className="text-sm text-destructive">Not in your data: {unknown.join(", ")}</p>}
+        <ScriptLine line={script.lines?.[type] ?? line} unknown={unknown} />
+        {unknown.length > 0 && <p className="text-sm text-destructive">Not in your file: {unknown.join(", ")}. Export waits until it is fixed.</p>}
         <div className="flex items-center gap-3 text-xs text-muted-foreground"><span className="w-24 shrink-0">{longer ? `${longer} s longer` : "Normal length"}</span>
           <Slider aria-label={`${BEATS[type]} extra seconds`} min={0} max={2} step={1} value={[longer]} disabled={busy} onValueChange={([v]) => set({ longer: { ...draft.longer, [type]: v } })} /></div>
       </div>

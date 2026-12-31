@@ -1,5 +1,5 @@
 import "@fontsource-variable/archivo";
-import "@fontsource-variable/geist";
+
 import "./theme.css";
 import Offline from "../../components/app/Offline.jsx";
 
@@ -8,7 +8,7 @@ export const metadata = {
   description: "Turn a sales export into a narrated video. Figures stay exact and your file stays on your device.",
   icons: { icon: "/icons/192.png", apple: "/icons/192.png" },
 };
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#121113" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#18181a" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

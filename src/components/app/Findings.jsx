@@ -5,6 +5,9 @@ import { SidebarTrigger } from "@/ui/sidebar";
 import { MONTHS, shortFigure } from "../../engine/season.js";
 import Frame from "../Frame.jsx";
 import Styles from "./Styles.jsx";
+import Chart from "../till/Chart.jsx";
+import Receipt from "../till/Receipt.jsx";
+import LineItem from "../till/LineItem.jsx";
 
 export default function Findings({ s, next, back }) {
   const { story, scenes, draft } = s;
@@ -16,20 +19,18 @@ export default function Findings({ s, next, back }) {
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3"><SidebarTrigger /><div className="flex-1 font-medium">What we found</div><Button variant="outline" size="sm" onClick={back}><Upload />Another file</Button></header>
       <main className="mx-auto grid w-full max-w-5xl gap-4 p-4 lg:grid-cols-[1.35fr_1fr] lg:p-8">
         <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="text-3xl font-semibold md:text-4xl">{f ? `${MONTHS[f.peak]} carried your year.` : story.title}</h1>
+          <h1 className="sign m-0 text-4xl md:text-5xl">{f ? `${MONTHS[f.peak]} carried your year.` : story.title}</h1>
           {f ? (
             <>
-              <Card>
-                <CardHeader><CardTitle>Sales by month, {f.year}</CardTitle><CardDescription>{MONTHS[f.peak]} is {f.multiple} times an average other month</CardDescription></CardHeader>
-                <CardContent>
-                  <div className="flex h-40 items-end gap-1.5">{f.months.map((v, i) => <div key={i} title={`${MONTHS[i]}: ${shortFigure(v, f.unit)}`} className={"flex-1 rounded-t-sm " + (i === f.peak ? "bg-primary" : "bg-muted-foreground/30")} style={{ height: (100 * v) / top + "%" }} />)}</div>
-                  <div className="mt-1 flex gap-1.5 text-center text-xs text-muted-foreground">{MONTHS.map((m) => <span key={m} className="flex-1">{m[0]}</span>)}</div>
-                </CardContent>
-              </Card>
-              <div className="grid grid-cols-2 gap-4">
-                <Card><CardHeader><CardDescription>Best month</CardDescription><CardTitle className="font-mono text-3xl">{shortFigure(f.value, f.unit)}</CardTitle></CardHeader></Card>
-                {f.category && <Card><CardHeader><CardDescription>{f.category.top} share</CardDescription><CardTitle className="font-mono text-3xl">{f.category.share}%</CardTitle></CardHeader></Card>}
-              </div>
+              <Card><CardContent className="pt-6">
+                <Chart title={`${MONTHS[f.peak]} sold ${f.multiple}× an average other month`} note={`Sales by month, ${f.year}`} values={f.months} labels={MONTHS.map((m) => m[0])} peak={f.peak} peakLabel={shortFigure(f.value, f.unit)} height={160} />
+              </CardContent></Card>
+              <Receipt title={`Your file, ${f.year}`}>
+                <LineItem label="Best month">{MONTHS[f.peak]}</LineItem>
+                <LineItem label={`${MONTHS[f.peak]} sales`} peak checked>{shortFigure(f.value, f.unit)}</LineItem>
+                <LineItem label="Against an average other month" checked>{f.multiple}×</LineItem>
+                {f.category && <LineItem label={`${f.category.top} share`}>{f.category.share}%</LineItem>}
+              </Receipt>
               <p className="text-sm text-muted-foreground">Worked out from {f.rows.toLocaleString("en")} rows of your file.</p>
             </>
           ) : (

@@ -15,7 +15,7 @@ function Video({ entry, onEdit, onRemove }) {
     return () => URL.revokeObjectURL(next);
   }, [entry]);
   return (
-    <li className="flex flex-col gap-2 rounded-xl border bg-card p-3">
+    <li className="flex flex-col gap-2 rounded-sm border bg-card p-3">
       {url && <video src={`${url}#t=1`} controls playsInline preload="auto" className="aspect-square w-full rounded-lg bg-background object-contain" />}
       <h2 className="line-clamp-2 text-sm font-medium">{entry.title}</h2>
       <p className="font-mono text-xs text-muted-foreground">{new Date(entry.id).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · {entry.draft.format} · {Math.round(entry.seconds)} s</p>

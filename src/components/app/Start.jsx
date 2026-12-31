@@ -47,11 +47,12 @@ export default function Start({ s, next }) {
     <>
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 font-medium"><SidebarTrigger />New video</header>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:py-12">
-        <h1 className="text-3xl font-semibold md:text-4xl">Add your sales file</h1>
-        <label className={"flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-10 text-center focus-within:border-primary " + (over ? "border-primary" : "")}
+        <h1 className="sign m-0 text-4xl md:text-5xl">Drop in your sales file.</h1>
+        <p className="m-0 text-muted-foreground">A CSV or Excel export with a date and an amount for each sale. It is read on this device and never uploaded.</p>
+        <label className={"tear flex cursor-pointer flex-col items-center gap-3 border-2 border-b-0 border-dashed bg-card p-10 text-center focus-within:border-[var(--mark)] " + (over ? "border-[var(--mark)]" : "")}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); open(e.dataTransfer.files[0]); }}>
-          <Upload className="size-8 text-primary" /><span className="font-medium">Choose a CSV or Excel file, or drop it here</span>
+          <Upload className="size-8 text-[var(--mark)]" /><span className="font-medium">Choose a CSV or Excel file, or drop it here</span>
           <span className="text-sm text-muted-foreground">It needs a date column and an amount column</span>
           <input type="file" accept=".csv,.tsv,.txt,.xlsx" className="sr-only" onChange={(e) => { open(e.target.files[0]); e.target.value = ""; }} />
         </label>
