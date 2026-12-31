@@ -1,5 +1,6 @@
 // The sales-year story: facts and script computed from a dated sales export. No model writes a figure.
 import { fmt } from "./story.js";
+import { hindiText } from "./hindi.js";
 
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -478,7 +479,7 @@ export const weekSpan = (f) => {
 const UNIT_WORD = { "₹": "rupees", $: "dollars", "€": "euros", "£": "pounds" };
 const quarter = (f, from) => `${mn(f, from)} to ${mn(f, from + 2)}`;
 
-export function seasonScript(f, lines = {}, pick) {
+export function seasonScript(f, lines = {}, pick, lang = "en") {
   const peak = mn(f, f.peak), ready = mn(f, f.peak - 1);
   const figure = shortFigure(f.value, f.unit);
   const hooks = HOOKS[f.shape ?? "peak"];
@@ -511,12 +512,14 @@ export function seasonScript(f, lines = {}, pick) {
       : f.shape === "steady" ? "Keep the steady months coming. See what your own file says."
       : `So be ready by ${ready}. See your own peak month.`,
   };
-  return Object.fromEntries(seasonBeats(f, pick).map((type) => [type, lines[type]?.trim() || text[type]]));
+  // Hindi keeps the same scenes and the same figures; only the words change
+  const words = lang === "hi" ? hindiText(f, seed(f)) : text;
+  return Object.fromEntries(seasonBeats(f, pick).map((type) => [type, lines[type]?.trim() || words[type]]));
 }
 
 const SECONDS = { "fact-best-week": 6.5, "hook-total": 4.5, "hook-question": 4, "fact-daily": 5.5, "fact-order": 6.5, "fact-top-seller": 6, "fact-festival": 6.5, "fact-rising": 7, "fact-streak": 6.5, "fact-milestone": 6, "season-hook": 5, "fact-hook": 4.5, "season-peak": 9, "fact-two-peaks": 8, "fact-steady": 7, "season-share": 5.5, "fact-yoy": 6, "fact-best-day": 6.5, "fact-weekday": 6, "season-action": 5.5, "fact-action": 5 };
 
-export const planSeason = (f, lines, pick) => Object.entries(seasonScript(f, lines, pick)).map(([type, voice]) => ({ type, voice, text: voice, seconds: SECONDS[type] }));
+export const planSeason = (f, lines, pick, lang) => Object.entries(seasonScript(f, lines, pick, lang)).map(([type, voice]) => ({ type, voice, text: voice, seconds: SECONDS[type] }));
 
 // Figures in a typed line that the data does not contain.
 export function unknownFigures(line, f) {
@@ -541,7 +544,7 @@ export function unknownFigures(line, f) {
 }
 
 // One clip per sentence leaves a breath between ideas. A dot inside a number is not an end.
-export const spoken = (line) => line.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
+export const spoken = (line) => line.split(/(?<=[.!?।])\s+/).map((s) => s.trim()).filter(Boolean);
 
 // The voice model reads "1.09M" badly, so it is given words.
 export const speakable = (s) => s

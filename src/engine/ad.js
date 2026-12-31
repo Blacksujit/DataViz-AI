@@ -46,7 +46,7 @@ function narrate(story, spoken) {
 }
 
 export function planAd(story, brand = {}) {
-  if (story.season) return planSeason(story.season, brand.lines, brand.facts);
+  if (story.season) return planSeason(story.season, brand.lines, brand.facts, brand.lang);
   const top = story.items[story.highlight];
   const spoken = (v) => (story.unit === "%" ? `${fmt(v)} percent` : fmt(v, story.unit));
   const name = (brand.name || "").trim();
