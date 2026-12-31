@@ -10,6 +10,7 @@ import { adLength } from "../../engine/ad.js";
 import { NAMES } from "../studio/samples.js";
 import Frame from "../Frame.jsx";
 import Panel from "./Panel.jsx";
+import { FREE_EXPORTS } from "../../engine/quota.js";
 
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 
@@ -31,7 +32,8 @@ export default function Editor({ s, restart }) {
         <SidebarTrigger /><div className="min-w-0 flex-1 truncate font-medium">Your video</div>
         <div className="hidden sm:block">{shapes}</div>
         <Button variant="ghost" size="sm" className="hidden md:inline-flex" disabled={busy} onClick={restart}>New video</Button>
-        <Button size="sm" id="export" disabled={busy || unknown.length > 0} onClick={s.exportVideo}><Download />Export</Button>
+        {s.freeLeft !== null && <a href="/pricing" className="hidden whitespace-nowrap text-xs text-muted-foreground hover:underline lg:inline">{s.freeLeft} of {FREE_EXPORTS} free videos left this month</a>}
+        <Button size="sm" id="export" disabled={busy || unknown.length > 0 || s.freeLeft === 0} onClick={s.exportVideo}><Download />Export</Button>
       </header>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
         <main className="flex min-w-0 flex-1 flex-col items-center gap-3 bg-muted/40 p-4">
@@ -49,6 +51,7 @@ export default function Editor({ s, restart }) {
             </div>
           )}
           {s.status.text && !exporting && <p role="status" className={"text-center text-sm " + (s.status.error ? "text-destructive" : "text-muted-foreground")}>{s.status.text}</p>}
+          {s.freeLeft === 0 && !exporting && <p role="alert" className="text-center text-sm">You've made your {FREE_EXPORTS} free videos this month. More open on the 1st, or <a href="/pricing" className="underline">see Pricing</a> to have us make them.</p>}
           {unknown.length > 0 && <p role="alert" className="text-sm text-destructive">The script has a figure that is not in your data. Fix it to export.</p>}
           <ol className="flex w-full max-w-xl gap-2 overflow-x-auto p-1">
             {story && s.scenes.map((scene, i) => {
