@@ -336,7 +336,9 @@ export function factCandidates(f) {
   const list = [
     f.category && [s % 2 ? "fact-top-seller" : "season-share", 0.35 + f.category.share / 200],
     f.change !== null && f.change !== undefined && ["fact-yoy", Math.min(1, Math.abs(f.change) / 40)],
-    f.bestDay && ["fact-best-day", Math.min(1, f.bestDay.multiple / 6)],
+    // a best day inside a festival week that is told already would say the same thing twice
+    f.bestDay && !(f.festival?.multiple && f.festival.month === f.bestDay.month && f.festival.marks.some((d) => Math.abs(d - f.bestDay.day) <= 4))
+      && ["fact-best-day", Math.min(1, f.bestDay.multiple / 6)],
     f.weekday && ["fact-weekday", Math.min(1, (f.weekday.share - 14) / 20)],
     // a festival in the best month is only a coincidence of dates unless its week also sold more
     f.festival && ["fact-festival", f.festival.multiple ? Math.min(1, 0.2 + f.festival.multiple / 4) : 0.4],
