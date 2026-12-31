@@ -115,3 +115,18 @@ test("the festive style draws every scene of the toy, sweet, café and boutique 
     }
   }
 });
+test("a cut between scenes fades the last frame out over a third of a second, and only then", async () => {
+  const { recorder } = await import("../src/engine/checks.js");
+  const story = buildStory(bakery()), list = planAd(story, {});
+  const made = [];
+  globalThis.OffscreenCanvas = class { constructor(w, h) { this.width = w; this.height = h; made.push(this); } getContext() { const r = recorder(); r.ctx.canvas = this; return r.ctx; } };
+  try {
+    const drawn = (t) => { const r = recorder(); let images = 0; r.ctx.drawImage = () => { images++; }; r.ctx.canvas = { width: 540, height: 960 }; drawAd(r.ctx, story, list, "aurora", { color: "#ffb000", style: "kinetic" }, t); return images; };
+    const second = list[0].seconds;
+    assert.equal(drawn(second + 0.1), 1);
+    assert.equal(drawn(second + 0.5), 0);
+    assert.equal(drawn(0.1), 0);
+    assert.equal(drawAdOff(story, list, second + 0.1), 0);
+  } finally { delete globalThis.OffscreenCanvas; }
+  function drawAdOff(story, list, t) { const r = recorder(); let images = 0; r.ctx.drawImage = () => { images++; }; r.ctx.canvas = { width: 540, height: 960 }; drawAd(r.ctx, story, list, "aurora", { color: "#ffb000", style: "kinetic", transitions: false }, t); return images; }
+});
