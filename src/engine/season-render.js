@@ -132,7 +132,7 @@ function steps(ctx, f, v, u, t, accent, cta) {
 }
 
 // Captions show one sentence at a time, timed by its share of the line, in step with the voice. Splitting on sentence ends "1.09M" whole.
-export const sentences = (line) => line.split(/(?<=[.!?])\s+/).filter(Boolean);
+export const sentences = (line) => line.split(/(?<=[.!?।])\s+/).filter(Boolean);
 
 export function caption(ctx, line, t, spokenFor, w, h, u) {
   const parts = sentences(line);

@@ -56,11 +56,13 @@ export function useStudio() {
   const factsKey = story?.season ? `${story.season.rows}:${story.season.total}` : null;
   const facts = draft.facts?.key === factsKey ? draft.facts.list : undefined;
   const setFacts = (list) => set({ facts: { key: factsKey, list } });
-  const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, facts, color: draft.color, logo, backdrop, product, captions: draft.captions };
-  const key = (scenes) => JSON.stringify([draft.voice, draft.pace, scenes.map((s) => s.voice)]);
+  const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, facts, lang: draft.lang ?? "en", color: draft.color, logo, backdrop, product, captions: draft.captions };
+  // there is no Hindi voice yet, so a Hindi video has captions and music only
+  const voiceOn = draft.lang === "hi" ? "" : draft.voice;
+  const key = (scenes) => JSON.stringify([voiceOn, draft.pace, scenes.map((s) => s.voice)]);
   // Narrated scenes stretch to fit their voice clip.
   const fitVoice = (scenes, clips) => {
-    if (clips && draft.voice && clips.key === key(scenes)) scenes.forEach((s, i) => { s.spokenFor = clips.list[i].duration; s.seconds = Math.max(s.seconds, s.spokenFor + 0.6); });
+    if (clips && voiceOn && clips.key === key(scenes)) scenes.forEach((s, i) => { s.spokenFor = clips.list[i].duration; s.seconds = Math.max(s.seconds, s.spokenFor + 0.6); });
     scenes.forEach((s) => { s.seconds += draft.longer?.[s.type] ?? 0; });
     return scenes;
   };
@@ -144,10 +146,10 @@ export function useStudio() {
 
   async function narrated() {
     const planned = planAd(story, brand);
-    if (!draft.voice) return { list: null, planned };
+    if (!voiceOn) return { list: null, planned };
     let clips = voices;
     if (!clips || clips.key !== key(planned)) {
-      clips = { key: key(planned), list: await synthesize(planned.map((s) => speakable(s.voice)), draft.voice, say, draft.pace) };
+      clips = { key: key(planned), list: await synthesize(planned.map((s) => speakable(s.voice)), voiceOn, say, draft.pace) };
       setVoices(clips);
     }
     return { list: clips.list, planned: fitVoice(planned, clips) };
@@ -171,7 +173,7 @@ export function useStudio() {
     let store = null;
     try { store = localStorage; } catch {}
     if (store && exportsLeft(store) === 0) { setFreeLeft(0); say(limitMessage(), true); return; }
-    if (draft.voice || draft.music) await startAudio();
+    if (voiceOn || draft.music) await startAudio();
     const { list, planned } = await narrated();
     const seconds = adLength(planned);
     say(`Recording ${Math.round(seconds)} seconds. Keep this tab open and visible.`);
