@@ -108,7 +108,11 @@ export function readDated(header, body) {
   const cells = body.map((r) => r[amountCol]).join(" ");
   // Rs. and INR are rupees too
   const unit = cells.match(/[$₹€£]/)?.[0] ?? (/(?:^|\s)(?:rs\.?|inr)\s*\d/i.test(cells) ? "₹" : "");
-  return { header, body, dateCol, dayFirst, amountCol, unit };
+  // how many were sold, when the file says so alongside the money
+  const quantityCol = header.findIndex((h, i) => i !== amountCol && /quantity|\bqty\b|units|pieces|pcs/i.test(h) && numbers(i));
+  // an order or invoice number, when each order can span several rows
+  const orderCol = header.findIndex((h, i) => i !== amountCol && i !== dateCol && /(order|invoice|bill|receipt|voucher)\s*(no|num|number|id|#)?\.?$/i.test(h.trim()));
+  return { header, body, dateCol, dayFirst, amountCol, unit, quantityCol, orderCol };
 }
 
 // Twelve consecutive complete months, newest first choice: a calendar year or an April-to-March year if there is one.
@@ -127,7 +131,7 @@ export function seasonFacts(rawHeader, rawBody) {
   if (rawBody.length < 12) return null;
   const read = readDated(rawHeader, rawBody);
   if (!read) return null;
-  const { header, body, dateCol, dayFirst, amountCol, unit } = read;
+  const { header, body, dateCol, dayFirst, amountCol, unit, quantityCol, orderCol } = read;
 
   const totals = new Map(); // year * 12 + month -> total
   const days = new Map(); // "y-m-d" -> total, only when the file has days
@@ -180,7 +184,7 @@ export function seasonFacts(rawHeader, rawBody) {
     const all = sum([...totalsBy.values()]);
     if (totalsBy.size < 2 || totalsBy.size > 40 || !(all > 0)) continue;
     const items = [...totalsBy].map(([label, v]) => ({ label, value: cents(v) })).sort((a, b) => b.value - a.value);
-    category = { items, name: header[col], top: items[0].label, share: Math.round((items[0].value / all) * 100) };
+    category = { items, name: header[col], col, top: items[0].label, share: Math.round((items[0].value / all) * 100) };
     // each item's twelve months, for the rising star
     const byMonth = new Map(items.map((it) => [it.label, Array(12).fill(0)]));
     for (const r of body) {
@@ -228,6 +232,8 @@ export function seasonFacts(rawHeader, rawBody) {
     bestDay, weekday, change: change !== null && Math.abs(change) >= 5 ? change : null,
     name: header[amountCol], total: cents(total), returns: returns > 0 ? cents(returns) : null,
     festival: festivalOf(k, months, peak, second, days, inWindow),
+    daily: dailyRate(body, { dateCol, dayFirst, quantityCol, k, inside, category }),
+    order: biggestOrder(body, { dateCol, dayFirst, amountCol, orderCol, inside }),
     rising: risingStar(category, total),
     streak: streakOf(months, total / 12),
     milestone: milestoneOf(total, before && sum(before), unit),
@@ -288,6 +294,38 @@ function risingStar(category, total) {
   return best;
 }
 
+// How many a day, on average, of the top seller (or of everything): from a quantity column, over the twelve months.
+function dailyRate(body, { dateCol, dayFirst, quantityCol, k, inside, category }) {
+  if (quantityCol < 0) return null;
+  const col = category && category.col;
+  let all = 0, top = 0;
+  for (const r of body) {
+    const when = monthOf(r[dateCol], dayFirst), q = number(r[quantityCol]);
+    if (!when || q === null || q < 0 || !inside(when[0] * 12 + when[1])) continue;
+    all += q;
+    if (col !== undefined && r[col] === category.top) top += q;
+  }
+  const length = Math.round((Date.UTC(Math.floor((k + 12) / 12), (k + 12) % 12, 1) - Date.UTC(Math.floor(k / 12), k % 12, 1)) / 864e5);
+  const perDay = (n) => Math.round(n / length);
+  if (top && perDay(top) >= 2) return { label: category.top, value: perDay(top), days: length };
+  return perDay(all) >= 2 ? { label: null, value: perDay(all), days: length } : null;
+}
+
+// The largest single order, when the file has order numbers: at least 20 orders, and three times a typical one.
+function biggestOrder(body, { dateCol, dayFirst, amountCol, orderCol, inside }) {
+  if (orderCol < 0) return null;
+  const orders = new Map();
+  for (const r of body) {
+    const when = monthOf(r[dateCol], dayFirst), v = number(r[amountCol]), id = String(r[orderCol] ?? "").trim();
+    if (!when || v === null || v < 0 || !id || !inside(when[0] * 12 + when[1])) continue;
+    orders.set(id, (orders.get(id) ?? 0) + v);
+  }
+  if (orders.size < 20) return null;
+  const values = [...orders.values()], typical = median(values), value = Math.max(...values);
+  const multiple = typical > 0 ? Math.floor((value / typical) * 10) / 10 : 0;
+  return multiple >= 3 ? { value: cents(value), typical: cents(typical), multiple, count: orders.size } : null;
+}
+
 // The longest run of months above the monthly average: four or more, but not the whole year.
 function streakOf(months, mean) {
   let best = { from: 0, length: 0 }, from = 0, length = 0;
@@ -345,21 +383,30 @@ export function factCandidates(f) {
     f.rising && ["fact-rising", Math.min(1, f.rising.growth / 4)],
     f.streak && ["fact-streak", Math.min(0.9, f.streak.length / 10)],
     f.milestone && ["fact-milestone", f.milestone.first ? 0.85 : 0.4],
+    f.daily && ["fact-daily", 0.45],
+    f.order && ["fact-order", Math.min(0.95, f.order.multiple / 12)],
   ].filter((e) => e && e[0] !== main);
   // a seeded nudge breaks near ties differently for different files
-  const nudge = (type) => ((s >> type.length) % 7) / 50;
+  const nudge = (type) => ((s >> type.length) % 7) / 30;
   return list.sort((a, b) => (b[1] + nudge(b[0])) - (a[1] + nudge(a[0])));
 }
 
 // The scenes of a sales-year video: opener, main fact, two or three more facts of different kinds, then what to do.
 // pick is the list of middle facts the owner chose in the studio; without it the strongest two are used.
 export function seasonBeats(f, pick) {
-  const found = factCandidates(f).map(([type]) => type);
-  const middle = Array.isArray(pick) ? pick.filter((type) => found.includes(type)).slice(0, 3) : found.slice(0, 2);
-  const hook = f.shape === "peak" ? "season-hook" : "fact-hook";
+  const scored = factCandidates(f), found = scored.map(([type]) => type);
+  // a third fact when the file has a strong one to spare
+  const count = scored.length >= 4 && scored[2][1] >= 0.45 ? 3 : 2;
+  const middle = Array.isArray(pick) ? pick.filter((type) => found.includes(type)).slice(0, 3) : found.slice(0, count);
+  // three kinds of opener, picked by the file: words over the year's line, the year's total, or a question
+  const hook = [f.shape === "peak" ? "season-hook" : "fact-hook", "hook-total", "hook-question"][seed(f) % 3];
   return [hook, mainBeat(f), ...middle, "fact-action"];
 }
 
+const QUESTIONS = {
+  peak: "Which month paid for your year?", "two-peaks": "When does your shop really make its money?",
+  steady: "Does your shop have a big month?", days: "Which days carry your shop?",
+};
 const HOOKS = {
   peak: ["Most of the year, sales tick along. Then one month changes everything.", "Your sales file has a story. It is about one month.", "Every shop has a month that pays for the year. Here is yours."],
   "two-peaks": ["Your year has two seasons. Here they are.", "Not one big month, but two."],
@@ -377,6 +424,8 @@ export function seasonScript(f, lines = {}, pick) {
   const text = {
     "season-hook": hooks[seed(f) % hooks.length],
     "fact-hook": hooks[seed(f) % hooks.length],
+    "hook-total": `${f.period ?? f.year}: ${shortFigure(f.total, f.unit)} in sales. Here is what was inside it.`,
+    "hook-question": QUESTIONS[f.shape ?? "peak"],
     "season-peak": `In ${yearAt(f, f.peak)}, ${peak} brought in ${figure}. That is ${times(f.multiple)} an average other month.`
       + (f.repeats ? ` And it peaked in ${peak} the year before, too.` : ""),
     "fact-two-peaks": f.second && `${mn(f, f.peak)} and ${mn(f, f.second.index)} carried your year, with ${figure} and ${shortFigure(f.second.value, f.unit)}.`,
@@ -394,6 +443,8 @@ export function seasonScript(f, lines = {}, pick) {
     "fact-milestone": f.milestone && (f.milestone.first
       ? `Your first ${f.milestone.label} year: ${shortFigure(f.total, f.unit)} in all.`
       : `Your year passed ${f.milestone.label}: ${shortFigure(f.total, f.unit)} in all.`),
+    "fact-daily": f.daily && (f.daily.label ? `${f.daily.label}: ${f.daily.value} sold a day, on average.` : `You sold ${f.daily.value} a day, on average.`),
+    "fact-order": f.order && `Your biggest single order: ${shortFigure(f.order.value, f.unit)}, ${f.order.multiple} times a typical order.`,
     "fact-action": f.shape === "days" ? "Plan for your busiest days. See what your own file says."
       : f.shape === "steady" ? "Keep the steady months coming. See what your own file says."
       : `So be ready by ${ready}. See your own peak month.`,
@@ -401,7 +452,7 @@ export function seasonScript(f, lines = {}, pick) {
   return Object.fromEntries(seasonBeats(f, pick).map((type) => [type, lines[type]?.trim() || text[type]]));
 }
 
-const SECONDS = { "fact-top-seller": 6, "fact-festival": 6.5, "fact-rising": 7, "fact-streak": 6.5, "fact-milestone": 6, "season-hook": 5, "fact-hook": 4.5, "season-peak": 9, "fact-two-peaks": 8, "fact-steady": 7, "season-share": 5.5, "fact-yoy": 6, "fact-best-day": 6.5, "fact-weekday": 6, "season-action": 5.5, "fact-action": 5 };
+const SECONDS = { "hook-total": 4.5, "hook-question": 4, "fact-daily": 5.5, "fact-order": 6.5, "fact-top-seller": 6, "fact-festival": 6.5, "fact-rising": 7, "fact-streak": 6.5, "fact-milestone": 6, "season-hook": 5, "fact-hook": 4.5, "season-peak": 9, "fact-two-peaks": 8, "fact-steady": 7, "season-share": 5.5, "fact-yoy": 6, "fact-best-day": 6.5, "fact-weekday": 6, "season-action": 5.5, "fact-action": 5 };
 
 export const planSeason = (f, lines, pick) => Object.entries(seasonScript(f, lines, pick)).map(([type, voice]) => ({ type, voice, text: voice, seconds: SECONDS[type] }));
 
@@ -421,6 +472,7 @@ export function unknownFigures(line, f) {
     f.streak && [f.streak.length, shortFigure(f.streak.mean, f.unit)].join(" "),
     f.milestone && [f.milestone.label, shortFigure(f.milestone.value, f.unit)].join(" "),
     f.category && f.category.items.map((it) => it.label).join(" "), 100,
+    f.daily && f.daily.value, f.order && [shortFigure(f.order.value, f.unit), fmt(f.order.value, f.unit), f.order.multiple, shortFigure(f.order.typical, f.unit)].join(" "),
   ].filter((x) => x !== null && x !== undefined && x !== false).join(" ")));
   return found(line).filter((n) => !known.has(n));
 }

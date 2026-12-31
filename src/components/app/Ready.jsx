@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, Download, Share2, Image as Img } from "lucide-react";
+import { Check, Copy, Download, Share2, Image as Img, GalleryHorizontal } from "lucide-react";
 import { Textarea } from "@/ui/textarea";
 import { Button } from "@/ui/button";
 import { SidebarTrigger } from "@/ui/sidebar";
@@ -29,7 +29,12 @@ export default function Ready({ s, restart }) {
           <p className="text-sm text-muted-foreground">{s.draft.format}, {Math.round(seconds)} seconds. A copy is in your downloads.</p>
           <Button size="lg" onClick={() => download(blob, file.name)}><Download />Download video</Button>
           {canShare && <Button size="lg" variant="outline" onClick={() => navigator.share({ files: [file] }).catch(() => {})}><Share2 />Share</Button>}
-          <Button size="lg" variant="outline" onClick={s.poster}><Img />Save as an image</Button>
+          {s.story.season ? (
+            <>
+              <Button size="lg" variant="outline" onClick={canShare ? s.shareCards : s.saveCards}><GalleryHorizontal />{canShare ? "Share 5 cards" : "Save 5 cards (zip)"}</Button>
+              <p className="-mt-1 text-xs text-muted-foreground">Square-ish 4:5 images for an Instagram carousel or a WhatsApp status, one fact on each.</p>
+            </>
+          ) : <Button size="lg" variant="outline" onClick={s.poster}><Img />Save as an image</Button>}
           <label className="grid gap-1 text-sm">Caption to post with it
             <Textarea rows={4} value={caption} onChange={(e) => { setCaption(e.target.value); setCopied(false); }} />
           </label>

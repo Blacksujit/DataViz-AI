@@ -11,6 +11,7 @@ import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
 import { generateBackdrop } from "../../engine/backdrop.js";
 import { cutoutProduct } from "../../engine/cutout.js";
 import { drawPoster, POSTER_SIZE } from "../../engine/poster.js";
+import { zip } from "../../engine/zip.js";
 import { saveVideo } from "../../engine/library.js";
 import { exportsLeft, recordExport, limitMessage } from "../../engine/quota.js";
 import { DEFAULTS, loadDraft, saveDraft, download } from "./samples.js";
@@ -208,6 +209,35 @@ export function useStudio() {
     sheet.toBlob((blob) => download(blob, "dataviz-infographic.png"));
   }
 
+  // Up to five 4:5 cards for an Instagram carousel or a WhatsApp status: the main fact, the chosen facts and the end
+  // card, each at the last frame of its scene, so every figure is the finished one.
+  async function cards() {
+    if (!story?.season) return [];
+    const planned = planAd(story, brand), picks = planned.slice(1).slice(0, 5), cardBrand = { ...brand, captions: false };
+    const files = [];
+    for (const [i, scene] of picks.entries()) {
+      const start = adLength(planned.slice(0, planned.indexOf(scene)));
+      const sheet = document.createElement("canvas");
+      [sheet.width, sheet.height] = POSTER_SIZE;
+      drawAd(sheet.getContext("2d"), story, planned, draft.theme, cardBrand, start + scene.seconds - 0.05);
+      const blob = await new Promise((done) => sheet.toBlob(done, "image/png"));
+      files.push(new File([blob], `dataviz-card-${i + 1}.png`, { type: "image/png" }));
+    }
+    return files;
+  }
+  async function saveCards() {
+    const files = await cards();
+    if (!files.length) return;
+    const bytes = await Promise.all(files.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+    download(new Blob([zip(bytes)], { type: "application/zip" }), "dataviz-cards.zip");
+    say(`Saved ${files.length} cards in dataviz-cards.zip.`);
+  }
+  async function shareCards() {
+    const files = await cards();
+    if (files.length && navigator.canShare?.({ files })) await navigator.share({ files }).catch(() => {});
+    else await saveCards();
+  }
+
   const rewrite = async () => {
     say("Asking the on-device model…");
     try {
@@ -242,7 +272,7 @@ export function useStudio() {
       say("Backdrop added.");
       resume(0);
     }),
-    build, reopen, pause, resume, seek, play, exportVideo, poster, rewrite,
+    build, reopen, pause, resume, seek, play, exportVideo, poster, saveCards, shareCards, rewrite,
     toggle: () => (playing ? pause() : resume(clock.current.at >= total ? 0 : clock.current.at)),
     setLogoFile: async (file) => {
       if (!file) { setLogo(null); try { localStorage.removeItem("dataviz-logo"); } catch {} return; }

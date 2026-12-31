@@ -148,7 +148,7 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const unit = Math.min(w, h);
   const { scene, local, start } = sceneAt(scenes, t);
   if (story.season) {
-    if (scene.type.startsWith("fact-")) drawFact(ctx, story.season, scene, local, { accent, brand, w, h, style: brand.style ?? "cinematic" });
+    if (scene.type.startsWith("fact-") || scene.type.startsWith("hook-")) drawFact(ctx, story.season, scene, local, { accent, brand, w, h, style: brand.style ?? "cinematic" });
     else (SEASON_STYLES[brand.style] ?? SEASON_STYLES.cinematic)[1](ctx, story.season, scene, local, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
     ctx.fillStyle = accent;
     ctx.fillRect(0, h - 8, w * Math.min(1, t / adLength(scenes)), 8);
