@@ -16,7 +16,7 @@ export default function Ready({ s, restart }) {
   const file = new File([blob], `dataviz-ad.${extension}`, { type: blob.type });
   const canShare = navigator.canShare?.({ files: [file] });
   // words to post with the video, taken from the script so no figure is new
-  const lines = s.scenes.filter((scene) => ["season-peak", "season-action", "hook", "insight"].includes(scene.type)).map((scene) => scene.voice);
+  const lines = s.scenes.filter((scene) => ["season-peak", "season-action", "fact-action", "hook", "insight"].includes(scene.type)).map((scene) => scene.voice);
   const [caption, setCaption] = useState(() => lines.join(" "));
   const [copied, setCopied] = useState(false);
   return (

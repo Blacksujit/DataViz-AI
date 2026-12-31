@@ -11,7 +11,7 @@ export default function Styles({ s }) {
       {Object.entries(SEASON_STYLES).map(([id, [name, , hint]]) => (
         <button type="button" key={id} disabled={busy} aria-pressed={current === id} onClick={() => set({ style: id })}
           className={"flex flex-col items-center gap-1 rounded-lg border p-1.5 text-xs [&_canvas]:h-auto [&_canvas]:w-full [&_canvas]:rounded-md " + (current === id ? "ring-2 ring-primary" : "")}>
-          <Frame story={story} scenes={scenes} index={scenes.length - 1} format={draft.format} brand={{ ...brand, style: id }} />
+          <Frame story={story} scenes={scenes} index={Math.min(1, scenes.length - 1)} format={draft.format} brand={{ ...brand, style: id }} />
           {name}
           <span className="text-muted-foreground">{hint}</span>
         </button>
