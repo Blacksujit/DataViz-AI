@@ -81,15 +81,26 @@ def failures(text, f):
     return out
 
 
+# One worked example. It passes every rule and claims no repeat, so it is safe to copy for any facts.
+EXAMPLE = {"hook": "Most of your months look alike. One really does not.",
+           "peak": "{month} was the big one. You took {figure}, so plan your year around it.",
+           "leader": "{leader} led the way, bringing in {share} percent of sales.",
+           "action": "Stock up and be ready by {ready_by}."}
+# facts the model sees as placeholders: round 2 showed the values and then banned typing them
+HIDDEN = ["year", "month", "ready_by", "figure", "multiple", "leader", "share"]
+
+
 def prompt(f):
-    shown = {k: v for k, v in f.items() if k not in ("split",)}
+    shown = {"business": f["business"], "repeats": f["repeats"], **{k: "{%s}" % k for k in HIDDEN}}
     return ("Write the voice-over for a 25 second sales-year video for a small business. Facts:\n" + json.dumps(shown) +
             "\nReturn only JSON with keys hook, peak, leader, action. Spoken English, warm and concrete, like a person talking. "
-            "Never type a number or a month name. Write these placeholders instead and they are filled in later: "
-            "{month} {figure} {leader} {share} {ready_by}. "
+            "Words in curly braces are placeholders that are filled in later: copy them exactly, braces included. "
+            "Never type a number or a month name. "
             "hook: build curiosity, no placeholders. peak: must contain {month} and {figure}, and say what it means. "
             "leader: must contain {leader} and {share} percent. action: what to do, must contain {ready_by}. "
-            "Claim a repeat only if repeats is true. No hype words.")
+            "Word limits: " + ", ".join(f"{k} {v}" for k, v in LIMITS.items()) + ". "
+            "Claim a repeat only if repeats is true. No hype words such as best, guaranteed, majority or skyrocket."
+            "\nExample of the format (write your own words):\n" + json.dumps(EXAMPLE))
 
 
 if __name__ == "__main__":
@@ -104,4 +115,9 @@ if __name__ == "__main__":
     assert "typed_month" in check(action="Order in June for {ready_by}.")
     assert failures("no", f) == ["json"]
     assert f["figure"] in fill(good["peak"], f) and f["month"] in fill(good["peak"], f)
+    for seed in range(500):
+        g = facts(seed)
+        assert failures(json.dumps(EXAMPLE), g) == [], (seed, failures(json.dumps(EXAMPLE), g))
+        head = prompt(g).split("Return only JSON")[0]
+        assert not re.search(r"\d", head.split("Facts:")[1]) and g["month"] not in head
     print("ok")

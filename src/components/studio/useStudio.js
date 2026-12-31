@@ -12,6 +12,7 @@ import { generateBackdrop } from "../../engine/backdrop.js";
 import { cutoutProduct } from "../../engine/cutout.js";
 import { drawPoster, POSTER_SIZE } from "../../engine/poster.js";
 import { saveVideo } from "../../engine/library.js";
+import { exportsLeft, recordExport, limitMessage } from "../../engine/quota.js";
 import { DEFAULTS, loadDraft, saveDraft, download } from "./samples.js";
 
 // A muted looping <video> can be drawn on the canvas like an image.
@@ -42,6 +43,9 @@ export function useStudio() {
   const [result, setResult] = useState(null);
   const [time, setTime] = useState(0);
   const [canRewrite, setCanRewrite] = useState(false);
+  // read after mount: the static page is rendered without a browser
+  const [freeLeft, setFreeLeft] = useState(null);
+  useEffect(() => { try { setFreeLeft(exportsLeft(localStorage)); } catch {} }, []);
   const canvas = useRef(null);
   const clock = useRef({ began: performance.now(), at: 0, playing: true });
   const sound = useRef(null);
@@ -159,6 +163,9 @@ export function useStudio() {
   });
 
   const exportVideo = () => run(async () => {
+    let store = null;
+    try { store = localStorage; } catch {}
+    if (store && exportsLeft(store) === 0) { setFreeLeft(0); say(limitMessage(), true); return; }
     if (draft.voice || draft.music) await startAudio();
     const { list, planned } = await narrated();
     const seconds = adLength(planned);
@@ -182,6 +189,7 @@ export function useStudio() {
     quiet();
     if (signal.aborted) { say("Export cancelled."); resume(0); return; }
     download(blob, `dataviz-ad.${extension}`);
+    if (store) setFreeLeft(recordExport(store));
     setResult({ blob, extension, seconds });
     // a full disk or private window must not lose the video that was just made
     const kept = await saveVideo({ title: story.season ? `${story.season.year} sales` : story.title, blob, extension, seconds, draft, script }).then(() => true, () => false);
@@ -207,7 +215,7 @@ export function useStudio() {
 
   return {
     cancelExport: () => stopper.current?.abort(),
-    result, clearResult: () => setResult(null), draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
+    freeLeft, result, clearResult: () => setResult(null), draft, set, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     logo, backdrop, clearBackdrop: () => setBackdrop(null),
     product, clearProduct: () => setProduct(null),
     setProductFile: async (file) => {

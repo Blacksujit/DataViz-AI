@@ -69,6 +69,26 @@ generated in two passes.
   accepted, 50 of 50 charts with one bar wrong by 6% rejected. Not yet tested on model outputs.
 - `training/train_stage1.ipynb` renders, trains and evaluates. It has not been run.
 
+- First probe run on a T4 (2026-12-30) ran out of GPU memory at 768x1024, before a full result. The probe now runs at
+  576x768 with the chart scaled to match. The shipped size is not decided by this.
+
+## Phase 0 result (2026-12-30)
+
+32 zero-shot edits (8 charts, 4 styles) at 576x768 on a T4. No training.
+
+| Measure | Result | Gate |
+|---|---|---|
+| Gate pass rate (worst bar within 3%) | 24 of 32 (75%): glass 7/8, metal 7/8, clay 7/8, juice 3/8 | met (>= 50%) |
+| Fidelity of accepted images | median 1.07% (median over images of the mean bar error); per-bar median not recorded | just over 1% on this measure |
+| Time per image | 84.5 s median, with model CPU offload | not met (<= 30 s) |
+| Look | not tested | open |
+
+By eye on the contact sheet, the bar count and order of heights are right in all 32 and the materials are real restyles,
+not copies (clay stays close to flat colour). The check measures bar tops only, not width or position. The juice failures
+are probably the glass rim above the liquid being read as the bar top; not verified.
+
+Decision: solid materials need no LoRA for data fidelity. Speed is the open problem.
+
 ## Prior work
 
 Chart-conditioned diffusion is an active area: [ChArtist](https://arxiv.org/abs/2603.14209),
