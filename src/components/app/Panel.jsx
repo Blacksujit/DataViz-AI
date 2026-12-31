@@ -13,7 +13,7 @@ import Variants from "../studio/Variants.jsx";
 import Styles from "./Styles.jsx";
 import { adLength } from "../../engine/ad.js";
 
-const BEATS = { "hook-total": "Opening", "hook-question": "Opening", "fact-daily": "Daily rate", "fact-order": "Biggest order", "fact-top-seller": "Top seller", "fact-festival": "Festival", "fact-rising": "Rising star", "fact-streak": "Streak", "fact-milestone": "Milestone", "fact-hook": "Opening", "fact-two-peaks": "Two seasons", "fact-steady": "Steady year", "fact-yoy": "Year on year", "fact-best-day": "Best day", "fact-weekday": "Busiest weekday", "fact-action": "What to do", "season-hook": "Opening", "season-peak": "Peak month", "season-share": "Leader", "season-action": "What to do" };
+const BEATS = { "fact-best-week": "Best week", "hook-total": "Opening", "hook-question": "Opening", "fact-daily": "Daily rate", "fact-order": "Biggest order", "fact-top-seller": "Top seller", "fact-festival": "Festival", "fact-rising": "Rising star", "fact-streak": "Streak", "fact-milestone": "Milestone", "fact-hook": "Opening", "fact-two-peaks": "Two seasons", "fact-steady": "Steady year", "fact-yoy": "Year on year", "fact-best-day": "Best day", "fact-weekday": "Busiest weekday", "fact-action": "What to do", "season-hook": "Opening", "season-peak": "Peak month", "season-share": "Leader", "season-action": "What to do" };
 
 const Field = ({ label, children }) => <label className="grid gap-2 text-sm font-medium">{label}{children}</label>;
 const Pick = ({ label, value, onChange, options, disabled }) => (

@@ -11,7 +11,7 @@ const HEADLINE = {
   steady: () => "A steady year, month after month.",
   days: (f) => (f.bestDay ? `${f.bestDay.day} ${mn(f, f.bestDay.month)} was your best day.` : "Your busiest days, found."),
 };
-const NAMES = { "fact-daily": "Daily rate", "fact-order": "Biggest order", "season-share": "Top seller", "fact-top-seller": "Top seller", "fact-yoy": "Year on year", "fact-best-day": "Best day", "fact-weekday": "Busiest weekday",
+const NAMES = { "fact-best-week": "Best week", "fact-daily": "Daily rate", "fact-order": "Biggest order", "season-share": "Top seller", "fact-top-seller": "Top seller", "fact-yoy": "Year on year", "fact-best-day": "Best day", "fact-weekday": "Busiest weekday",
   "fact-festival": "Festival", "fact-rising": "Rising star", "fact-streak": "Streak", "fact-milestone": "Milestone" };
 
 // Every fact the file supports, as cards: the owner keeps up to three in the video and drops the rest.
