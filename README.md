@@ -170,7 +170,7 @@ DataViz AI is built in the open, and there's plenty a first contribution can do:
 
 - **Add a sample shop** for a kind of business we don't cover yet (`src/components/site/shops.js`).
 - **Add a story type** the engine doesn't find yet, like a slow season (`src/engine/season.js` and `fact-render.js`).
-- **Add a style** to the six video styles (`src/engine/season-*.js`).
+- **Add a style** to the seven video styles (a palette in `src/engine/season-kinetic.js`, like Festive).
 - **Send a file it reads wrongly**, with names and figures replaced, using the
   [wrong file form](https://github.com/Blacksujit/DataViz-AI/issues/new?template=wrong-file.yml).
 
