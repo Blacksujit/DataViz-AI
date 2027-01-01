@@ -1,6 +1,7 @@
 // Story engine: turns text or CSV into facts and scenes. Every number is computed here.
 import { seasonFacts, missingMonths, monthOf, dayOf, MONTHS } from "./season.js";
 import { trendStory } from "./trends.js";
+import { fromOrderExport } from "./orders.js";
 const TIME = /^(q[1-4]\b.*|(19|20)\d{2}([-/]\d{1,2}([-/]\d{1,2})?)?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(\s*\d{2,4})?$/i;
 
 const TIME_HEADER = /\b(year|date|month|quarter|period|week)\b/i;
@@ -154,7 +155,9 @@ function parsePeriods(header, body) {
 }
 
 function parseTable(rows) {
-  const [header, ...body] = rows;
+  let [header, ...body] = rows;
+  // a Shopify or WooCommerce order export becomes one row per line item first (issue 75)
+  ({ header, body } = fromOrderExport(header, body) ?? { header, body });
   const periods = parsePeriods(header, body);
   if (periods) return periods;
   // "1.200,50": a column whose commas are all followed by one or two digits uses the comma as its decimal mark

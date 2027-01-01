@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { buildStory } from "../src/engine/story.js";
-import { planAd, drawAd, SEASON_STYLES } from "../src/engine/ad.js";
+import { planAd, drawAd, endCard, SEASON_STYLES } from "../src/engine/ad.js";
 import { FORMATS } from "../src/engine/render.js";
 import { recorder, required } from "../src/engine/checks.js";
 import { isTall } from "../src/engine/season-render.js";
@@ -155,6 +155,14 @@ export function run() {
     const scenes = planAd(story, {});
     for (const style of Object.keys(SEASON_STYLES)) for (const [shape, [w, h]] of shapes) for (const captions of CAPTIONS) {
       for (const scene of scenes) rows.push({ set: "shops", file, style, shape, captions, scene: scene.type, ...measureScene(story, scene, style, w, h, captions) });
+    }
+  });
+  // the "Made with DataViz AI" card on free exports (issue 133), after every shop's video
+  FILES.forEach((csv, file) => {
+    const story = buildStory(csv);
+    const scene = endCard(story, []).at(-1);
+    for (const style of Object.keys(SEASON_STYLES)) for (const [shape, [w, h]] of shapes) for (const captions of CAPTIONS) {
+      rows.push({ set: "end-card", file, style, shape, captions, scene: scene.type, ...measureScene(story, scene, style, w, h, captions) });
     }
   });
   // year in review (spec 030): its own opener and end card, in every style, shape and caption setting

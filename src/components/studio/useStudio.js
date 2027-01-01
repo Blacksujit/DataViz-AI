@@ -5,7 +5,7 @@ import { speakable, canReview } from "../../engine/season.js";
 import { arrange } from "../../engine/mixer.js";
 import { FORMATS } from "../../engine/render.js";
 import { fontsReady } from "../../engine/season-render.js";
-import { planAd, adLength, drawAd } from "../../engine/ad.js";
+import { planAd, adLength, drawAd, endCard } from "../../engine/ad.js";
 import { figureProblems } from "../../engine/checks.js";
 import { synthesize, playSoundtrack, audioContext, loadInstruments } from "../../engine/audio.js";
 import { recordVideo } from "../../engine/export.js";
@@ -198,7 +198,10 @@ export function useStudio() {
     // picture start together; if it cannot load, say so and record in the device's font
     if (!(await fontsReady())) say("The video font could not load, so this video uses your device's font.");
     if (signal.aborted) { say("Export cancelled."); resume(0); return; }
-    const { list, planned } = await narrated();
+    const narration = await narrated();
+    const { list } = narration;
+    // free exports end on the "Made with DataViz AI" card; set paid for a done-for-you video (issue 133)
+    const planned = endCard(story, narration.planned, { paid: false });
     const seconds = adLength(planned);
     say(`Recording ${Math.round(seconds)} seconds. Keep this tab open and visible.`);
     let track;

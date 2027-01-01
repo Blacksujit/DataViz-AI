@@ -272,6 +272,24 @@ function weekStrip(ctx, C, f, v, u, t, accent) {
   write(ctx, mn(f, 11).slice(0, 3), v.x + v.w, base + 4.2 * u, 3 * u, { color: C.off, weight: 700, align: "right" });
 }
 
+// The end card on free exports (issue 133): the product's mark and address, in the video's own style, centred inside
+// the Reels safe zone. The three bars grow in, so the card moves like every other scene.
+export const MADE_WITH = { site: "dataviz.sujit.top", seconds: 2 };
+function madeWith(ctx, C, w, h, u, t, accent) {
+  const cx = w / 2, cy = isTall(w, h) ? h * 0.42 : h * 0.44;
+  const bar = 4.2 * u, gap = 2.4 * u, tall = [0.45, 0.72, 1];
+  tall.forEach((k, i) => {
+    const grow = ease(span(t, 0.1 + i * 0.25, 0.7));
+    const bh = 16 * u * k * grow, x = cx - (bar * 3 + gap * 2) / 2 + i * (bar + gap);
+    box(ctx, x, cy - bh, bar, bh, bar * 0.2, accent);
+  });
+  const p = clamp(span(t, 0.05, 0.25));
+  ctx.globalAlpha = p;
+  write(ctx, "Made with DataViz AI", cx, cy + 11 * u, 7.5 * u, { color: C.text, align: "center", max: w * 0.8 });
+  write(ctx, MADE_WITH.site, cx, cy + 19 * u, 4.6 * u, { color: accent, weight: 700, align: "center", max: w * 0.8 });
+  ctx.globalAlpha = 1;
+}
+
 // The signature: the end card says where every number came from.
 function stamp(ctx, C, f, v, u, t, accent) {
   const p = ease(span(t, 0.9, 0.6));
@@ -301,6 +319,7 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
   const accent = C.light ? readable(raw, C.sky) : style === "blueprint" || style === "festive" ? lifted(raw, C.sky) : raw;
   const { u, head, viz } = layout(w, h);
   backdrop(ctx, C, w, h, u, accent, t);
+  if (scene.type === "made-with") return madeWith(ctx, C, w, h, u, t, accent);
   const wide = w > h, low = w === h ? 7 * u : 0;
   const v = wide ? viz : { ...viz, h: viz.h - low };
   const big = (text, y = head.y + 6 * u, color = C.text) => write(ctx, text, head.x, y, 16 * u, { max: head.w, color });
