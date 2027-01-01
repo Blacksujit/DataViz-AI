@@ -21,6 +21,5 @@ Short procedures we follow. Change this file when a step proves wrong.
 4. Use the new model only if it beats the old one on the held-out set.
 
 ## A release
-1. Merge to `master`; CI must pass.
-2. Move the `v2` branch to that commit and deploy it from the Fly.io dashboard.
-3. On the live site, load the sample, make a video and play it.
+Follow [RELEASING.md](RELEASING.md): merge into `master` (staging), check staging, then a release pull request from
+`master` into `v2`, the Fly deploy, a smoke check and a tag. Never move `v2` by hand.

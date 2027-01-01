@@ -1,0 +1,25 @@
+name: smoke
+# Run by hand after a production deploy, and every morning, against the public site.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Address to check
+        default: https://dataviz.sujit.top
+  schedule:
+    - cron: "30 1 * * *"
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the address goes through an environment variable, never into the script text
+      - name: Check the site
+        env:
+          SITE: ${{ github.event.inputs.url || 'https://dataviz.sujit.top' }}
+        run: node scripts/smoke.mjs "$SITE"

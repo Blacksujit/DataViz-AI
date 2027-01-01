@@ -69,3 +69,10 @@ Reuse other people's work only when its licence allows it, and credit it in the 
 contributing you agree that your work is released under this repository's [LICENSE](LICENSE).
 
 Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+## From pull request to production
+
+Pull requests go into `master`, which is staging. A maintainer merges once CI is green and every review comment is
+fixed or answered. Production (`v2`, dataviz.sujit.top) only takes release pull requests from `master` and
+`hotfix/` branches. The whole process is in [docs/RELEASING.md](docs/RELEASING.md).
+
