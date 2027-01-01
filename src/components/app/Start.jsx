@@ -9,6 +9,8 @@ import { table, guessColumns, mappedCSV } from "../../engine/columns.js";
 import Columns from "./Columns.jsx";
 import { SHOPS } from "../site/shops.js";
 import { fileToText, takeOver } from "../site/pending.js";
+import { fetchSheet } from "../../engine/gsheet.js";
+import { Input } from "@/ui/input";
 
 const read = (text) => { try { return buildStory(text); } catch { return null; } };
 
@@ -17,6 +19,8 @@ export default function Start({ s, next }) {
   const [over, setOver] = useState(false);
   const [ask, setAsk] = useState(null);
   const [problem, setProblem] = useState("");
+  const [link, setLink] = useState("");
+  const [fetching, setFetching] = useState(false);
   const use = async (result) => { if (await result) next(); };
 
   async function open(file) {
@@ -25,6 +29,12 @@ export default function Start({ s, next }) {
     let text;
     try { text = await fileToText(file); } catch (e) { return setProblem(e.message); }
     openText(text);
+  }
+
+  async function openSheet(e) {
+    e.preventDefault();
+    setProblem(""); setAsk(null); setFetching(true);
+    try { openText(await fetchSheet(link)); } catch (err) { setProblem(err.message); } finally { setFetching(false); }
   }
 
   function openText(text) {
@@ -69,6 +79,10 @@ export default function Start({ s, next }) {
           <span className="text-sm text-muted-foreground">It needs a date column and an amount column</span>
           <input type="file" accept=".csv,.tsv,.txt,.xlsx" className="sr-only" onChange={(e) => { open(e.target.files[0]); e.target.value = ""; }} />
         </label>
+        <form className="flex flex-col gap-2 sm:flex-row" onSubmit={openSheet}>
+          <Input type="url" inputMode="url" aria-label="Google Sheet link" placeholder="Or paste a Google Sheet link" value={link} onChange={(e) => setLink(e.target.value)} className="bg-[var(--surface)]" />
+          <Button type="submit" variant="outline" disabled={!link.trim() || fetching}>{fetching ? "Reading…" : "Use this sheet"}</Button>
+        </form>
         {s.status.error && <p role="alert" className="text-sm text-destructive">{s.status.text}</p>}
         {problem && !ask && <p role="alert" className="text-sm text-destructive">{problem}</p>}
         {ask && <Columns table={ask.table} cols={ask.cols} problem={problem} onChange={(cols) => { setProblem(""); setAsk({ ...ask, cols }); }} onDone={readColumns} asIs={ask.simple ? () => use(s.build(ask.text)) : null} />}
@@ -86,7 +100,7 @@ export default function Start({ s, next }) {
             <Button variant="outline" disabled={!typed.trim()} onClick={() => use(s.build(typed))}>Use this</Button>
           </div>
         </details>
-        <p className="text-center text-sm text-muted-foreground">Your file is read on this device and never uploaded.</p>
+        <p className="text-center text-sm text-muted-foreground">Your file is read on this device and never uploaded. A sheet link is read straight from Google into this page.</p>
       </main>
     </>
   );

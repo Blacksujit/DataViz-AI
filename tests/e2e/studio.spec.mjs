@@ -101,3 +101,21 @@ test("export records a 9:16 video and downloads it", async ({ page, browserName 
   expect(shared.files[0][2]).toBeGreaterThan(100_000);
   expect(shared.text).toContain("November");
 });
+
+test("a Google Sheet link is read straight from Google", async ({ page }) => {
+  const { SHOPS } = await import("../../src/components/site/shops.js");
+  const csv = SHOPS.find((x) => x.id === "sweets").csv;
+  await page.route("https://docs.google.com/spreadsheets/**", (route) => route.fulfill({ status: 200, contentType: "text/csv", body: csv }));
+  await page.goto("/studio");
+  await page.getByRole("textbox", { name: "Google Sheet link" }).fill("https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0");
+  await page.getByRole("button", { name: "Use this sheet" }).click();
+  await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible({ timeout: 15_000 });
+});
+
+test("a private Google Sheet says how to share it", async ({ page }) => {
+  await page.route("https://docs.google.com/spreadsheets/**", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Sign in</title>" }));
+  await page.goto("/studio");
+  await page.getByRole("textbox", { name: "Google Sheet link" }).fill("https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit");
+  await page.getByRole("button", { name: "Use this sheet" }).click();
+  await expect(page.getByRole("alert")).toContainText("Anyone with the link");
+});
