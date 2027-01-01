@@ -18,7 +18,7 @@ const NAMES = { "fact-best-week": "Best week", "fact-daily": "Daily rate", "fact
 function FactCards({ s, f }) {
   const found = factCandidates(f).map(([type]) => type);
   if (!found.length) return null;
-  const chosen = seasonBeats(f, s.facts).slice(2, -1);
+  const chosen = seasonBeats(f, s.facts, s.review).slice(2, -1);
   const lang = s.draft.lang;
   const lines = seasonScript(f, {}, found.slice(0, 3), lang);
   const text = (type) => lines[type] ?? seasonScript(f, {}, [type], lang)[type];

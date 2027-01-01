@@ -46,7 +46,7 @@ function narrate(story, spoken) {
 }
 
 export function planAd(story, brand = {}) {
-  if (story.season) return planSeason(story.season, brand.lines, brand.facts, brand.lang);
+  if (story.season) return planSeason(story.season, brand.lines, brand.facts, brand.lang, brand.review);
   const top = story.items[story.highlight];
   const spoken = (v) => (story.unit === "%" ? `${fmt(v)} percent` : fmt(v, story.unit));
   const name = (brand.name || "").trim();
@@ -160,7 +160,7 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const { scene, local, start } = sceneAt(scenes, t);
   if (story.season) {
     const paint = (c, sc, lt) => {
-      if (sc.type.startsWith("fact-") || sc.type.startsWith("hook-")) drawFact(c, story.season, sc, lt, { accent, brand, w, h, style: brand.style ?? "cinematic" });
+      if (sc.type.startsWith("fact-") || sc.type.startsWith("hook-") || sc.type.startsWith("review-")) drawFact(c, story.season, sc, lt, { accent, brand, w, h, style: brand.style ?? "cinematic" });
       else (SEASON_STYLES[brand.style] ?? SEASON_STYLES.cinematic)[1](c, story.season, sc, lt, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
     };
     paint(ctx, scene, local);

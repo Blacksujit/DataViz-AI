@@ -39,7 +39,9 @@ export default function Start({ s, next }) {
   useEffect(() => {
     const handed = takeOver();
     if (handed?.text) return openText(handed.text);
-    const id = new URLSearchParams(location.search).get("sample");
+    const query = new URLSearchParams(location.search);
+    if (query.get("mode") === "review") s.set({ review: true });
+    const id = query.get("sample");
     const shop = SHOPS.find((x) => x.id === id);
     if (shop) use(s.build(shop.csv));
     // runs once, when the studio opens
