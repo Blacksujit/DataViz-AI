@@ -9,9 +9,11 @@ staging first.
 | Staging | `master` | the same CI jobs on `master` | on every merge to `master` | anyone, in the checks and their artifacts |
 | Production | `v2` | https://dataviz.sujit.top (Fly.io) | by a maintainer, after a release pull request | everyone |
 
-Fly.io is the only deployment. Vercel was turned off on 1 January 2027 (`vercel.json` sets `deploymentEnabled` to
-false): its free plan ran out of builds mid-day and its failed status showed on every pull request. Staging is the
-exact image Fly runs, built from `master` and checked in CI, so it needs no second host.
+Fly.io serves production. Staging is the exact image Fly runs, built from `master` and checked in CI, so no step
+waits on a second host. Vercel also builds `master`, and only `master` (`vercel.json`: `git.deploymentEnabled` is
+false for every other branch), as a second copy of staging behind Vercel's sign-in. It is never a gate: a Vercel
+failure or its free daily build limit doesn't hold a merge, a release or the staging check. Branch and pull-request
+builds stay off because they used up that limit on 1 January.
 
 ```mermaid
 flowchart LR
