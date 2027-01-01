@@ -1,0 +1,19 @@
+name: release-gate
+# Production (v2) takes only release pull requests from master and hotfix/ branches (docs/RELEASING.md).
+on:
+  pull_request:
+    branches: [v2]
+permissions:
+  contents: read
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch
+        env:
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$HEAD" in
+            master|hotfix/*) echo "ok: $HEAD may go to production" ;;
+            *) echo "::error::Only master (a release) or a hotfix/ branch may merge into v2. See docs/RELEASING.md."; exit 1 ;;
+          esac
