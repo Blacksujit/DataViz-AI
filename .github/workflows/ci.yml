@@ -26,6 +26,8 @@ jobs:
           node scripts/check-baseline.mjs "origin/$BASE"
       - run: npm run bench
       - run: npm run build
+      # the studio's first-load size against bench/speed.json (issue 54)
+      - run: node scripts/speed.mjs
   e2e:
     # the studio in real Chromium and WebKit: sample file, findings, script, figure check, recorded video (issue 51)
     runs-on: ubuntu-latest
@@ -39,6 +41,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      # the time from a sample file to the first preview frame, written by tests/e2e/speed.spec.mjs (issue 54)
+      - run: node scripts/speed.mjs .speed/first-preview.json
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
