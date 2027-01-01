@@ -1,6 +1,7 @@
 # Changelog
 
-What changed on dataviz.sujit.top, newest first. One entry per release to the live site.
+What changed on dataviz.sujit.top, by day, newest first. A day with several releases to the live site has one list
+for all of them.
 
 ## 1 January 2027
 
