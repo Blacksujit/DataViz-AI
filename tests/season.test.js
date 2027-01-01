@@ -51,3 +51,13 @@ test("the bundled sample gets the sales-year story", () => {
   const f = buildStory(SAMPLES["Toy vehicle sales"]).season;
   assert.deepEqual([f.peak, f.category.top, f.category.share], [10, "Classic Cars", 39]);
 });
+
+test("a file with a quantity column but no category still reads, instead of crashing (stress case, ee604da)", () => {
+  const rows = [];
+  for (let m = 1; m <= 12; m++) for (let d = 1; d <= 20; d++) rows.push(`2025-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")},${m === 11 ? 40 : 4},25,${m === 11 ? 1000 : 100}`);
+  let story;
+  assert.doesNotThrow(() => { story = buildStory(["Date,Quantity,UnitPrice,Sales", ...rows].join("\n")); });
+  // with no category, the daily rate counts every unit: 1,680 units over 365 days
+  assert.deepEqual(story.season.daily, { label: null, value: 5, days: 365 });
+  assert.doesNotThrow(() => buildStory(["InvoiceDate,Description,Quantity,UnitPrice", ...rows.map((r) => r.split(",").slice(0, 3).join(",").replace(",", ",Tea,"))].join("\n")));
+});

@@ -72,3 +72,12 @@ test("a fall said in words is a minus, before the figure in English and after it
     assert.ok(figureProblems(year, lines, { cta: "Get 20% off", generated: lines }).includes("20%"), voice);
   }
 });
+
+test("every benchmark shop and short story passes the figure check unedited, in English and Hindi (spec 028, G1)", () => {
+  const stories = [...FILES.map((csv) => buildStory(csv)), ...SHORT_STORIES];
+  assert.equal(stories.length, 63);
+  for (const [i, story] of stories.entries()) for (const lang of ["en", "hi"]) {
+    const generated = planAd(story, { lang });
+    assert.deepEqual(figureProblems(story, planAd(story, { lang, name: "Shop 7" }), { generated }), [], `story ${i}, ${lang}`);
+  }
+});

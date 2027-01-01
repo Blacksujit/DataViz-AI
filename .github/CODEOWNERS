@@ -3,3 +3,4 @@
 /.github/            @Blacksujit
 /SECURITY.md         @Blacksujit
 /src/engine/checks.js @Blacksujit
+/bench/baseline.json @Blacksujit

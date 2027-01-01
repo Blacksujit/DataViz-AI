@@ -28,3 +28,10 @@ const count = (o) => results.filter((r) => r.outcome === o).length;
 console.log(`pass ${count("pass")}/${results.length}, wrong ${count("wrong")}, refused ${count("refused")}`);
 for (const r of results) if (r.outcome !== "pass") console.log(r.id, r.outcome, JSON.stringify(r.got ?? ""));
 writeFileSync(new URL(`results-${set}.json`, import.meta.url), JSON.stringify(results, null, 1) + "\n");
+// fail when the set falls below its floor in bench/baseline.json (spec 028)
+// the held-out set only reports: it is measured once per release and never gates a change (spec 028)
+const floor = set === "heldout" ? null : JSON.parse(readFileSync(new URL("baseline.json", import.meta.url), "utf8")).reading.dev;
+if (floor && (count("pass") < floor.pass || count("wrong") > floor.wrong)) {
+  console.log(`FAIL: below the floor (pass ${floor.pass}, wrong ${floor.wrong}) in bench/baseline.json`);
+  process.exitCode = 1;
+}
