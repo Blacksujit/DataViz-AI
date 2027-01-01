@@ -162,18 +162,23 @@ export function figureProblems(story, scenes, { cta = "", generated = [] } = {})
   if (!story) return [];
   const grounded = story.season ? (line) => unknownFigures(line, story.season) : (line) => (numbersAreGrounded(line, story) ? [] : [line]);
   const byType = new Map(generated.map((g) => [g.type, `${g.voice ?? ""} ${g.text ?? ""}`]));
+  // number words that are part of the file's own names, like a product called "Three shops", are the user's data
+  const f = story.season;
+  const names = story.season ? [f.category?.top, ...(f.category?.items ?? []).map((it) => it.label), f.rising?.label, ...(f.rising?.race ?? []).map((r) => r.label)]
+    : [story.title, story.takeaway, ...(story.items ?? []).map((d) => d.label)];
+  const fromData = new Set(words(names.filter(Boolean).join(" ")));
   const problems = [];
   for (const scene of scenes) {
     const lines = scene.type === "cta" && !story.season ? [scene.text] : [scene.voice, scene.text];
     for (const line of lines.filter(Boolean)) {
       problems.push(...grounded(line));
-      const allowed = new Set(words(byType.get(scene.type) ?? ""));
+      const allowed = new Set([...words(byType.get(scene.type) ?? ""), ...fromData]);
       problems.push(...words(line).filter((w) => !allowed.has(w)));
     }
   }
   if (cta.trim()) {
     const said = new Set(scenes.filter((s) => s.type !== "cta").flatMap((s) => tokens(`${s.voice ?? ""} ${s.text ?? ""}`)));
-    problems.push(...tokens(cta).filter((t) => !said.has(t)), ...words(cta));
+    problems.push(...tokens(cta).filter((t) => !said.has(t)), ...words(cta).filter((w) => !fromData.has(w)));
   }
   return [...new Set(problems)];
 }

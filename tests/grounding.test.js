@@ -46,3 +46,10 @@ test("the spoken gap and the on-screen takeaway give the same figure", () => {
   assert.match(insight.text, /1\.01/);
   assert.deepEqual(figureProblems(story, scenes, { generated: scenes }), []);
 });
+
+test("a number word that is part of a name in the file is not a figure", () => {
+  const story = buildStory("region,sales\nNorth,20\nThree shops,10");
+  const generated = planAd(story, {});
+  const question = planAd(story, { hook: "North or Three shops: who leads?" });
+  assert.deepEqual(figureProblems(story, question, { generated }), []);
+});
