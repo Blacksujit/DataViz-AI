@@ -1,7 +1,7 @@
 // Google Sheet links (issue 74)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sheetCSVUrl, fetchSheet, PRIVATE } from "../src/engine/gsheet.js";
+import { sheetCSVUrl, fetchSheet, PRIVATE, OFFLINE } from "../src/engine/gsheet.js";
 
 const ID = "1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms";
 
@@ -21,18 +21,33 @@ test("anything that isn't a Google Sheet link is refused", () => {
   }
 });
 
-const reply = (status, body) => async () => ({ status, ok: status >= 200 && status < 300, text: async () => body });
+const reply = (status, body, type = "text/csv") => async () => ({ status, ok: status >= 200 && status < 300, headers: new Headers({ "content-type": type }), text: async () => body });
 
 test("a public sheet is read as CSV", async () => {
   assert.equal(await fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, reply(200, "Date,Sales\n2025-01-01,10")), "Date,Sales\n2025-01-01,10");
 });
 
 test("a private sheet says how to share it", async () => {
-  await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, reply(200, "<!doctype html><title>Sign in</title>")), { message: PRIVATE });
+  await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, reply(200, "<!doctype html><title>Sign in</title>", "text/html")), { message: PRIVATE });
+  await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, reply(200, "<!DOCTYPE html><title>Sign in</title>", "")), { message: PRIVATE });
+  // the browser reports the sign-in redirect as a network error
+  await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, async () => { throw new TypeError("Failed to fetch"); }), { message: PRIVATE });
   await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, reply(403, "")), { message: PRIVATE });
 });
 
 test("a missing sheet and a dropped connection say so in plain words", async () => {
   await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, reply(404, "")), /no sheet at that link/);
-  await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, async () => { throw new TypeError("network"); }), /could not be reached/);
+  const online = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  Object.defineProperty(globalThis, "navigator", { value: { onLine: false }, configurable: true });
+  try { await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, async () => { throw new TypeError("network"); }), { message: OFFLINE }); }
+  finally { if (online) Object.defineProperty(globalThis, "navigator", online); else delete globalThis.navigator; }
+});
+
+test("a CSV whose first header starts with < is still read", async () => {
+  assert.equal(await fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, reply(200, "<Product>,Sales\nA,10")), "<Product>,Sales\nA,10");
+});
+
+test("a cancelled read stays cancelled", async () => {
+  const stop = async () => { throw new DOMException("stopped", "AbortError"); };
+  await assert.rejects(fetchSheet(`https://docs.google.com/spreadsheets/d/${ID}/edit`, stop), { name: "AbortError" });
 });

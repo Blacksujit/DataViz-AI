@@ -117,5 +117,5 @@ test("a private Google Sheet says how to share it", async ({ page }) => {
   await page.goto("/studio");
   await page.getByRole("textbox", { name: "Google Sheet link" }).fill("https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit");
   await page.getByRole("button", { name: "Use this sheet" }).click();
-  await expect(page.getByRole("alert")).toContainText("Anyone with the link");
+  await expect(page.getByRole("alert").filter({ hasText: "Anyone with the link" })).toBeVisible();
 });

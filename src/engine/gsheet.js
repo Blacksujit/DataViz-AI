@@ -15,18 +15,26 @@ export function sheetCSVUrl(link) {
   return id ? `https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid ? `&gid=${gid}` : ""}` : null;
 }
 
-export const PRIVATE = "This sheet is private. In Google Sheets, choose Share, set General access to \"Anyone with the link\", then paste the link again.";
+export const PRIVATE = "Google didn't send this sheet, which usually means it is private. In Google Sheets, choose Share, set General access to \"Anyone with the link\", then paste the link again.";
+export const OFFLINE = "The sheet could not be reached. Check your connection, or download it as a CSV file and drop that in.";
 
-export async function fetchSheet(link, get = fetch) {
+// Google's sign-in or error page, as opposed to a CSV whose first header happens to start with "<"
+const isPage = (type, text) => /text\/html/i.test(type ?? "") || /^\s*<(!doctype html|html[\s>])/i.test(text);
+
+export async function fetchSheet(link, get = fetch, signal) {
   const url = sheetCSVUrl(link);
   if (!url) throw new Error("That isn't a Google Sheets link. It should start with https://docs.google.com/spreadsheets/.");
   let res;
-  try { res = await get(url, { credentials: "omit" }); } catch { throw new Error("The sheet could not be reached. Check your connection, or download it as a CSV file and drop that in."); }
+  try { res = await get(url, { credentials: "omit", signal }); } catch (e) {
+    if (e?.name === "AbortError") throw e;
+    // a private sheet is redirected to Google's sign-in page, which a page can't read, so the browser reports a
+    // network error; when the device is online that is far more likely than Google being down
+    throw new Error(globalThis.navigator?.onLine === false ? OFFLINE : PRIVATE);
+  }
   if (res.status === 404) throw new Error("Google says there is no sheet at that link. Check that you copied all of it.");
   if (res.status === 401 || res.status === 403) throw new Error(PRIVATE);
   if (!res.ok) throw new Error(`Google could not send the sheet (error ${res.status}). Try again, or download it as a CSV file.`);
   const text = await res.text();
-  // a private sheet answers with Google's sign-in page, not CSV
-  if (/^\s*</.test(text)) throw new Error(PRIVATE);
+  if (isPage(res.headers?.get?.("content-type"), text)) throw new Error(PRIVATE);
   return text;
 }
