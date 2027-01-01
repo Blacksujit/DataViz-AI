@@ -8,3 +8,5 @@ training/.venv/
 .next
 out
 next-env.d.ts
+playwright-report/
+test-results/
