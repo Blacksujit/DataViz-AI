@@ -72,11 +72,15 @@ export async function render(text, opts = {}) {
   let stderr = "";
   enc.stderr.on("data", (d) => { stderr += d; });
   const done = new Promise((resolve) => enc.on("close", resolve));
+  // ffmpeg can stop early (a folder that doesn't exist, a full disk): stop drawing and report its own message
+  let closed = false;
+  enc.stdin.on("error", () => { closed = true; });
+  enc.on("close", () => { closed = true; });
   const frames = Math.ceil(seconds * fps);
-  for (let i = 0; i < frames; i++) {
+  for (let i = 0; i < frames && !closed; i++) {
     drawAd(ctx, story, scenes, THEMES[opts.theme] ? opts.theme : "aurora", brand, i / fps);
     const raw = Buffer.from(ctx.getImageData(0, 0, w, h).data.buffer);
-    if (!enc.stdin.write(raw)) await new Promise((r) => enc.stdin.once("drain", r));
+    if (!enc.stdin.write(raw)) await new Promise((r) => { enc.stdin.once("drain", r); enc.once("close", r); });
   }
   enc.stdin.end();
   if ((await done) !== 0) throw Object.assign(new Error(`ffmpeg failed: ${stderr.trim().slice(0, 300)}`), { code: 3 });
