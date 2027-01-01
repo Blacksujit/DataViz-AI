@@ -62,7 +62,7 @@ function chartsValues(boxes, values) {
 }
 
 // What each scene type has to tell the viewer.
-const required = (scene, f) => ({
+export const required = (scene, f) => ({
   "season-peak": [shortFigure(f.value, f.unit), mn(f, f.peak)],
   "season-share": f.category ? [`${f.category.share}%`, f.category.top] : [],
   "season-action": [mn(f, f.peak - 1)],
