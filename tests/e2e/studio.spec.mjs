@@ -80,6 +80,11 @@ test("a figure that is not in the file blocks the export until it is fixed", asy
 
 test("export records a 9:16 video and downloads it", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "WebKit on Linux has no canvas MediaRecorder; Safari is covered by the device matrix (issue 59)");
+  // a phone that can share files (issue 136): the share sheet gets the video and the caption
+  await page.addInitScript(() => {
+    navigator.canShare = (data) => Boolean(data?.files?.length);
+    navigator.share = async (data) => { window.shared = { files: data.files.map((f) => [f.name, f.type, f.size]), text: data.text }; };
+  });
   await page.goto("/studio?sample=sweets");
   await page.getByRole("button", { name: "Make my video" }).click();
   const downloaded = page.waitForEvent("download", { timeout: 150_000 });
@@ -90,4 +95,9 @@ test("export records a 9:16 video and downloads it", async ({ page, browserName 
   const { size } = await import("node:fs").then((fs) => fs.promises.stat(path));
   expect(size).toBeGreaterThan(100_000);
   await expect(page.getByRole("button", { name: "Download video" })).toBeVisible();
+  await page.getByRole("button", { name: "Share to WhatsApp or Instagram" }).click();
+  const shared = await page.evaluate(() => window.shared);
+  expect(shared.files[0][0]).toMatch(/^dataviz-ad\.(webm|mp4)$/);
+  expect(shared.files[0][2]).toBeGreaterThan(100_000);
+  expect(shared.text).toContain("November");
 });
