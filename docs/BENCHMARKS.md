@@ -70,7 +70,7 @@ Shop owners open the studio on mid-range phones over mobile data, so CI holds tw
 
 | Number | Now | Fails when |
 |---|---|---|
-| Studio first load: its HTML and the 10 scripts and styles it names, gzipped | 164.5 KB | it grows more than 10% |
+| Studio first load: its HTML and the 10 scripts and styles it names, gzipped, plus the 3 Latin web fonts they declare | 276.2 KB | it grows more than 10% |
 | Sample file to first preview frame, median of 5 fresh loads in Chromium on CI | 982 ms | it grows more than 50% (warned past 10%) |
 
 The 982 ms is the median of the first CI run of #128 (1285, 1016, 982, 968, 948 ms); the second run gave 931 ms. The

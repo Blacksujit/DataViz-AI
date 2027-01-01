@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { firstLoad, verdict } from "../scripts/speed.mjs";
+import { firstLoad, verdict, latinFonts } from "../scripts/speed.mjs";
 
 const site = (extra = "") => {
   const dir = mkdtempSync(join(tmpdir(), "speed-"));
@@ -32,7 +32,7 @@ test("a deliberate 200 KB addition to the studio fails the budget", () => {
   const after = firstLoad(dir);
   assert.ok(after.kb - before.kb > 190);
   // against the real budget of 164.5 KB, 200 KB more is far past 10%
-  assert.equal(verdict(164.5 + (after.kb - before.kb), 164.5, 0.1).state, "fail");
+  assert.equal(verdict(276.2 + (after.kb - before.kb), 276.2, 0.1).state, "fail");
 });
 
 test("growth within 10% passes, and time warns before it fails", () => {
@@ -40,4 +40,17 @@ test("growth within 10% passes, and time warns before it fails", () => {
   assert.equal(verdict(182, 164.5, 0.1).state, "fail");
   assert.equal(verdict(1100, 982, 0.5, 0.1).state, "warn");
   assert.equal(verdict(1500, 982, 0.5, 0.1).state, "fail");
+});
+
+test("a missing or broken budget number fails, never passes", () => {
+  assert.equal(verdict(170, undefined, 0.1).state, "fail");
+  assert.equal(verdict(NaN, 164.5, 0.1).state, "fail");
+  assert.equal(verdict(170, 0, 0.1).state, "fail");
+});
+
+test("the first load counts the Latin web fonts, not the other scripts' subsets", () => {
+  const css = "@font-face{font-family:A;src:url(../media/a-cyrillic.woff2)format(\"woff2\");unicode-range:U+460-52F}"
+    + "@font-face{font-family:A;src:url(../media/a-latin.woff2)format(\"woff2\");unicode-range:U+??,U+131}"
+    + "@font-face{font-family:B;src:url(../media/b-latin.woff2);unicode-range:U+D,U+20-7E,U+A0-FF}";
+  assert.deepEqual(latinFonts(css, "/_next/static/chunks/s.css"), ["/_next/static/media/a-latin.woff2", "/_next/static/media/b-latin.woff2"]);
 });

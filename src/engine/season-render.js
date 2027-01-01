@@ -3,15 +3,23 @@ import { mn, yearAt, shortFigure } from "./season.js";
 
 export const clamp = (v) => Math.min(1, Math.max(0, v));
 export const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
-export const font = (size, weight = 800) => `${weight} ${size}px "Archivo Variable", Archivo, system-ui, sans-serif`;
+const ARCHIVO = '"Archivo Variable", Archivo, system-ui, sans-serif', DEVICE = "system-ui, sans-serif";
+let family = ARCHIVO;
+export const font = (size, weight = 800) => `${weight} ${size}px ${family}`;
 // A canvas draws a web font only once the browser has it, and drawing text is not a reliable way to fetch it in every
-// browser. Await this before a still is drawn and before recording. It resolves true once Archivo is loaded, and false
-// when the font failed or took longer than `ms` (a slow or blocked network), so the caller can say so and go on in
-// the device's font rather than wait for ever. Outside a browser it resolves true at once.
+// browser. Await this before any canvas draws text: previews, stills, posters and recordings. It resolves true once
+// Archivo is loaded. If the font fails or takes longer than `ms` (a slow or blocked network) it resolves false and the
+// page switches to the device's font for good, so nothing is ever drawn half in one font and half in the other, even
+// when Archivo arrives later. It is asked once per page, so every caller gets the same answer. Outside a browser it
+// resolves true at once.
+let asked;
 export function fontsReady(ms = 3000) {
   if (typeof document === "undefined" || !document.fonts?.load) return Promise.resolve(true);
-  const loaded = document.fonts.load(font(40)).then((faces) => faces.length > 0, () => false);
-  return Promise.race([loaded, new Promise((done) => setTimeout(() => done(false), ms))]);
+  asked ??= Promise.race([
+    document.fonts.load(`40px ${ARCHIVO}`).then((faces) => faces.length > 0, () => false),
+    new Promise((done) => setTimeout(() => done(false), ms)),
+  ]).then((ok) => { if (!ok) family = DEVICE; return ok; });
+  return asked;
 }
 export const INK = "#0b0d16", TEXT = "#f5f6fb", MUTED = "#8f96b3", BLUE = "#7c8cff", CELL = "#1b1f33";
 

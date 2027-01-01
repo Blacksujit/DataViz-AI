@@ -1,5 +1,5 @@
 {
-  "_about": "The speed budget (issue 54). firstLoadKB may grow 10% and firstPreviewMs 50% before CI fails (scripts/speed.mjs says why). Lower a number when a change makes the studio faster; raising one is the owner's decision, with the reason in the pull request.",
-  "firstLoadKB": 164.5,
+  "_about": "The speed budget (issue 54). firstLoadKB counts the Latin web fonts since the review of release PR 144 (same code measured 164.5 KB without them). firstLoadKB may grow 10% and firstPreviewMs 50% before CI fails (scripts/speed.mjs says why). Lower a number when a change makes the studio faster; raising one is the owner's decision, with the reason in the pull request.",
+  "firstLoadKB": 276.2,
   "firstPreviewMs": 982
 }
