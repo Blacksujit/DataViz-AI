@@ -53,3 +53,22 @@ test("a number word that is part of a name in the file is not a figure", () => {
   const question = planAd(story, { hook: "North or Three shops: who leads?" });
   assert.deepEqual(figureProblems(story, question, { generated }), []);
 });
+
+test("a changed sign or unit on the engine's own figure is caught, and Hindi digits are read", () => {
+  const planned = planAd(year, {});
+  const at = planned.findIndex((s) => s.type === "fact-top-seller");
+  const figure = planned[at].voice.match(/\d+/)[0];
+  const edit = (voice) => planned.map((s, i) => (i === at ? { ...s, voice } : s));
+  assert.deepEqual(figureProblems(year, planned, { generated: planned }), []);
+  assert.ok(figureProblems(year, edit(planned[at].voice.replace(figure, `${figure}%`)), { generated: planned }).includes(`${figure}%`));
+  assert.ok(figureProblems(year, edit(`Tea fell ${figure} of every 100 rupees.`), { generated: planned }).includes(`-${figure}`));
+  const hindi = planAd(year, { lang: "hi" });
+  const edited = hindi.map((s, i) => (i === 1 ? { ...s, voice: `${s.voice} २१७३` } : s));
+  assert.ok(figureProblems(year, edited, { generated: hindi }).includes("2173"));
+});
+test("a fall said in words is a minus, before the figure in English and after it in Hindi", () => {
+  for (const voice of ["Sales fell 20% this year.", "Sales decreased by 20%.", "A decline of 20% in March.", "बिक्री 20% घटी।"]) {
+    const lines = [{ type: "fact-yoy", voice }];
+    assert.ok(figureProblems(year, lines, { cta: "Get 20% off", generated: lines }).includes("20%"), voice);
+  }
+});

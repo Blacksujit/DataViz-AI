@@ -140,16 +140,27 @@ const NUMBER_WORDS = new RegExp(`(?<![\\p{L}\\p{M}])(${[
   "half", "double", "doubled", "twice", "triple", "tripled",
   "दो", "तीन", "चार", "पाँच", "पांच", "छह", "सात", "आठ", "नौ", "दस", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर",
   "अस्सी", "नब्बे", "सौ", "हज़ार", "हजार", "लाख", "करोड़", "आधा", "आधी", "दोगुना", "दोगुनी",
+  "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस", "पच्चीस", "डेढ़", "ढाई",
 ].join("|")})(?![\\p{L}\\p{M}])`, "giu");
 const words = (line) => (String(line).match(NUMBER_WORDS) ?? []).map((w) => w.toLowerCase());
 // A figure with its sign and its unit, normalised: "20 percent" and "20%" are the same, "20 dollars" is "$20", and
 // "-20%" is not "20%". So a button saying 20% off does not pass on a line that says sales fell 20%.
 const UNIT = { "%": "%", percent: "%", "per cent": "%", "प्रतिशत": "%", "×": "×", x: "×", times: "×", rupees: "₹", rs: "₹", "rs.": "₹", "₹": "₹", dollars: "$", "$": "$", "€": "€", euros: "€", "£": "£", pounds: "£" };
 const FIGURE = /([-−]\s?)?(₹|rs\.?|\$|€|£)?\s?(\d+(?:[.,]\d+)*)\s?(%|×|per cent|percent|प्रतिशत|times|rupees|dollars|euros|pounds|x(?![\p{L}]))?/giu;
-const tokens = (line) => [...String(line).matchAll(FIGURE)].map(([, sign, pre, n, post]) => {
+// a fall said in words counts as a minus: "fell 20%" is not the "20%" of a discount
+const FALL = /(fell|falls?|down|dropped|drops?|lower|less|declined?|declines|decreased?|decreases|reduced|shrank|slipped|minus|घट\S*|कम)(\s+(a|an|the))?(\s+(by|of))?\s*$/iu;
+// Hindi puts the verb after the figure: "बिक्री 9% घटी"
+const FALL_AFTER = /^\s*(की\s+)?(घट\S*|कम\s+(हु\S*|रह\S*))/u;
+const tokens = (line) => [...String(line).matchAll(FIGURE)].map((m) => {
+  const [, sign, pre, n, post] = m;
   const unit = UNIT[(post ?? pre ?? "").toLowerCase()] ?? "";
-  return `${sign ? "-" : ""}${unit === "₹" || unit === "$" || unit === "€" || unit === "£" ? unit : ""}${n.replace(/,/g, "")}${unit === "%" || unit === "×" ? unit : ""}`;
+  const text = String(line), end = m.index + m[0].length;
+  const minus = sign || FALL.test(text.slice(Math.max(0, m.index - 24), m.index)) || FALL_AFTER.test(text.slice(end, end + 16));
+  return `${minus ? "-" : ""}${unit === "₹" || unit === "$" || unit === "€" || unit === "£" ? unit : ""}${n.replace(/,/g, "")}${unit === "%" || unit === "×" ? unit : ""}`;
 });
+const bare = (t) => t.replace(/^-/, "").replace(/[₹$€£%×]/g, "");
+// Devanagari digits read as the same figures as 0 to 9
+const latin = (line) => String(line).replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
 
 // Every figure the video will say or show, checked against the data. Returns the lines or figures that fail.
 // - Each recorded line (the chosen facts, in the chosen language, with any edits): its figures must be in the data,
@@ -160,6 +171,8 @@ const tokens = (line) => [...String(line).matchAll(FIGURE)].map(([, sign, pre, n
 //   unit, must appear in one of the video's own lines, and it may hold no number in words.
 export function figureProblems(story, scenes, { cta = "", generated = [] } = {}) {
   if (!story) return [];
+  scenes = scenes.map((s) => ({ ...s, voice: s.voice && latin(s.voice), text: s.text && latin(s.text) }));
+  cta = latin(cta);
   const grounded = story.season ? (line) => unknownFigures(line, story.season) : (line) => (numbersAreGrounded(line, story) ? [] : [line]);
   const byType = new Map(generated.map((g) => [g.type, `${g.voice ?? ""} ${g.text ?? ""}`]));
   // number words that are part of the file's own names, like a product called "Three shops", are the user's data
@@ -170,8 +183,11 @@ export function figureProblems(story, scenes, { cta = "", generated = [] } = {})
   const problems = [];
   for (const scene of scenes) {
     const lines = scene.type === "cta" && !story.season ? [scene.text] : [scene.voice, scene.text];
+    const mine = tokens(byType.get(scene.type) ?? "");
     for (const line of lines.filter(Boolean)) {
       problems.push(...grounded(line));
+      // a figure the engine wrote, with its sign or unit changed ("up 9%" edited to "down 9%", "9%" to "9×")
+      problems.push(...tokens(line).filter((t) => !mine.includes(t) && mine.some((g) => bare(g) === bare(t))));
       const allowed = new Set([...words(byType.get(scene.type) ?? ""), ...fromData]);
       problems.push(...words(line).filter((w) => !allowed.has(w)));
     }
