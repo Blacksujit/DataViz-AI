@@ -4,6 +4,7 @@ import { buildStory } from "../../engine/story.js";
 import { speakable } from "../../engine/season.js";
 import { arrange } from "../../engine/mixer.js";
 import { FORMATS } from "../../engine/render.js";
+import { fontsReady } from "../../engine/season-render.js";
 import { planAd, adLength, drawAd } from "../../engine/ad.js";
 import { figureProblems } from "../../engine/checks.js";
 import { synthesize, playSoundtrack, audioContext, loadInstruments } from "../../engine/audio.js";
@@ -96,6 +97,8 @@ export function useStudio() {
     if (saved) fetch(saved).then((r) => r.blob()).then(createImageBitmap).then(setLogo).catch(() => {});
   }, []);
   useEffect(() => { localModelAvailable().then(setCanRewrite); }, []);
+  // the sales-year preview redraws every frame, so it switches to Archivo as soon as the font arrives
+  useEffect(() => { fontsReady(); }, []);
   useEffect(() => {
     if (!story || busy && progress !== null) return;
     const ctx = canvas.current.getContext("2d");
@@ -180,7 +183,14 @@ export function useStudio() {
     let store = null;
     try { store = localStorage; } catch {}
     if (store && exportsLeft(store) === 0) { setFreeLeft(0); say(limitMessage(), true); return; }
+    // made first, so Cancel works while the font is still arriving
+    stopper.current = new AbortController();
+    const { signal } = stopper.current;
     if (voiceOn || draft.music) await startAudio();
+    // the sales-year videos are drawn in Archivo: wait for it before the soundtrack is scheduled, so sound and
+    // picture start together; if it cannot load, say so and record in the device's font
+    if (!(await fontsReady())) say("The video font could not load, so this video uses your device's font.");
+    if (signal.aborted) { say("Export cancelled."); resume(0); return; }
     const { list, planned } = await narrated();
     const seconds = adLength(planned);
     say(`Recording ${Math.round(seconds)} seconds. Keep this tab open and visible.`);
@@ -197,8 +207,6 @@ export function useStudio() {
       drawAd(ctx, story, planned, draft.theme, brand, t);
       if (t - shown > 0.25) { shown = t; setProgress(t / seconds); }
     };
-    stopper.current = new AbortController();
-    const { signal } = stopper.current;
     const { blob, extension } = await recordVideo(canvas.current, seconds, frame, { audioTrack: track, signal });
     quiet();
     if (signal.aborted) { say("Export cancelled."); resume(0); return; }
