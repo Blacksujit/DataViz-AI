@@ -8,13 +8,16 @@ on:
         description: "Branch of this repository to update"
         required: true
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: golden-update-${{ inputs.branch }}
   cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
+    # only this job may push, and only the frames it drew
+    permissions:
+      contents: write
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
