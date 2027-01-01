@@ -152,3 +152,12 @@ test("the examples gallery offers each video's file and opens it in the studio",
   await page.getByRole("article").filter({ hasText: "Circuit Point" }).getByRole("link", { name: "Make this video" }).click();
   await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible({ timeout: 15_000 });
 });
+
+test("each kind-of-business page is in the sitemap and opens its sample in the studio", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const slug of ["sweet-shops", "grocery", "clothing-shops", "agencies"]) expect(sitemap).toContain(`/for/${slug}`);
+  await page.goto("/for/agencies");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("agencies");
+  await page.getByRole("link", { name: "Try it with this sample" }).click();
+  await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible({ timeout: 15_000 });
+});
