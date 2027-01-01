@@ -13,7 +13,7 @@ festival week, your top product) and make three narrated, captioned videos in yo
 Reels, WhatsApp Status and YouTube Shorts.
 
 Every figure in the videos comes from your file, checked line by line, so nothing is made up. You get one round of
-changes. I make them with DataViz AI, an open-source tool I built.
+changes. I make them with DataViz AI, a tool I built whose code is public on GitHub under an MIT-based licence.
 
 **How your file is handled:** [the owner's storage and deletion terms go here]
 

@@ -1,7 +1,8 @@
 # Product Hunt launch kit
 
 Fields and limits from Product Hunt's launch guide, read 2027-01-01. Everything here is a draft for the owner to post
-from his own account; edit freely. Each claim below is true of the live site today.
+from his own account; edit freely. Each claim below is true of the live site today, with one known gap: the figure
+check lets a bare 100 through (#142). Its fix (#145) must be live before launch day.
 
 ## Before launch day
 
@@ -44,9 +45,8 @@ most small shops never do it. I wanted to see if it could take minutes.
 You give it a sales file. It reads the columns, finds what's worth saying (the best month, a festival week, the
 product that's climbing), and makes a narrated video for Reels, Status or Shorts, with music and captions.
 
-One rule shaped the whole thing: code owns every number. Models do the voice-over and help with the look, but they
-never write a figure. When you edit a line, the editor checks its figures against your file before it lets you
-export. Your file stays in your browser. The first video takes a few minutes while the voice model downloads once.
+One rule shaped the whole thing: code owns every number. Models do the voice-over and can suggest a headline, and
+every figure in a line, theirs or yours, is checked against your file before the editor lets you export. Your file stays in your browser. The first video takes a few minutes while the voice model downloads once.
 
 The code is on GitHub under an MIT-based licence, and three videos a month are free. If you want us to make them for you, there's a
 done-for-you plan.

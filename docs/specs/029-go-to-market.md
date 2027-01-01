@@ -62,6 +62,7 @@ Show HN posts follow Hacker News' own guidelines: the thing must be something pe
 3. Every page has a link preview image, so a shared link shows the product in WhatsApp and on X (#134).
 4. The privacy page says exactly what leaves the device (#57).
 5. The funnel below is being counted (#138).
+6. The figure check has no known gap: a bare 100 is checked like any other figure (#142, fix in #145).
 
 ## What we measure
 
