@@ -18,10 +18,8 @@ for (const [path, marker] of PAGES) {
     const res = await fetch(base + path, { redirect: "follow" });
     const body = await res.text();
     report(res.ok && body.includes(marker), res.status, `${path}${res.ok && body.includes(marker) ? "" : ` (expected "${marker}")`}`);
-    if (path === "/") {
-      // the security headers every page must carry (SECURITY.md, issue 55)
-      for (const name of HEADERS) report(res.headers.has(name), res.status, `/ header ${name}`);
-    }
+    // the security headers every page must carry (SECURITY.md, issue 55)
+    for (const name of HEADERS) report(res.headers.has(name), res.status, `${path} header ${name}`);
     if (path === "/studio") {
       const scripts = [...body.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], base + "/").href);
       if (!scripts.length) report(false, "---", "/studio loads no scripts");
