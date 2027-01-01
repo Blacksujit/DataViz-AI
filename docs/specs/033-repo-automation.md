@@ -62,7 +62,8 @@ No tool here needs a new token or a third-party app.
 
 ## Phases
 
-1. Claim timeout and actionlint (no settings needed).
+1. Claim timeout (`claim-timeout.yml`, `scripts/claim-timeout.mjs`) and actionlint (`workflow-lint.yml`); no settings
+   needed. Shellcheck inside actionlint stays off until the existing scripts are cleaned up.
 2. Area labels, once setting 1 is on.
 3. SECURITY.md points to private reporting once setting 2 is on.
 
