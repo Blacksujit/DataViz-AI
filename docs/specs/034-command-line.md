@@ -33,7 +33,7 @@ and publishing to npm (that is the owner's). Until then it runs from a clone, or
 None: the engine is unchanged, so reading, stress and look scores stay as they are.
 
 ## Phase 2: agents (shipped)
-- `bin/dataviz-mcp.mjs`, an MCP server over stdio on the official SDK, with two tools: `read_sales_file` (the script
+- `bin/dataviz-mcp.mjs`, an MCP server that speaks the stdio transport itself (JSON-RPC 2.0, one message a line; the official SDK pulls in a package under the JSON licence, which our dependency review refuses), with two tools: `read_sales_file` (the script
   scene by scene and the figure check's verdict, read-only) and `render_sales_video` (calls `render`; output must end
   in `.mp4`; files over 50 MB and Excel files are refused).
 - `skills/dataviz/SKILL.md`, an agent skill: show the script first, ask the shape, render, never edit a figure.

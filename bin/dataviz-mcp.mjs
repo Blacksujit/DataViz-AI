@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // DataViz AI as an MCP server (spec 034, phase 2): a coding agent reads a sales file and renders its video on the
-// user's own computer, through the same engine and figure check as the studio and the command line. Runs over stdio.
-import { readFileSync, existsSync, statSync, realpathSync } from "node:fs";
+// user's own computer, through the same engine and figure check as the studio and the command line.
+// It speaks MCP's stdio transport directly (JSON-RPC 2.0, one message a line): the two tools need no more, and the
+// official SDK brings a dependency whose licence our dependency review does not allow.
+import { openSync, readFileSync, fstatSync, closeSync, realpathSync } from "node:fs";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { isAbsolute, resolve, extname } from "node:path";
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { plan, render, STYLES, SHAPES } from "./dataviz.mjs";
+
+const PROTOCOL = "2025-06-18";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const options = {
@@ -33,10 +35,16 @@ export const TOOLS = [
 
 function readFile(file) {
   const path = isAbsolute(file) ? file : resolve(file);
-  if (!existsSync(path)) throw new Error(`No file at ${path}.`);
   if (/\.xlsx$/i.test(path)) throw new Error("Save the sheet as CSV first; this reads CSV and TSV files.");
-  if (statSync(path).size > MAX_BYTES) throw new Error("That file is over 50 MB.");
-  return { path, text: readFileSync(path, "utf8") };
+  // one open file, checked and read through the same handle, so the file can't change between the check and the read
+  let fd;
+  try { fd = openSync(path, "r"); } catch { throw new Error(`No file at ${path}.`); }
+  try {
+    const stat = fstatSync(fd);
+    if (!stat.isFile()) throw new Error(`${path} is not a file.`);
+    if (stat.size > MAX_BYTES) throw new Error("That file is over 50 MB.");
+    return { path, text: readFileSync(fd, "utf8") };
+  } finally { closeSync(fd); }
 }
 
 const pick = (args) => ({ style: args.style, shape: args.shape, review: args.review, brand: args.brand, lang: args.lang });
@@ -57,16 +65,36 @@ export async function call(name, args = {}) {
   throw new Error(`Unknown tool ${name}.`);
 }
 
-export function server() {
-  const s = new Server({ name: "dataviz-ai", version: "0.1.0" }, { capabilities: { tools: {} } });
-  s.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
-  s.setRequestHandler(CallToolRequestSchema, async (req) => {
-    try { return { content: [{ type: "text", text: await call(req.params.name, req.params.arguments) }] }; }
-    catch (e) { return { isError: true, content: [{ type: "text", text: e.message }] }; }
+// one JSON-RPC request in, its reply out (null for a notification)
+export async function handle(msg) {
+  const reply = (result) => ({ jsonrpc: "2.0", id: msg.id, result });
+  if (msg.id === undefined) return null;
+  switch (msg.method) {
+    case "initialize":
+      return reply({ protocolVersion: msg.params?.protocolVersion ?? PROTOCOL, capabilities: { tools: {} }, serverInfo: { name: "dataviz-ai", version: "0.1.0" } });
+    case "ping":
+      return reply({});
+    case "tools/list":
+      return reply({ tools: TOOLS });
+    case "tools/call":
+      try { return reply({ content: [{ type: "text", text: await call(msg.params?.name, msg.params?.arguments) }] }); }
+      catch (e) { return reply({ isError: true, content: [{ type: "text", text: e.message }] }); }
+    default:
+      return { jsonrpc: "2.0", id: msg.id, error: { code: -32601, message: `Unknown method ${msg.method}` } };
+  }
+}
+
+export function serve(input = process.stdin, output = process.stdout) {
+  const send = (m) => output.write(JSON.stringify(m) + "\n");
+  createInterface({ input }).on("line", async (line) => {
+    if (!line.trim()) return;
+    let msg;
+    try { msg = JSON.parse(line); } catch { return send({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }); }
+    const out = await handle(msg);
+    if (out) send(out);
   });
-  return s;
 }
 
 // run as a server (directly or through npx's link), not when a test imports it
 const self = () => { try { return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; } };
-if (self()) await server().connect(new StdioServerTransport());
+if (self()) serve();
