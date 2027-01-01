@@ -19,7 +19,11 @@ jobs:
       # every benchmark must pass on every pull request: file reading, stress, story variety and look (spec 028),
       # against floors this pull request cannot lower
       - if: github.event_name == 'pull_request'
-        run: git fetch --no-tags --depth=1 origin "${{ github.base_ref }}" && node scripts/check-baseline.mjs "origin/${{ github.base_ref }}"
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+          node scripts/check-baseline.mjs "origin/$BASE"
       - run: npm run bench
       - run: npm run build
   e2e:

@@ -4,8 +4,12 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const base = process.argv[2] ?? "origin/master";
+const git = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+// a missing base ref is an error, never a pass: only a base that truly has no floors file passes
+try { git("rev-parse", "--verify", `${base}^{commit}`); }
+catch { console.log(`${base} was not fetched; cannot compare floors`); process.exit(1); }
 let before;
-try { before = JSON.parse(execFileSync("git", ["show", `${base}:bench/baseline.json`], { encoding: "utf8" })); }
+try { before = JSON.parse(git("show", `${base}:bench/baseline.json`)); }
 catch { console.log(`no bench/baseline.json on ${base}; nothing to compare`); process.exit(0); }
 const after = JSON.parse(readFileSync(new URL("../bench/baseline.json", import.meta.url), "utf8"));
 

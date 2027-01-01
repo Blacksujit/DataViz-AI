@@ -8,6 +8,7 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: read # to find the last good nightly run
 # Runs never overlap. If several queue while one runs, GitHub keeps only the newest: that is intended, because only
 # master's latest state matters, and the reporter below also skips a run that is no longer master's head.
 concurrency:
@@ -78,6 +79,8 @@ jobs:
           good=$(gh api "repos/$REPO/actions/workflows/factory.yml/runs?branch=master&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // "none yet"')
           gh label create factory --repo "$REPO" --color 5319e7 --description "Filed by the nightly factory run (spec 028)" 2>/dev/null || true
           failed=0
+          # checked again before every change, in case master moves while the reporter runs
+          current() { [ "$(gh api "repos/$REPO/commits/master" --jq .sha)" = "$SHA" ]; }
           for pair in "install:$INSTALL" "test:$TEST" "bench:$BENCH" "build:$BUILD" "e2e:$E2E"; do
             check=${pair%%:*}; outcome=${pair#*:}
             # a check that did not run (its prerequisite failed) changes nothing; the prerequisite's issue says why
@@ -87,7 +90,7 @@ jobs:
               --jq "map(select(.title == \"$title\")) | .[0].number // empty")
             if [ "$outcome" = "success" ]; then
               echo "| $check | pass |" >> "$GITHUB_STEP_SUMMARY"
-              if [ -n "$open" ]; then
+              if [ -n "$open" ] && current; then
                 gh issue comment "$open" --repo "$REPO" --body "Passing again at $SHA ([run]($RUN)). Closing."
                 gh issue close "$open" --repo "$REPO"
               fi
@@ -100,7 +103,8 @@ jobs:
               echo; echo "Last good nightly commit: $good"
               echo; echo "Last lines of the log:"; echo; echo '```'; tail -n 40 "$check.log" 2>/dev/null || echo "(no log)"; echo '```'
               echo; echo "Fix it with a pull request that links this issue; the next green night closes it (spec 028)."; } > body.md
-            if [ -n "$open" ]; then
+            if ! current; then echo "master moved; $check issue left as it is" >> "$GITHUB_STEP_SUMMARY"
+            elif [ -n "$open" ]; then
               gh issue comment "$open" --repo "$REPO" --body-file body.md
             else
               gh issue create --repo "$REPO" --title "$title" --label factory --body-file body.md
