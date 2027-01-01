@@ -130,12 +130,26 @@ export function checkScene(draw, { w, h, seconds, facts, series, scene }) {
 
 export const score = (failures, rules = 9) => 1 - new Set(failures.map((f) => f.rule)).size / rules;
 
-// Numbers written as words. Generated lines use a few ("two big seasons"); a word that the generated line for the
-// same scene does not have is a figure the engine did not write.
-const NUMBER_WORDS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|billions?|lakhs?|crores?|percent|dozens?|half|double|twice|triple)\b/gi;
+// Numbers written as words, in English and Hindi. Generated lines use a few ("two big seasons"); a word that the
+// generated line for the same scene does not have is a figure the engine did not write. "one" is left out because it
+// is mostly not a number in prose ("one of my favourites"); "one lakh" is still caught by "lakh".
+const NUMBER_WORDS = new RegExp(`(?<![\\p{L}\\p{M}])(${[
+  "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+  "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty", "sixty",
+  "seventy", "eighty", "ninety", "hundreds?", "thousands?", "millions?", "billions?", "lakhs?", "crores?", "dozens?",
+  "half", "double", "doubled", "twice", "triple", "tripled",
+  "दो", "तीन", "चार", "पाँच", "पांच", "छह", "सात", "आठ", "नौ", "दस", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर",
+  "अस्सी", "नब्बे", "सौ", "हज़ार", "हजार", "लाख", "करोड़", "आधा", "आधी", "दोगुना", "दोगुनी",
+].join("|")})(?![\\p{L}\\p{M}])`, "giu");
 const words = (line) => (String(line).match(NUMBER_WORDS) ?? []).map((w) => w.toLowerCase());
-// a figure with its unit, so "100%" is not matched by "of every 100"
-const tokens = (line) => (String(line).match(/\d+(?:[.,]\d+)*\s?[%×x]?/g) ?? []).map((t) => t.replace(/[,\s]/g, "").replace(/x$/, "×"));
+// A figure with its sign and its unit, normalised: "20 percent" and "20%" are the same, "20 dollars" is "$20", and
+// "-20%" is not "20%". So a button saying 20% off does not pass on a line that says sales fell 20%.
+const UNIT = { "%": "%", percent: "%", "per cent": "%", "प्रतिशत": "%", "×": "×", x: "×", times: "×", rupees: "₹", rs: "₹", "rs.": "₹", "₹": "₹", dollars: "$", "$": "$", "€": "€", euros: "€", "£": "£", pounds: "£" };
+const FIGURE = /([-−]\s?)?(₹|rs\.?|\$|€|£)?\s?(\d+(?:[.,]\d+)*)\s?(%|×|per cent|percent|प्रतिशत|times|rupees|dollars|euros|pounds|x(?![\p{L}]))?/giu;
+const tokens = (line) => [...String(line).matchAll(FIGURE)].map(([, sign, pre, n, post]) => {
+  const unit = UNIT[(post ?? pre ?? "").toLowerCase()] ?? "";
+  return `${sign ? "-" : ""}${unit === "₹" || unit === "$" || unit === "€" || unit === "£" ? unit : ""}${n.replace(/,/g, "")}${unit === "%" || unit === "×" ? unit : ""}`;
+});
 
 // Every figure the video will say or show, checked against the data. Returns the lines or figures that fail.
 // - Each recorded line (the chosen facts, in the chosen language, with any edits): its figures must be in the data,

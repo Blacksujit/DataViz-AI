@@ -19,21 +19,30 @@ test("a button that claims a figure not in the data blocks the export", () => {
 test("a shop name with a number in it is not a figure", () => {
   for (const story of [year, short]) assert.deepEqual(figureProblems(story, planAd(story, { name: "Studio 54" }), { generated: planAd(story, {}) }), []);
 });
-test("a button figure must appear, with its unit, in the video's own lines", () => {
-  const scenes = planAd(year, {});
-  assert.notDeepEqual(figureProblems(year, scenes, { cta: "Save 100% today" }), []);
-  assert.notDeepEqual(figureProblems(year, scenes, { cta: "Studio 54 sale: 54% off" }), []);
+test("a button figure must appear, with its sign and unit, in the video's own lines", () => {
+  const generated = planAd(year, {});
+  const check = (cta) => figureProblems(year, generated, { cta, generated });
+  assert.deepEqual(check("Save 100% today"), ["100%"]);
+  assert.deepEqual(check("Studio 54 sale: 54% off"), ["54", "54%"]);
+  assert.deepEqual(check("See your own file"), []);
+  const fell = [...generated, { type: "fact-yoy", voice: "Sales fell -20% this year." }];
+  assert.deepEqual(figureProblems(year, fell, { cta: "Get 20% off", generated: fell }).filter((p) => p === "20%"), ["20%"]);
+  assert.deepEqual(figureProblems(year, fell, { cta: "Get 20 dollars off", generated: fell }).filter((p) => p === "$20"), ["$20"]);
 });
-test("numbers written in words are caught unless the engine wrote them", () => {
+test("numbers written in words are caught unless the engine wrote them, in English and Hindi", () => {
   const generated = planAd(year, {});
   assert.deepEqual(figureProblems(year, generated, { generated }), []);
-  assert.notDeepEqual(figureProblems(year, generated, { cta: "Save seventy-three percent" , generated }), []);
-  const edited = generated.map((s, i) => (i === 1 ? { ...s, voice: `${s.voice} Sales rose by forty percent.` } : s));
-  assert.notDeepEqual(figureProblems(year, edited, { generated }), []);
+  assert.ok(figureProblems(year, generated, { cta: "Save seventy-three", generated }).includes("seventy"));
+  const edit = (extra) => generated.map((s, i) => (i === 1 ? { ...s, voice: `${s.voice} ${extra}` } : s));
+  assert.ok(figureProblems(year, edit("Sales rose by forty."), { generated }).includes("forty"));
+  assert.ok(figureProblems(year, edit("बिक्री चालीस बढ़ी।"), { generated }).includes("चालीस"));
+  assert.deepEqual(figureProblems(year, edit("It is one of my favourites."), { generated }), []);
 });
 test("the spoken gap and the on-screen takeaway give the same figure", () => {
   const story = buildStory("region,sales\nNorth,3.005\nSouth,2");
   const scenes = planAd(story, {});
-  assert.match(scenes.find((s) => s.type === "insight").voice, /1\.01/);
+  const insight = scenes.find((s) => s.type === "insight");
+  assert.match(insight.voice, /1\.01/);
+  assert.match(insight.text, /1\.01/);
   assert.deepEqual(figureProblems(story, scenes, { generated: scenes }), []);
 });
