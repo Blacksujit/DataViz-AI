@@ -1,7 +1,7 @@
 // Scores a canvas scene without rendering pixels: the scene draws on a recorder, and the rules read what it drew.
 // The same result is a pass/fail gate for the studio and a reward for a model that writes drawing code.
 import { mn, shortFigure, unknownFigures } from "./season.js";
-import { fmt } from "./story.js";
+import { fmt, numbersAreGrounded } from "./story.js";
 
 const INK = "#0b0d16";
 
@@ -128,3 +128,13 @@ export function checkScene(draw, { w, h, seconds, facts, series, scene }) {
 }
 
 export const score = (failures, rules = 9) => 1 - new Set(failures.map((f) => f.rule)).size / rules;
+
+// Every figure the video will say or show, checked against the data: each recorded line (the chosen facts, in the
+// chosen language, with any edits) and the button text, which can carry a claim like "Save 20%". The shop's name is
+// taken out first: a name such as "Studio 54" is not a figure about the data. Returns the lines or figures that fail.
+export function figureProblems(story, scenes, { cta = "", name = "" } = {}) {
+  if (!story) return [];
+  const strip = (line) => (name.trim() ? String(line).split(name.trim()).join(" ") : String(line));
+  const said = [...scenes.flatMap((scene) => [scene.voice, scene.text]), cta].filter(Boolean).map(strip);
+  return story.season ? said.flatMap((line) => unknownFigures(line, story.season)) : said.filter((line) => !numbersAreGrounded(line, story));
+}

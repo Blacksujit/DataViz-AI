@@ -133,6 +133,13 @@ was fixed in the benchmark first, then in the videos:
 then holds still for reading is the design we want; text movement is compared to half a pixel, because a slow push-in
 moves less than a pixel per step. Q1 and Q5 are judged without captions, which are measured as their own question below.
 
+A second review pass (7 findings) tightened it again: marks under 10% opacity no longer count as motion; only evenly
+spaced labels count as one axis; the test asserts every shop, style, shape and caption combination and all 33 shorter
+stories, and the benchmark stops if a reading input unexpectedly gives no story; the top-seller grid now grows each
+square into place so even a 1% share animates for 1.2 s. The studio's two export paths (the editor and the older
+wizard) now share one check, `figureProblems` in `checks.js`, which covers the button text and leaves the shop's name
+out.
+
 Result: 7,626 scenes, all five checks at 100%.
 
 ### Captions (Q6, open)

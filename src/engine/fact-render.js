@@ -143,11 +143,12 @@ function unitGrid(ctx, C, f, v, u, t, accent) {
   const x0 = v.x + (v.w - side) / 2, y0 = v.y + (v.h - side) / 2;
   for (let i = 0; i < 100; i++) {
     const hot = i < f.category.share;
-    // the squares fill over at least 1.2 s, however small the share
-    const p = hot ? ease(span(t, 0.5 + i * Math.max(0.025, 1.2 / f.category.share), 0.25)) : 1;
-    const col = i % 10, row = Math.floor(i / 10);
+    // the squares fill over at least 1.2 s however small the share: each grows into place, one after another
+    const share = f.category.share, step = Math.max(0.025, 0.95 / share), last = Math.max(0.25, 1.2 - (share - 1) * step);
+    const p = hot ? ease(span(t, 0.5 + i * step, last)) : 1;
+    const col = i % 10, row = Math.floor(i / 10), side = (cell - gap) * (hot ? 0.35 + 0.65 * p : 1), inset = (cell - side) / 2;
     ctx.globalAlpha = hot ? 1 : 0.35;
-    box(ctx, x0 + col * cell + gap / 2, y0 + row * cell + gap / 2, cell - gap, cell - gap, cell * 0.2, hot && p > 0.5 ? accent : C.bar);
+    box(ctx, x0 + col * cell + inset, y0 + row * cell + inset, side, side, cell * 0.2, hot && p > 0.5 ? accent : C.bar);
     ctx.globalAlpha = 1;
   }
 }

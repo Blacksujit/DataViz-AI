@@ -17,9 +17,15 @@ export const CAPTIONS = [true, false];
 
 const STEP = 0.1;
 
-// the shorter chart stories: every input of the reading benchmark that gives a story without a sales year
-const READING = readFileSync(new URL("data.jsonl", import.meta.url), "utf8").trim().split("\n").map((l) => JSON.parse(l).input);
-export const SHORT_STORIES = READING.map((text) => { try { return buildStory(text); } catch { return null; } }).filter((s) => s && !s.season && s.items?.length);
+// The shorter chart stories: every input of the reading benchmark. The ones it expects to be refused are listed, and
+// any other input that gives no story stops the benchmark, so none drops out unnoticed.
+export const REFUSED = ["sentence-08", "sentence-09", "sentence-10", "reject-01", "reject-02", "reject-03", "reject-04"];
+const READING = readFileSync(new URL("data.jsonl", import.meta.url), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+export const SHORT_STORIES = READING.filter((x) => !REFUSED.includes(x.id)).map((x) => {
+  const story = buildStory(x.input);
+  if (!story || story.season || !story.items?.length) throw new Error(`reading input ${x.id} gave no shorter story`);
+  return story;
+});
 
 function frame(story, scene, style, w, h, t, captions) {
   const r = recorder();
@@ -46,6 +52,18 @@ function carrying(texts, part) {
 
 // Four or more short labels of one size that line up as an axis (one row of four or more) or a grid (rows of three or
 // more that share columns) read as one item. Returns how many texts to take off the count.
+// Only labels that are evenly spaced along their row count as one axis: a separate label that happens to share the
+// size and baseline sits off the rhythm and still counts.
+function evenRun(row) {
+  const xs = [...row].sort((a, b) => a.x - b.x), mid = (t) => t.x + t.w / 2;
+  let best = xs.slice(0, 1);
+  for (let i = 0; i < xs.length - 1; i++) {
+    const gap = mid(xs[i + 1]) - mid(xs[i]), run = [xs[i], xs[i + 1]];
+    for (let j = i + 2; j < xs.length && Math.abs(mid(xs[j]) - mid(run.at(-1)) - gap) <= gap * 0.15; j++) run.push(xs[j]);
+    if (gap > 0 && run.length > best.length) best = run;
+  }
+  return best;
+}
 export function latticeDiscount(texts) {
   const groups = new Map();
   for (const t of texts) if (t.text.trim().length <= 3) groups.set(Math.round(t.size), [...(groups.get(Math.round(t.size)) ?? []), t]);
@@ -53,12 +71,13 @@ export function latticeDiscount(texts) {
   for (const labels of groups.values()) {
     const rows = new Map();
     for (const t of labels) rows.set(Math.round(t.y), [...(rows.get(Math.round(t.y)) ?? []), t]);
-    const full = [...rows.values()].filter((r) => r.length >= 3);
+    const runs = [...rows.values()].map(evenRun).filter((r) => r.length >= 3);
     const cols = (r) => new Set(r.map((t) => Math.round(t.x + t.w / 2)));
-    const axis = full.some((r) => r.length >= 4);
-    const grid = full.length >= 2 && full.slice(1).every((r) => [...cols(r)].filter((x) => cols(full[0]).has(x)).length >= 2);
-    const n = full.reduce((a, r) => a + r.length, 0);
-    if (n >= 4 && (axis || grid)) discount += n - 1;
+    const axis = runs.filter((r) => r.length >= 4);
+    // a grid: rows of three or more, each sharing at least two columns with the first
+    const grid = runs.length >= 2 && runs.slice(1).every((r) => [...cols(r)].filter((x) => cols(runs[0]).has(x)).length >= 2) ? runs : [];
+    const members = new Set([...axis.flat(), ...grid.flat()]);
+    if (members.size >= 4) discount += members.size - 1;
   }
   return discount;
 }
@@ -107,8 +126,8 @@ export function measureScene(story, scene, style, w, h, captions = true) {
 
   // Q5: for how long the picture changes in the first 60% of the scene. The picture is every mark but text, less the
   // progress bar along the bottom edge; a scene with no marks but text (a headline card) is judged by its text.
-  // full-frame fills are the background, not the picture
-  const picture = (r) => r.marks.filter((k) => !(k.kind === "rect" && k.g[1] >= h - 9 && k.g[3] <= 8) && !(k.kind === "rect" && k.g[2] >= w * 0.9 && k.g[3] >= h * 0.9));
+  // full-frame fills are the background, marks under 10% opacity cannot be seen
+  const picture = (r) => r.marks.filter((k) => k.a >= 2 && !(k.kind === "rect" && k.g[1] >= h - 9 && k.g[3] <= 8) && !(k.kind === "rect" && k.g[2] >= w * 0.9 && k.g[3] >= h * 0.9));
   // to half a pixel: a slow push-in moves text less than a pixel a step, and the eye still sees it move
   const half = (n) => Math.round(n * 2) / 2;
   const words = (r) => JSON.stringify(r.texts.map((x) => [x.text, half(x.x), half(x.y), half(x.size)]));

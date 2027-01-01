@@ -3,21 +3,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { run, summarize, says, latticeDiscount, SHORT_STORIES, CAPTIONS } from "../bench/quality.mjs";
+import { buildStory } from "../src/engine/story.js";
+import { planAd } from "../src/engine/ad.js";
+import { FILES } from "../bench/shops.mjs";
 import { FORMATS } from "../src/engine/render.js";
 import { SEASON_STYLES } from "../src/engine/ad.js";
 
 const rows = run();
 const result = summarize(rows);
 
-test("the benchmark measured every shop, style, shape and caption setting, and the shorter stories", () => {
-  const shops = rows.filter((r) => r.set === "shops"), short = rows.filter((r) => r.set === "short");
-  assert.equal(new Set(shops.map((r) => r.file)).size, 30);
-  assert.deepEqual(new Set(shops.map((r) => r.style)), new Set(Object.keys(SEASON_STYLES)));
-  assert.deepEqual(new Set(rows.map((r) => r.shape)), new Set(Object.keys(FORMATS)));
-  assert.deepEqual(new Set(rows.map((r) => r.captions)), new Set(CAPTIONS));
-  assert.ok(SHORT_STORIES.length >= 20, `only ${SHORT_STORIES.length} shorter stories`);
-  assert.equal(new Set(short.map((r) => r.file)).size, SHORT_STORIES.length);
-  for (const r of Object.values(result)) assert.ok(r.of > 1000, `a check measured only ${r.of} scenes`);
+test("the benchmark measured every scene of every shop, style, shape and caption setting, and of all 33 shorter stories", () => {
+  const seen = new Map();
+  for (const r of rows) { const k = [r.set, r.file, r.style, r.shape, r.captions].join("|"); seen.set(k, (seen.get(k) ?? 0) + 1); }
+  assert.equal(SHORT_STORIES.length, 33);
+  FILES.forEach((csv, file) => {
+    const scenes = planAd(buildStory(csv), {}).length;
+    for (const style of Object.keys(SEASON_STYLES)) for (const shape of Object.keys(FORMATS)) for (const captions of CAPTIONS) {
+      assert.equal(seen.get(["shops", file, style, shape, captions].join("|")), scenes, `shop ${file} ${style} ${shape} captions ${captions}`);
+    }
+  });
+  SHORT_STORIES.forEach((story, file) => {
+    const scenes = planAd(story, {}).length;
+    for (const shape of Object.keys(FORMATS)) for (const captions of CAPTIONS) assert.equal(seen.get(["short", file, "chart", shape, captions].join("|")), scenes, `story ${file} ${shape}`);
+  });
 });
 
 for (const [name, r] of Object.entries(result)) {
@@ -40,4 +48,6 @@ test("an axis or month grid counts once, unrelated short labels do not", () => {
   assert.equal(latticeDiscount(grid), 5);
   const scattered = ["Tea", "Pen", "Cup", "Bag"].map((s, i) => at(s, i * 37, i * 53));
   assert.equal(latticeDiscount(scattered), 0);
+  // a stray label on the axis row but off its rhythm still counts
+  assert.equal(latticeDiscount([...axis, at("New", 400, 100)]), 11);
 });
