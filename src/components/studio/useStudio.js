@@ -1,7 +1,7 @@
 // Studio state. React owns the form; the canvas is redrawn every frame from a ref.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buildStory } from "../../engine/story.js";
-import { speakable } from "../../engine/season.js";
+import { speakable, canReview } from "../../engine/season.js";
 import { arrange } from "../../engine/mixer.js";
 import { FORMATS } from "../../engine/render.js";
 import { fontsReady } from "../../engine/season-render.js";
@@ -58,7 +58,7 @@ export function useStudio() {
   const factsKey = story?.season ? `${story.season.rows}:${story.season.total}` : null;
   const facts = draft.facts?.key === factsKey ? draft.facts.list : undefined;
   const setFacts = (list) => set({ facts: { key: factsKey, list } });
-  const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, facts, lang: draft.lang ?? "en", color: draft.color, logo, backdrop, product, captions: draft.captions };
+  const brand = { style: draft.style, name: draft.brand.trim(), cta: draft.cta, hook: script.hook, insight: script.insight, lines: script.lines, facts, lang: draft.lang ?? "en", review: Boolean(draft.review && story?.season && canReview(story.season)), color: draft.color, logo, backdrop, product, captions: draft.captions };
   // there is no Hindi voice yet, so a Hindi video has captions and music only
   const voiceOn = draft.lang === "hi" ? "" : draft.voice;
   const key = (scenes) => JSON.stringify([voiceOn, draft.pace, scenes.map((s) => s.voice)]);
@@ -71,7 +71,7 @@ export function useStudio() {
   const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices, logo, backdrop, product]);
   const total = adLength(scenes);
   // What the engine would say with no edits, to tell its own words from the user's (checks.js, figureProblems).
-  const generated = useMemo(() => (story ? planAd(story, { ...brand, lines: {}, hook: "", insight: "", cta: "" }) : []), [story, draft.lang, facts]);
+  const generated = useMemo(() => (story ? planAd(story, { ...brand, lines: {}, hook: "", insight: "", cta: "" }) : []), [story, draft.lang, draft.review, facts]);
   // Every download (video, image, cards) waits until no figure is missing from the data.
   const problems = useMemo(() => figureProblems(story, scenes, { cta: draft.cta, generated }), [story, scenes, draft.cta, generated]);
   const blocked = () => { if (!problems.length) return false; say(`Fix the figure that is not in your file first: ${problems[0]}.`, true); return true; };
@@ -277,7 +277,7 @@ export function useStudio() {
   return {
     fontSettled,
     cancelExport: () => stopper.current?.abort(),
-    problems, freeLeft, result, clearResult: () => setResult(null), draft, set, facts, setFacts, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
+    review: brand.review, problems, freeLeft, result, clearResult: () => setResult(null), draft, set, facts, setFacts, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     logo, backdrop, clearBackdrop: () => setBackdrop(null),
     product, clearProduct: () => setProduct(null),
     setProductFile: async (file) => {

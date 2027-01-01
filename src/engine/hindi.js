@@ -40,6 +40,8 @@ export function hindiText(f, hookIndex) {
     "fact-hook": hook,
     "hook-total": f.total !== undefined && `${period(f)}: ${fig(f.total, f)} की बिक्री। देखिए इसके अंदर क्या था।`,
     "hook-question": QUESTIONS[f.shape ?? "peak"],
+    "review-hook": f.total !== undefined && `${period(f)}: ${fig(f.total, f)} की बिक्री। आपका साल, एक रील में।`,
+    "review-action": `${period(f)} के लिए धन्यवाद। आने वाले साल के लिए शुभकामनाएँ।`,
     "season-peak": `${year(f, f.peak)} में ${peak} में ${fig(f.value, f)} की बिक्री हुई। यह किसी औसत महीने से ${times(f.multiple)} है।`
       + (f.repeats ? ` पिछले साल भी सबसे ज़्यादा बिक्री ${peak} में ही हुई थी।` : ""),
     "fact-two-peaks": f.second && `${peak} और ${mh(f, f.second.index)} ने आपका साल संभाला, ${fig(f.value, f)} और ${fig(f.second.value, f)} के साथ।`,

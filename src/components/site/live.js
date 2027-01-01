@@ -9,10 +9,10 @@ import { fontsReady } from "../../engine/season-render.js";
 export const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // story, scenes and the figures we show beside the video, from the shop's own rows
-export function useShop(shop) {
+export function useShop(shop, review = false) {
   return useMemo(() => {
     const story = buildStory(shop.csv);
-    const scenes = planAd(story, {});
+    const scenes = planAd(story, { review });
     const s = story.season;
     // the still frame is the main fact, the second scene, whatever kind it is
     const still = scenes[0].seconds + Math.min(3.2, scenes[1].seconds - 0.5);
@@ -24,17 +24,17 @@ export function useShop(shop) {
     const extra = s.change ? `${s.change > 0 ? "up" : "down"} ${Math.abs(s.change)}% on the year before`
       : s.weekday ? `${["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"][s.weekday.day]} bring ${s.weekday.share}%` : s.category ? `led by ${s.category.top}` : "";
     return { story, scenes, length: adLength(scenes), still, value: s.value, month, year: s.year, multiple: s.multiple, rows: s.rows, top: s.category?.top, share: s.category?.share, line, extra, shape: s.shape };
-  }, [shop]);
+  }, [shop, review]);
 }
 
 // Draws the shop's ad with the same engine that records the user's video.
 // It only runs while on screen and while `playing`; otherwise it shows the peak frame.
-export function AdCanvas({ shop, playing = true, width = 540, height = 960, className, label }) {
+export function AdCanvas({ shop, playing = true, width = 540, height = 960, className, label, review = false }) {
   const ref = useRef(null);
-  const d = useShop(shop);
+  const d = useShop(shop, review);
   useEffect(() => {
     const canvas = ref.current, ctx = canvas.getContext("2d");
-    const brand = { color: shop.color, style: shop.style, name: shop.name };
+    const brand = { color: shop.color, style: shop.style, name: shop.name, review };
     const still = !playing || reduced();
     let id, visible = true, began;
     const frame = (t) => drawAd(ctx, d.story, d.scenes, "aurora", brand, t);
@@ -46,7 +46,7 @@ export function AdCanvas({ shop, playing = true, width = 540, height = 960, clas
     let live = true;
     fontsReady().then(() => { if (!live) return; began = performance.now(); id = requestAnimationFrame(loop); });
     return () => { live = false; cancelAnimationFrame(id); seen.disconnect(); };
-  }, [d, shop, playing]);
+  }, [d, shop, playing, review]);
   return <canvas ref={ref} width={width} height={height} className={className} role="img" aria-label={label ?? `Sample video for ${shop.name}: ${d.month} was the best month`} />;
 }
 

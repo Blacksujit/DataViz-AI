@@ -118,6 +118,25 @@ function Rows({ shop }) {
   );
 }
 
+// Year in review (spec 030, day 2): timely for the first weeks of the year
+function Review() {
+  const shop = SHOPS.find((s) => s.id === "sweets") ?? SHOPS[0];
+  const [playing, setPlaying] = useState(false);
+  return (
+    <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 md:grid-cols-[1fr_320px] md:py-24">
+      <div data-reveal>
+        <p className="text-sm font-semibold text-[var(--accent-strong,#b45309)]">New for the new year</p>
+        <h2 className="mt-2 text-3xl font-bold md:text-4xl">Your year in one Reel</h2>
+        <p className="mt-3 max-w-xl text-muted-foreground">Drop last year's sales and post your year's story: the total, your best month, your top seller, and a thank-you to your customers at the end. Every figure comes from your rows.</p>
+        <a href="/studio?mode=review" className="press mt-6 inline-flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-2.5 text-sm font-semibold text-background">Make my year in one Reel<ArrowRight className="size-4" /></a>
+      </div>
+      <div data-reveal className="overflow-hidden rounded-2xl bg-[#111] shadow-sm" onMouseEnter={() => setPlaying(true)} onMouseLeave={() => setPlaying(false)} onTouchStart={() => setPlaying(!playing)}>
+        <AdCanvas shop={shop} review playing={playing} width={360} height={640} className="block h-auto w-full" label={`Sample year-in-review video for ${shop.name}`} />
+      </div>
+    </section>
+  );
+}
+
 function Examples() {
   const [hover, setHover] = useState(null);
   return (
@@ -280,6 +299,7 @@ export default function Landing() {
       <Nav />
       <main>
         <Hero />
+        <Review />
         <Examples />
         <Steps />
         <FigureCheck />

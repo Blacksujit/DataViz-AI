@@ -8,7 +8,7 @@ import { Switch } from "@/ui/switch";
 import { Textarea } from "@/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/ui/tabs";
 import { THEMES } from "../../engine/render.js";
-import { seasonScript, unknownFigures } from "../../engine/season.js";
+import { seasonScript, unknownFigures, canReview } from "../../engine/season.js";
 import Variants from "../studio/Variants.jsx";
 import Styles from "./Styles.jsx";
 import { adLength } from "../../engine/ad.js";
@@ -47,7 +47,13 @@ function Script({ s }) {
       {draft.lang === "hi" && <p className="text-xs text-muted-foreground">Hindi script and captions, with every figure from your file. A Hindi voice isn't ready yet, so the video has captions and music only.</p>}
     </div>
   );
-  return [language, ...Object.entries(seasonScript(story.season, script.lines, s.facts, draft.lang)).map(([type, line]) => {
+  const review = canReview(story.season) && (
+    <div key="review" className="grid gap-1">
+      <Toggle label="Year in review" checked={Boolean(draft.review)} disabled={busy} onChange={(on) => set({ review: on })} />
+      <p className="text-xs text-muted-foreground">Opens on your year's total and ends with a thank-you to your customers. The facts and figures stay the same.</p>
+    </div>
+  );
+  return [language, review, ...Object.entries(seasonScript(story.season, script.lines, s.facts, draft.lang, s.review)).map(([type, line]) => {
     const unknown = unknownFigures(line, story.season);
     const longer = draft.longer?.[type] ?? 0;
     const at = s.scenes.findIndex((scene) => scene.type === type);
