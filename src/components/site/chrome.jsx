@@ -1,6 +1,7 @@
 "use client";
 // Site header, footer and the visitor's region, shared by the landing and pricing pages.
 import { useEffect, useState } from "react";
+import ProductHuntBadge from "./ProductHuntBadge.jsx";
 
 export const CONTACT_EMAIL = "nirmalsujit981@gmail.com";
 export const REPO = "https://github.com/Blacksujit/DataViz-AI";
@@ -46,6 +47,7 @@ export function Footer() {
         <a href={REPO} className="hover:text-foreground">GitHub</a>
         <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">{CONTACT_EMAIL}</a>
         <a href="/pricing" className="hover:text-foreground">Pricing</a>
+        <ProductHuntBadge />
       </div>
     </footer>
   );
