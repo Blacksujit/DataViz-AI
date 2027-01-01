@@ -9,6 +9,19 @@ all welcome.
 - **[Good first issues](https://github.com/Blacksujit/DataViz-AI/issues?q=is%3Aopen+label%3A%22good+first+issue%22)**
   are small, well described and have a pointer to the file to change.
 - **[Help wanted](https://github.com/Blacksujit/DataViz-AI/issues?q=is%3Aopen+label%3A%22help+wanted%22)** are larger.
+## Rules for pull requests
+
+These are strict, and a pull request that misses one is not merged:
+
+1. **Star and fork the repository first.** Work on a branch in your fork and open the pull request from there.
+   (Maintainers branch in this repository.)
+2. **Link an issue.** Comment on it before you start, so two people don't build the same thing, and write
+   `Closes #N` in the description.
+3. **Pass every check:** tests, the build, Docker, CodeQL, secret scanning, `npm audit` and the dependency review.
+4. **Answer every review finding,** with a commit that fixes it or a reply that says why not.
+5. **No secrets, no copied code.** Never commit a key or a token. Only add code or assets whose licence is compatible
+   with MIT, and say where they came from.
+
 - Comment on an issue before you start, so two people don't build the same thing.
 
 ## Set up

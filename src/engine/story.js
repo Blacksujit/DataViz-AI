@@ -91,7 +91,7 @@ function parseNamed(text) {
 // column that groups the rows.
 const MEASURES = [/sales|revenue|amount|turnover|total/i, /profit|income|spend|cost/i, /units|quantity|qty|orders|visits/i];
 const NOT_MEASURE = /price|msrp|number|code|\bid\b|_id|line|rank|year|month|qtr|quarter|zip|postal|phone|date/i;
-const GROUPS = [/product.?line|category|segment|department/i, /^product|brand|channel|type/i, /region|territory|country|state|city/i, /^year|year.?id/i];
+const GROUPS = [/product.?line|category|segment|department/i, /(?:^product)|brand|channel|type/i, /region|territory|country|state|city/i, /(?:^year)|year.?id/i];
 const readable = (h) => {
   const words = h.replace(/_/g, " ").replace(/productline/i, "product line").trim().toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);

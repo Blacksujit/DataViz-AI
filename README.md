@@ -8,6 +8,7 @@
 [![Stars](https://img.shields.io/github/stars/Blacksujit/DataViz-AI?style=for-the-badge&labelColor=111111&color=ffb000)](https://github.com/Blacksujit/DataViz-AI/stargazers)
 [![Tests](https://img.shields.io/github/actions/workflow/status/Blacksujit/DataViz-AI/ci.yml?branch=master&style=for-the-badge&label=tests&labelColor=111111)](https://github.com/Blacksujit/DataViz-AI/actions)
 [![Good first issues](https://img.shields.io/github/issues/Blacksujit/DataViz-AI/good%20first%20issue?style=for-the-badge&label=good%20first%20issues&labelColor=111111&color=15803d)](https://github.com/Blacksujit/DataViz-AI/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Blacksujit/DataViz-AI/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Blacksujit/DataViz-AI)
 
 **[Try it](#try-it-in-30-seconds)** &nbsp;·&nbsp; **[What you get](#what-you-get)** &nbsp;·&nbsp; **[Why it's different](#why-its-different)** &nbsp;·&nbsp; **[Run it yourself](#run-it-yourself)** &nbsp;·&nbsp; **[How it works](#how-it-works)** &nbsp;·&nbsp; **[Contribute](#contribute)** &nbsp;·&nbsp; **[Roadmap](#roadmap)**
 
@@ -200,6 +201,10 @@ DataViz AI is built in the open, and there's plenty a first contribution can do:
 Start with a [good first issue](https://github.com/Blacksujit/DataViz-AI/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 and read [CONTRIBUTING.md](CONTRIBUTING.md). There's one rule that never bends: a figure that isn't in the data never
 reaches the screen.
+
+Pull requests follow [strict rules](CONTRIBUTING.md#rules-for-pull-requests): star and fork the repository first, link
+an issue, pass every check (tests, Docker, CodeQL, secret scanning and dependency review) and answer every review
+finding. See [SECURITY.md](SECURITY.md) for how the code is protected and how to report a problem.
 
 If DataViz AI is useful to you, [give it a star](https://github.com/Blacksujit/DataViz-AI/stargazers). It helps other
 shop owners and developers find it.

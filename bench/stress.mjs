@@ -1,7 +1,7 @@
 // One known set of orders, written the messy ways real exports are. A file passes when the story has the true
 // year, peak month and total, or when the right answer is to refuse and it refuses.
 // bench/ledger.jsonl is the learning ledger: a new failure is added as open, and an open one that passes is closed. All files are made up: no user data.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { buildStory } from "../src/engine/story.js";
 
 const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -72,7 +72,8 @@ const count = (o) => results.filter((r) => r.outcome === o).length;
 for (const r of results) if (r.outcome !== "pass") console.log(r.outcome.padEnd(9), r.name, JSON.stringify(r.got));
 console.log(`${count("pass")}/${results.length} pass, ${count("wrong")} wrong figures, ${count("no story")} no story`);
 const path = new URL("ledger.jsonl", import.meta.url);
-const ledger = existsSync(path) ? readFileSync(path, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+const read = () => { try { return readFileSync(path, "utf8"); } catch (e) { if (e.code === "ENOENT") return ""; throw e; } };
+const ledger = read().trim().split("\n").filter(Boolean).map((l) => JSON.parse(l));
 const today = new Date().toISOString().slice(0, 10);
 for (const r of results) {
   const known = ledger.find((e) => e.track === "csv" && e.case === r.name);

@@ -81,8 +81,13 @@ GitHub branch protection is what makes this binding. On both `master` and `v2`:
 
 - require a pull request before merging, so nobody pushes straight to either branch;
 - require conversation resolution, so every review comment is resolved before the merge button works;
-- require the `test` check and an up-to-date branch, and block force pushes;
+- require an up-to-date branch and these checks, and block force pushes: `test`, `docker`, `secrets`, `audit`,
+  `dependencies`, `analyze (javascript-typescript)` and `analyze (actions)` (see [SECURITY](../SECURITY.md));
+- require review from code owners (`.github/CODEOWNERS`);
 - on `v2`, also require the `release-gate` check.
+
+Also turn on, under Settings > Code security: private vulnerability reporting, secret scanning with push protection,
+and Dependabot alerts and security updates.
 
 A required approving review needs a second maintainer, since GitHub does not let authors approve their own pull
 requests; turn it on once there is one. Until then, conversation resolution only shows that a thread was closed, not
