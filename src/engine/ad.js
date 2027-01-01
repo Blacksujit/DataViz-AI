@@ -2,7 +2,7 @@
 import { fmt, tween } from "./story.js";
 import { coverRect } from "./backdrop.js";
 import { planSeason } from "./season.js";
-import { drawFact } from "./fact-render.js";
+import { drawFact, MADE_WITH } from "./fact-render.js";
 import { drawSeason as cinematic } from "./season-cinematic.js";
 import { drawSeason as kinetic, drawDaylight, drawLedger, drawBlueprint, drawFestive } from "./season-kinetic.js";
 import { drawSeason as classic } from "./season-render.js";
@@ -153,6 +153,11 @@ function product(ctx, image, { w, h, unit, scene, t }) {
 // ready-made styles for the sales-year story; the first is the default
 export const SEASON_STYLES = { cinematic: ["Cinematic", cinematic, "Particles"], kinetic: ["Kinetic", kinetic, "Clean motion"], classic: ["Classic", classic, "Simple"], daylight: ["Daylight", drawDaylight, "Light"], ledger: ["Ledger", drawLedger, "Ruled paper"], blueprint: ["Blueprint", drawBlueprint, "Deep blue"], festive: ["Festive", drawFestive, "Marigold and red"] };
 
+// Free exports of a sales-year video end on the "Made with DataViz AI" card; a paid, done-for-you video doesn't
+// (issue 133). Videos of the shorter chart stories have no card yet.
+export const endCard = (story, scenes, { paid = false } = {}) =>
+  paid || !story?.season ? scenes : [...scenes, { type: "made-with", voice: "", text: "", seconds: MADE_WITH.seconds }];
+
 export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const { theme, accent } = brandTheme(themeName, brand.color);
   const { width: w, height: h } = ctx.canvas;
@@ -160,7 +165,7 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
   const { scene, local, start } = sceneAt(scenes, t);
   if (story.season) {
     const paint = (c, sc, lt) => {
-      if (sc.type.startsWith("fact-") || sc.type.startsWith("hook-") || sc.type.startsWith("review-")) drawFact(c, story.season, sc, lt, { accent, brand, w, h, style: brand.style ?? "cinematic" });
+      if (sc.type.startsWith("fact-") || sc.type.startsWith("hook-") || sc.type.startsWith("review-") || sc.type === "made-with") drawFact(c, story.season, sc, lt, { accent, brand, w, h, style: brand.style ?? "cinematic" });
       else (SEASON_STYLES[brand.style] ?? SEASON_STYLES.cinematic)[1](c, story.season, sc, lt, { accent, brand, w, h, pulse: brand.kicks ? pulseAt(brand.kicks, t) : 0 });
     };
     paint(ctx, scene, local);
