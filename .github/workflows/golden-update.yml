@@ -1,0 +1,40 @@
+name: golden update
+# Redraws the golden frames (tests/golden/) on Linux CI and commits them to the chosen branch of this repository,
+# after an intended change to the look. Only someone with write access can start it. It never runs on a fork.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch of this repository to update"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: golden-update-${{ inputs.branch }}
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: UPDATE_GOLDEN=1 npx playwright test tests/e2e/golden.spec.mjs --project chromium
+        env:
+          CI: "true"
+      - name: Commit the frames
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          git add tests/golden
+          if git diff --cached --quiet; then echo "No frame changed."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Golden frames redrawn on CI"
+          git push origin "HEAD:$BRANCH"
