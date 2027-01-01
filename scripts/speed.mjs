@@ -3,8 +3,8 @@
 //   firstLoadKB    the gzipped bytes the studio page needs before it can run: its HTML plus every script and style
 //                  it names. Fails when it grows more than 10% (the build is deterministic, so this never flakes).
 //   firstPreviewMs the median time from opening /studio?sample=sweets to the first drawn preview frame, measured in
-//                  Chromium by tests/e2e/speed.spec.mjs. Shared CI machines vary by a fifth or more from run to run,
-//                  so this fails only past 50%; anything between is printed as a warning.
+//                  Chromium by tests/e2e/speed.spec.mjs. It fails past 50% and warns past 10% until a week of nightly
+//                  numbers shows how much GitHub's shared machines vary (issue 129); then the fail gate moves to 10%.
 // Usage: npm run build && node scripts/speed.mjs [path to the timing file written by the browser test]
 import { readFileSync, existsSync, appendFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";

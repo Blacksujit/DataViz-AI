@@ -73,8 +73,10 @@ Shop owners open the studio on mid-range phones over mobile data, so CI holds tw
 | Studio first load: its HTML and the 10 scripts and styles it names, gzipped | 164.5 KB | it grows more than 10% |
 | Sample file to first preview frame, median of 5 fresh loads in Chromium on CI | 982 ms | it grows more than 50% (warned past 10%) |
 
-The 982 ms is the median of the first CI run of #128 (1285, 1016, 982, 968, 948 ms). The size comes from the build, so it never varies for the same code. The time runs on shared CI machines, which differ
-by a fifth or more between runs; a tighter gate would fail changes that did nothing. Lower a number when a change makes
+The 982 ms is the median of the first CI run of #128 (1285, 1016, 982, 968, 948 ms); the second run gave 931 ms. The
+size comes from the build, so it never varies for the same code. The time runs on GitHub's shared machines, and two runs
+can't show how much those vary, so the time fails only past 50% until a week of nightly numbers sets a tighter gate
+(#129). Lower a number when a change makes
 the studio faster. Raising one is the owner's decision, with the reason in the pull request.
 
 ## Research stages

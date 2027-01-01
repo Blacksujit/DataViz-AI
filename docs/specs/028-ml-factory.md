@@ -103,7 +103,7 @@ a deleted file) is never done by the factory without the owner.
 - A5 `npm run experiment -- <branch>`: runs the candidate and the last release on the development set, prints every
   metric side by side and says keep or discard by the merge definition. It never reads the held-out set.
 - A6 Golden frames (#52) and the speed budget (#54) join the nightly run, so a look or speed regression is caught the
-  night it lands. The speed budget is in (issue 54): size gated at 10%, time at 50% because shared CI machines vary.
+  night it lands. The speed budget is in (issue 54): size gated at 10%, time at 50% until a week of nightly numbers sets a tighter gate (#129).
 
 **Phase 3 (models; needs the decisions below)**
 - A7 The scene coder (#82) trains on Kaggle's free GPUs with our checks as the reward, in the autoresearch loop: fixed
