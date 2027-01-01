@@ -30,7 +30,8 @@ export default function Start({ s, next }) {
   function openText(text) {
     const built = read(text), found = table(text);
     // many rows but no sales-year story: ask which columns are which instead of guessing
-    if (!built?.season && !built?.pattern && found && found.header.length >= 2 && found.body.length >= 24) return setAsk({ text, table: found, cols: guessColumns(found), simple: Boolean(built) });
+    // a year with missing months is read already: the findings page says which months to add
+    if (!built?.season && !built?.pattern && !built?.missing && found && found.header.length >= 2 && found.body.length >= 24) return setAsk({ text, table: found, cols: guessColumns(found), simple: Boolean(built) });
     use(s.build(text));
   }
 
@@ -49,7 +50,7 @@ export default function Start({ s, next }) {
     try {
       const csv = mappedCSV(ask.table, ask.cols);
       const made = buildStory(csv);
-      if (!made.season && !made.pattern) throw new Error("These columns do not give a story yet. It needs a full year with one stand-out month, or six months in a row that rose, fell or changed leader.");
+      if (!made.season && !made.pattern && !made.missing) throw new Error("These columns do not give a story yet. It needs a full year with one stand-out month, or six months in a row that rose, fell or changed leader.");
       use(s.build(csv));
     } catch (e) { setProblem(e.message); }
   }
