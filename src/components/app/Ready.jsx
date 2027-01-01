@@ -16,7 +16,7 @@ export default function Ready({ s, restart }) {
   const file = new File([blob], `dataviz-ad.${extension}`, { type: blob.type });
   const canShare = navigator.canShare?.({ files: [file] });
   // words to post with the video, taken from the script so no figure is new
-  const lines = s.scenes.filter((scene) => ["season-peak", "season-action", "fact-action", "hook", "insight"].includes(scene.type)).map((scene) => scene.voice);
+  const lines = s.scenes.filter((scene) => ["review-hook", "season-peak", "season-action", "fact-action", "review-action", "hook", "insight"].includes(scene.type)).map((scene) => scene.voice);
   const [caption, setCaption] = useState(() => lines.join(" "));
   const [copied, setCopied] = useState(false);
   return (
@@ -27,8 +27,9 @@ export default function Ready({ s, restart }) {
         <div className="flex w-full flex-col gap-3 md:max-w-xs">
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Check className="text-primary" />Your video is ready</h1>
           <p className="text-sm text-muted-foreground">{s.draft.format}, {Math.round(seconds)} seconds. A copy is in your downloads.</p>
-          <Button size="lg" onClick={() => download(blob, file.name)}><Download />Download video</Button>
-          {canShare && <Button size="lg" variant="outline" onClick={() => navigator.share({ files: [file] }).catch(() => {})}><Share2 />Share</Button>}
+          {/* on a phone, one tap opens the share sheet (WhatsApp, Instagram); the caption goes with it where the app takes text */}
+          {canShare && <Button size="lg" onClick={() => navigator.share({ files: [file], text: caption }).catch(() => {})}><Share2 />Share to WhatsApp or Instagram</Button>}
+          <Button size="lg" variant={canShare ? "outline" : "default"} onClick={() => download(blob, file.name)}><Download />Download video</Button>
           {s.story.season ? (
             <>
               <Button size="lg" variant="outline" disabled={s.problems?.length > 0} onClick={canShare ? s.shareCards : s.saveCards}><GalleryHorizontal />{canShare ? "Share 5 cards" : "Save 5 cards (zip)"}</Button>
