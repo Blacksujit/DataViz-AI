@@ -128,3 +128,16 @@ test.describe("Google Sheet links", () => {
     await expect(page.getByRole("alert").filter({ hasText: "Anyone with the link" })).toBeVisible();
   });
 });
+
+test("the three-step guide shows on a first visit and stays hidden once dismissed", async ({ page }) => {
+  await page.goto("/studio");
+  const guide = page.getByRole("region", { name: "Your first video in three steps" });
+  await expect(guide).toBeVisible();
+  await expect(guide.getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("button", { name: "Hide the three-step guide" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(guide).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Add your sales file" })).toBeVisible();
+  await expect(guide).toBeHidden();
+});
