@@ -16,6 +16,10 @@
 - [ ] It links the issue it closes
 - [ ] It adds no secrets and no code or assets under a licence incompatible with MIT
 
+## No benchmark goes backwards (spec 028)
+
+- [ ] `npm test` and `npm run bench` pass, and no benchmark number fell (paste the tables if a number changed)
+
 ## Before merging (docs/RELEASING.md)
 
 - [ ] Every review comment is fixed or answered with a reason, and the latest review shows no open findings

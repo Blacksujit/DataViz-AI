@@ -22,6 +22,10 @@ These are strict, and a pull request that misses one is not merged:
 5. **No secrets, no copied code.** Never commit a key or a token. Only add code or assets whose licence is compatible
    with MIT, and say where they came from.
 
+A pull request is ready to merge when it meets the [merge definition](docs/specs/028-ml-factory.md#what-a-merge-looks-like):
+linked issue done, every check green, **no benchmark going backwards**, every review finding fixed or answered, and
+for contributors the star and fork. The same bar applies to maintainers and to agents.
+
 - Comment on an issue before you start, so two people don't build the same thing.
 
 ## Set up
