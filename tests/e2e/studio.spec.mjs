@@ -58,8 +58,10 @@ test("the preview draws in the video's own font, not the device's", async ({ pag
   // every text the preview draws names Archivo and is drawn while an Archivo face is declared and loaded; before the
   // font was bundled none was declared, so each device drew the ad in its own system font
   await expect.poll(() => page.evaluate(() => window.__previewText?.some((t) => t.archivo && t.loaded)), { timeout: 15_000 }).toBe(true);
-  const last = await page.evaluate(() => window.__previewText.slice(-50));
-  expect(last.length).toBeGreaterThan(0);
+  // from here on, with the font in, every text drawn must be in it; the texts drawn before it arrived are dropped
+  await page.evaluate(() => { window.__previewText.length = 0; });
+  await expect.poll(() => page.evaluate(() => window.__previewText.length), { timeout: 15_000 }).toBeGreaterThan(20);
+  const last = await page.evaluate(() => window.__previewText.slice());
   expect(last.every((t) => t.archivo && t.loaded), JSON.stringify(last.find((t) => !(t.archivo && t.loaded)))).toBe(true);
 });
 
