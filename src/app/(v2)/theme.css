@@ -3,6 +3,9 @@
 @import "tw-animate-css";
 @import "@fontsource-variable/jetbrains-mono";
 @import "@fontsource-variable/hanken-grotesk";
+/* the video renderer draws in Archivo (src/engine/season-render.js); without this the canvas falls back to each
+   device's own font, so the same ad looked different on every phone */
+@import "@fontsource-variable/archivo";
 @source "../../ui";
 @custom-variant dark (&:is(.dark *));
 @theme inline {

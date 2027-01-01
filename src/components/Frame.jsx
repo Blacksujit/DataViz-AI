@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { adLength, drawAd } from "../engine/ad.js";
 import { FORMATS } from "../engine/render.js";
+import { fontsReady } from "../engine/season-render.js";
 
 export default function Frame({ story, scenes, index, format, theme = "aurora", brand = {}, label }) {
   const ref = useRef(null);
@@ -14,7 +15,7 @@ export default function Frame({ story, scenes, index, format, theme = "aurora", 
       ref.current?.getContext("2d").drawImage(full, 0, 0, ref.current.width, ref.current.height);
     };
     draw();
-    document.fonts?.ready.then(draw);
+    fontsReady().then(draw);
   }, [story, scenes, index, width, height, theme, brand.color, brand.name, brand.logo, brand.backdrop, brand.product, brand.style]);
   return <canvas ref={ref} width={width / 3} height={height / 3} aria-label={label} />;
 }

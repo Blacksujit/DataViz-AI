@@ -4,6 +4,7 @@ import { buildStory } from "../../engine/story.js";
 import { speakable } from "../../engine/season.js";
 import { arrange } from "../../engine/mixer.js";
 import { FORMATS } from "../../engine/render.js";
+import { fontsReady } from "../../engine/season-render.js";
 import { planAd, adLength, drawAd } from "../../engine/ad.js";
 import { figureProblems } from "../../engine/checks.js";
 import { synthesize, playSoundtrack, audioContext, loadInstruments } from "../../engine/audio.js";
@@ -96,6 +97,8 @@ export function useStudio() {
     if (saved) fetch(saved).then((r) => r.blob()).then(createImageBitmap).then(setLogo).catch(() => {});
   }, []);
   useEffect(() => { localModelAvailable().then(setCanRewrite); }, []);
+  // the preview redraws every frame, so it switches to Archivo as soon as the font arrives
+  useEffect(() => { fontsReady(); }, []);
   useEffect(() => {
     if (!story || busy && progress !== null) return;
     const ctx = canvas.current.getContext("2d");
@@ -197,6 +200,8 @@ export function useStudio() {
       drawAd(ctx, story, planned, draft.theme, brand, t);
       if (t - shown > 0.25) { shown = t; setProgress(t / seconds); }
     };
+    // every recorded frame is in Archivo, even on a first visit where the font is still downloading
+    await fontsReady();
     stopper.current = new AbortController();
     const { signal } = stopper.current;
     const { blob, extension } = await recordVideo(canvas.current, seconds, frame, { audioTrack: track, signal });

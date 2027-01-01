@@ -39,6 +39,13 @@ test("a sample shop reaches the findings and the script", async ({ page }) => {
   await expect(exportButton(page)).toBeEnabled();
 });
 
+test("the preview draws in the video's own font, not the device's", async ({ page }) => {
+  await page.goto("/studio?sample=sweets");
+  await page.getByRole("button", { name: "Make my video" }).click();
+  // the renderer names Archivo; before it was bundled the canvas fell back to each device's system font
+  await expect.poll(() => page.evaluate(() => [...document.fonts].some((f) => f.family.replace(/["']/g, "") === "Archivo Variable" && f.status === "loaded")), { timeout: 15_000 }).toBe(true);
+});
+
 test("a figure that is not in the file blocks the export until it is fixed", async ({ page }) => {
   await page.goto("/studio?sample=sweets");
   await page.getByRole("button", { name: "Make my video" }).click();
