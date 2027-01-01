@@ -39,13 +39,13 @@ export function AdCanvas({ shop, playing = true, width = 540, height = 960, clas
     let id, visible = true, began;
     const frame = (t) => drawAd(ctx, d.story, d.scenes, "aurora", brand, t);
     if (still) { let live = true; fontsReady().then(() => live && frame(d.still)); return () => { live = false; }; }
-    fontsReady();
     const loop = (now) => { if (visible) frame(((now - began) / 1000) % d.length); id = requestAnimationFrame(loop); };
     const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
     seen.observe(canvas);
-    began = performance.now();
-    id = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(id); seen.disconnect(); };
+    // the sample starts from its first frame once the font is settled, so it never changes font while it plays
+    let live = true;
+    fontsReady().then(() => { if (!live) return; began = performance.now(); id = requestAnimationFrame(loop); });
+    return () => { live = false; cancelAnimationFrame(id); seen.disconnect(); };
   }, [d, shop, playing]);
   return <canvas ref={ref} width={width} height={height} className={className} role="img" aria-label={label ?? `Sample video for ${shop.name}: ${d.month} was the best month`} />;
 }

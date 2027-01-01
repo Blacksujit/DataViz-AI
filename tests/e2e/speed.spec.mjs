@@ -16,10 +16,12 @@ test("a sample file reaches its first preview frame within the speed budget", as
     const start = Date.now();
     await page.goto("/studio?sample=sweets");
     await page.getByRole("button", { name: "Make my video" }).click({ timeout: 30_000 });
+    // the sample's own script is on screen, so the frame below is the sample's and not an earlier draft's
+    await page.getByRole("textbox", { name: "Year on year" }).waitFor({ timeout: 30_000 });
     // drawn means the preview holds more than one colour; a blank canvas is a single colour
     await page.waitForFunction(() => {
       const c = document.querySelector('canvas[aria-label="Video preview"]');
-      if (!c || !c.width) return false;
+      if (!c || !c.width || !c.getBoundingClientRect().width) return false;
       const small = document.createElement("canvas");
       small.width = 36; small.height = 64;
       const ctx = small.getContext("2d");

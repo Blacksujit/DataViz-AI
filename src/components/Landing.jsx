@@ -5,6 +5,7 @@ import Frame from "./Frame.jsx";
 import { buildStory } from "../engine/story.js";
 import { planAd, adLength, drawAd } from "../engine/ad.js";
 import { SAMPLES, NAMES } from "./studio/samples.js";
+import { fontsReady } from "../engine/season-render.js";
 
 const story = buildStory(SAMPLES["Toy vehicle sales"]);
 const scenes = planAd(story, {});
@@ -26,8 +27,10 @@ function Player() {
       setCurrent(scenes.findIndex((s) => t < (end += s.seconds)));
       id = requestAnimationFrame(loop);
     };
-    id = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(id);
+    // the hero starts from its first frame once the font is settled, so it never changes font while it plays
+    let live = true;
+    fontsReady().then(() => { if (!live) return; clock.current = performance.now(); id = requestAnimationFrame(loop); });
+    return () => { live = false; cancelAnimationFrame(id); };
   }, []);
   return (
     <div className="player">
