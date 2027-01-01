@@ -189,7 +189,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const rows = run(), result = summarize(rows);
   // fail when any check falls below its floor in bench/baseline.json (spec 028)
   const floor = JSON.parse(readFileSync(new URL("baseline.json", import.meta.url), "utf8")).look;
-  const low = Object.entries(floor).filter(([name, min]) => (result[name]?.rate ?? 0) < min);
+  // compared on the exact counts, not the rounded rate
+  const low = Object.entries(floor).filter(([name, min]) => !result[name]?.of || result[name].pass / result[name].of < min);
   if (low.length) process.exitCode = 1;
   if (low.length && !process.argv.includes("--json")) console.log(`FAIL: below the floor in bench/baseline.json: ${low.map(([n]) => n).join(", ")}`);
   if (process.argv.includes("--json")) console.log(JSON.stringify(result, null, 2));

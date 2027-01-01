@@ -11,6 +11,11 @@ test.beforeEach(async ({ page }) => {
   page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
 });
 test.afterEach(async ({ page }, info) => {
+  if (info.status === info.expectedStatus && info.status === "passed") {
+    // a page error or console error fails the test even when every assertion held
+    expect(errors, "page and console errors").toEqual([]);
+    return;
+  }
   if (info.status !== info.expectedStatus) {
     console.log(`--- ${info.project.name} ${info.title}\n${errors.join("\n") || "no page errors"}`);
     console.log((await page.locator("body").innerText().catch(() => "(no main)")).slice(0, 600));

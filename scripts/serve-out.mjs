@@ -11,7 +11,9 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
   ".woff2": "font/woff2", ".wasm": "application/wasm", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".wav": "audio/wav", ".csv": "text/csv", ".txt": "text/plain" };
 
 async function find(path) {
-  const clean = normalize(decodeURIComponent(path)).replace(/^(\.\.[/\\])+/, "");
+  let decoded;
+  try { decoded = decodeURIComponent(path); } catch { return null; } // a malformed address is a 404, not a crash
+  const clean = normalize(decoded).replace(/^(\.\.[/\\])+/, "");
   for (const candidate of [clean, `${clean}.html`, join(clean, "index.html")]) {
     const file = join(root, candidate);
     if (!file.startsWith(root)) return null;

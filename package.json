@@ -11,7 +11,8 @@
     "bench:look": "node bench/quality.mjs",
     "docker:dev": "docker compose up dev",
     "docker:test": "docker compose run --rm test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "bench:heldout": "node bench/reading.mjs heldout"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",

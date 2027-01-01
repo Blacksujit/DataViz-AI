@@ -2,7 +2,9 @@
 // Exits non-zero when any benchmark fails or falls below its floor in bench/baseline.json.
 import { spawnSync } from "node:child_process";
 
-const RUNS = [["reading, dev", ["bench/reading.mjs"]], ["reading, held-out", ["bench/reading.mjs", "heldout"]],
+// The held-out set is not here: it measures generalisation once per release (npm run bench:heldout, RELEASING), and is
+// never used to pass or fail a change (spec 028).
+const RUNS = [["reading, dev", ["bench/reading.mjs"]],
   ["stress", ["bench/stress.mjs"]], ["story variety", ["bench/run.mjs"]], ["look", ["bench/quality.mjs"]]];
 const results = RUNS.map(([name, args]) => {
   console.log(`\n=== ${name}`);
