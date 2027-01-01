@@ -39,7 +39,7 @@ every frame, the figures spoken, the sound, and, for models, a metric on a held-
 
 | Goal | Measure | Today |
 |---|---|---|
-| G1 No wrong figure ever ships | grounding problems on all 30 benchmark shops and 33 short stories, in English and Hindi (`tests/grounding.test.js`, every PR since #125) | 0 |
+| G1 No wrong figure ever ships | grounding problems on all 30 benchmark shops in English and Hindi, and the 33 short stories in English, the only language their script has today (`tests/grounding.test.js`, every PR since #125) | 0 |
 | G2 Every frame reads well | look benchmark Q1 to Q5 (spec 024), 7,626 scenes; Q6 captions (#53) next | 100% |
 | G3 Every file reads right | file-reading benchmark and held-out set; every wrong file a user reports becomes a made-up reproduction of the same layout (never their data, as the wrong-file form asks) | see `docs/BENCHMARKS.md` |
 | G4 Videos get better, not only pass | pairwise win rate of a new engine version over the last release (#47) | not measured yet |
@@ -65,7 +65,7 @@ every frame, the figures spoken, the sound, and, for models, a metric on a held-
 A pull request merges into `master` (staging) only when **all** of these hold on its current head:
 
 1. It links the issue it closes, and does what the issue's acceptance (or its spec's) says, with a Before and After
-   description as CONTRIBUTING asks.
+   description as the [pull request template](../../.github/pull_request_template.md) asks.
 2. Every required check is green: `test` (which runs `npm test` and `npm run bench` since #124), `e2e`, `docker`,
    `secrets`, `audit`, `dependencies`, and both CodeQL jobs; where a Vercel preview exists, a maintainer has looked at it.
 3. No benchmark goes backwards: figure check 0 problems; look Q1 to Q5 at 100%; the 30 shops still give 30 different
@@ -122,5 +122,5 @@ a deleted file) is never done by the factory without the owner.
 - Phase 1: the nightly run passes on master for a week; a deliberately broken benchmark on a test branch files one
   issue and closes it when fixed; CONTRIBUTING and the template carry the merge definition.
 - Phase 2: an experiment on a real change prints keep or discard, and the numbers match a manual run.
-- Phase 3: a trained scene coder beats the current engine on the held-out metric in three runs, or the spec records
-  why not.
+- Phase 3: a trained scene coder beats the current engine on the development metric in three runs, or the spec records
+  why not; its held-out number is then measured once, at the release, and recorded here.
