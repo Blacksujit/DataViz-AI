@@ -22,6 +22,12 @@ These are strict, and a pull request that misses one is not merged:
 5. **No secrets, no copied code.** Never commit a key or a token. Only add code or assets whose licence is compatible
    with MIT, and say where they came from.
 
+The **contribution rules** check on every pull request shows which of rules 1 and 2 is still missing. After you star
+the repository, push or edit the description to run it again.
+
+When you ask for an issue in a comment, an automatic reply lists what's still missing, and the issue is assigned to you
+as soon as you've starred and forked and nobody else has it. Comment again after you star or fork to get it assigned.
+
 A pull request is ready to merge when it meets the [merge definition](docs/specs/028-ml-factory.md#what-a-merge-looks-like):
 linked issue done, every check green, **no benchmark going backwards**, every review finding fixed or answered, and
 for contributors the star and fork. The same bar applies to maintainers and to agents.

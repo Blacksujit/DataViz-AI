@@ -34,5 +34,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [029 Go to market](029-go-to-market.md) | Plan: who we reach first, where, and how we know it worked |
 | [030 Seven days to launch](030-seven-day-launch.md) | Plan: what ships each day from 1 to 7 January 2027 |
 | [031 Opt-in data sharing](031-opt-in-data-sharing.md) | Approved; not built: sharing a story or file for training, off by default |
+| [032 A vision-model judge for the look](032-look-judge.md) | Plan: replaces the person who looks at each preview; figures stay with code |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
