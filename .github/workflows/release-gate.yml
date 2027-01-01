@@ -1,7 +1,7 @@
 name: release-gate
 # Production (v2) takes only release pull requests from this repository's master, and hotfix/ branches cut from v2
 # (docs/RELEASING.md). pull_request_target runs this file as it is on v2, so a pull request cannot rewrite its own gate,
-# and it never checks out or runs the pull request's code: it reads metadata through the API only.
+# and it never runs the pull request's code: it fetches the branches and compares them with git only.
 on:
   pull_request_target:
     branches: [v2]
@@ -13,34 +13,49 @@ jobs:
   release-gate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check where the change comes from and what it carries
+      - name: Fetch v2, master and the pull request head (no code from them is run)
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [ "$HEAD_REPO" = "$REPO" ] || { echo "::error::Changes to production must come from this repository, not a fork. See docs/RELEASING.md."; exit 1; }
+          git init -q gate && cd gate
+          git -c http.extraheader="AUTHORIZATION: bearer $TOKEN" fetch -q --no-tags "https://github.com/$REPO.git" \
+            +refs/heads/v2:refs/gate/v2 +refs/heads/master:refs/gate/master "+refs/pull/$PR/head:refs/gate/head"
+      - name: Check where the change comes from and what it carries
+        working-directory: gate
+        env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BODY: ${{ github.event.pull_request.body }}
         run: |
+          set -euo pipefail
           fail() { echo "::error::$1 See docs/RELEASING.md."; exit 1; }
-          [ "$HEAD_REPO" = "$REPO" ] || fail "Changes to production must come from this repository, not a fork."
-          # on master? true when the commit is reachable from master
-          on_master() { s=$(gh api "repos/$REPO/compare/master...$1" --jq '.status'); [ "$s" = "behind" ] || [ "$s" = "identical" ]; }
+          [ "$(git rev-parse refs/gate/head)" = "$HEAD_SHA" ] || fail "The pull request moved while it was checked; the check will run again."
           case "$HEAD_REF" in
             master)
-              # Production may hold nothing that master lacks. After clean release merges the trees agree, so any file
-              # that differs between master's merge base and v2 is a hotfix (or a hand edit) not yet merged back. This
-              # compares content, not commit lists, so a capped list or a merge commit cannot hide a change.
-              changed=$(gh api "repos/$REPO/compare/master...v2" --jq '.files | length')
-              [ "$changed" = "0" ] || fail "v2 changes $changed file(s) that master does not have. Merge v2 back into master first."
-              printf '%s\n' "$BODY" | grep -qiE "^[[:space:]]*staged:[[:space:]]*$HEAD_SHA[[:space:]]*$" \
+              # Production may hold nothing that master lacks: every file v2 changed since the two branches last met must
+              # read the same on master. This compares file contents with git, so there is no cap on files, and a change
+              # that both branches made the same way is not counted.
+              base=$(git merge-base refs/gate/master refs/gate/v2)
+              mapfile -t files < <(git diff --name-only "$base" refs/gate/v2)
+              if [ "${#files[@]}" -gt 0 ] && ! git diff --quiet refs/gate/master refs/gate/v2 -- "${files[@]}"; then
+                git diff --stat refs/gate/master refs/gate/v2 -- "${files[@]}"
+                fail "v2 has changes that master does not. Merge v2 back into master first."
+              fi
+              printf '%s\n' "$BODY" | tr -d '\r' | grep -qiE "^[[:space:]]*staged:[[:space:]]*$HEAD_SHA[[:space:]]*$" \
                 || fail "The description needs a line 'Staged: $HEAD_SHA', the master commit that was checked on staging."
               ;;
             hotfix/*)
-              # every commit the hotfix adds to v2 must be new: none may already be on master (unreleased work)
-              for sha in $(gh api "repos/$REPO/compare/v2...$HEAD_SHA" --paginate --jq '.commits[].sha'); do
-                if on_master "$sha"; then fail "Commit $sha is unreleased work from master. Cut the hotfix from v2."; fi
-              done
+              # cut from production, and carrying nothing from master that production doesn't have yet
+              git merge-base --is-ancestor refs/gate/v2 refs/gate/head || fail "Cut the hotfix from the current v2."
+              # git cherry marks with - each hotfix commit whose change is already on master, by commit or as a
+              # cherry-pick with another id
+              picked=$(git cherry refs/gate/master refs/gate/head refs/gate/v2 | awk '$1 == "-" { print $2 }')
+              [ -z "$picked" ] || fail "These commits carry unreleased work from master: $picked. Cut the hotfix from v2 and write the fix there."
               ;;
             *) fail "Only master (a release) or a hotfix/ branch may merge into v2." ;;
           esac

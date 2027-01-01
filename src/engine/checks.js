@@ -148,11 +148,14 @@ const words = (line) => (String(line).match(NUMBER_WORDS) ?? []).map((w) => w.to
 const UNIT = { "%": "%", percent: "%", "per cent": "%", "प्रतिशत": "%", "×": "×", x: "×", times: "×", rupees: "₹", rs: "₹", "rs.": "₹", "₹": "₹", dollars: "$", "$": "$", "€": "€", euros: "€", "£": "£", pounds: "£" };
 const FIGURE = /([-−]\s?)?(₹|rs\.?|\$|€|£)?\s?(\d+(?:[.,]\d+)*)\s?(%|×|per cent|percent|प्रतिशत|times|rupees|dollars|euros|pounds|x(?![\p{L}]))?/giu;
 // a fall said in words counts as a minus: "fell 20%" is not the "20%" of a discount
-const FALL = /(fell|down|dropped|drop|lower|less|decline[ds]?|minus|घट\S*|कम)\s*(by\s*)?$/iu;
+const FALL = /(fell|falls?|down|dropped|drops?|lower|less|declined?|declines|decreased?|decreases|reduced|shrank|slipped|minus|घट\S*|कम)(\s+(a|an|the))?(\s+(by|of))?\s*$/iu;
+// Hindi puts the verb after the figure: "बिक्री 9% घटी"
+const FALL_AFTER = /^\s*(की\s+)?(घट\S*|कम\s+(हु\S*|रह\S*))/u;
 const tokens = (line) => [...String(line).matchAll(FIGURE)].map((m) => {
   const [, sign, pre, n, post] = m;
   const unit = UNIT[(post ?? pre ?? "").toLowerCase()] ?? "";
-  const minus = sign || FALL.test(String(line).slice(Math.max(0, m.index - 16), m.index));
+  const text = String(line), end = m.index + m[0].length;
+  const minus = sign || FALL.test(text.slice(Math.max(0, m.index - 24), m.index)) || FALL_AFTER.test(text.slice(end, end + 16));
   return `${minus ? "-" : ""}${unit === "₹" || unit === "$" || unit === "€" || unit === "£" ? unit : ""}${n.replace(/,/g, "")}${unit === "%" || unit === "×" ? unit : ""}`;
 });
 const bare = (t) => t.replace(/^-/, "").replace(/[₹$€£%×]/g, "");
