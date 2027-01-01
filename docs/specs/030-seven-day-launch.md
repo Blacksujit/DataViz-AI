@@ -36,7 +36,8 @@ Each rests on code that exists: the sales-year engine, the figure check, the ren
 | Mon 4 Jan | more files in: Shopify and WooCommerce order exports (#75), a Google Sheet link (#74); Tally and Vyapar with #116 if its author finishes | each format has a test file in the reading benchmark with 0 wrong |
 | Tue 5 Jan | the agent path: command-line renderer (#70), an agent skill, an MCP server, all on the same engine | `npx` renders a CSV to MP4 on a clean machine, and an agent makes one from a prompt |
 | Wed 6 Jan | the readiness gate of spec 029: examples gallery (#135), a page per kind of business (#137), changelog (#139), first-visit guide (#140); open-source launch posts (step A) | the gate passes on the live site; the posts are the owner's |
-| Thu 7 Jan | Product Hunt launch, if the owner chooses this day (spec 029, step B) | the badge (#143) shows on the site; every comment answered within the hour |
+| Thu 7 Jan | Final check of the launch build: #145 live, kit images re-taken if the site changed | the kit in `/mnt/project-files/dataviz/producthunt/` matches the live site |
+| Sat 9 Jan | Product Hunt launch, the day the owner chose on 1 January: live at 12:01 AM Pacific, 1:31 PM IST (spec 029, step B) | the badge (#143) shows on the site; every comment answered within the hour |
 
 Each day's work goes through the usual path: pull request, tests, benchmarks and the speed budget, review findings
 fixed, staging, then production. A day that can't meet its "done when" moves its feature to the next day and the
