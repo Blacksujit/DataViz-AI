@@ -148,8 +148,8 @@ const NUMBER_WORDS = new RegExp(`(?<![\\p{L}\\p{M}])(${[
 const words = (line) => (String(line).match(NUMBER_WORDS) ?? []).map((w) => w.toLowerCase());
 // A figure with its sign and its unit, normalised: "20 percent" and "20%" are the same, "20 dollars" is "$20", and
 // "-20%" is not "20%". So a button saying 20% off does not pass on a line that says sales fell 20%.
-const UNIT = { "%": "%", percent: "%", "per cent": "%", "प्रतिशत": "%", "×": "×", x: "×", times: "×", rupees: "₹", rs: "₹", "rs.": "₹", "₹": "₹", dollars: "$", "$": "$", "€": "€", euros: "€", "£": "£", pounds: "£" };
-const FIGURE = /([-−]\s?)?(₹|rs\.?|\$|€|£)?\s?(\d+(?:[.,]\d+)*)\s?(%|×|per cent|percent|प्रतिशत|times|rupees|dollars|euros|pounds|x(?![\p{L}]))?/giu;
+const UNIT = { "%": "%", percent: "%", "per cent": "%", "प्रतिशत": "%", "×": "×", x: "×", times: "×", rupees: "₹", rs: "₹", "rs.": "₹", "₹": "₹", dollars: "$", "$": "$", "€": "€", euros: "€", "£": "£", pounds: "£", aed: "AED", dirhams: "AED" };
+const FIGURE = /([-−]\s?)?(₹|rs\.?|\$|€|£|aed)?\s?(\d+(?:[.,]\d+)*)\s?(%|×|per cent|percent|प्रतिशत|times|rupees|dollars|euros|pounds|dirhams|x(?![\p{L}]))?/giu;
 // a fall said in words counts as a minus: "fell 20%" is not the "20%" of a discount
 const FALL = /(fell|falls?|down|dropped|drops?|lower|less|declined?|declines|decreased?|decreases|reduced|shrank|slipped|minus|घट\S*|कम)(\s+(a|an|the))?(\s+(by|of))?\s*$/iu;
 // Hindi puts the verb after the figure: "बिक्री 9% घटी"
@@ -159,9 +159,9 @@ const tokens = (line) => [...String(line).matchAll(FIGURE)].map((m) => {
   const unit = UNIT[(post ?? pre ?? "").toLowerCase()] ?? "";
   const text = String(line), end = m.index + m[0].length;
   const minus = sign || FALL.test(text.slice(Math.max(0, m.index - 24), m.index)) || FALL_AFTER.test(text.slice(end, end + 16));
-  return `${minus ? "-" : ""}${unit === "₹" || unit === "$" || unit === "€" || unit === "£" ? unit : ""}${n.replace(/,/g, "")}${unit === "%" || unit === "×" ? unit : ""}`;
+  return `${minus ? "-" : ""}${["₹", "$", "€", "£", "AED"].includes(unit) ? unit : ""}${n.replace(/,/g, "")}${unit === "%" || unit === "×" ? unit : ""}`;
 });
-const bare = (t) => t.replace(/^-/, "").replace(/[₹$€£%×]/g, "");
+const bare = (t) => t.replace(/^-/, "").replace(/AED|[₹$€£%×]/g, "");
 // Devanagari digits read as the same figures as 0 to 9
 const latin = (line) => String(line).replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
 

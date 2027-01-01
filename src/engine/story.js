@@ -218,7 +218,7 @@ export function parseInput(text) {
   return data;
 }
 
-const CURRENCY = /^[$₹€£]$/;
+const CURRENCY = /^([$₹€£]|AED)$/;
 
 // Figures are written out in full below a million, so none is silently rounded.
 export const fmt = (v, unit = "") => {
@@ -227,7 +227,7 @@ export const fmt = (v, unit = "") => {
   const compact = unit !== "₹" && Math.abs(v) >= 1e6;
   const digits = new Intl.NumberFormat(locale, { maximumFractionDigits: 2, notation: compact ? "compact" : "standard" }).format(Math.abs(v));
   const sign = v < 0 && /[1-9]/.test(digits) ? "-" : "";
-  return money ? sign + unit + digits : sign + digits + unit;
+  return money ? sign + unit + (unit.length > 1 ? " " : "") + digits : sign + digits + unit;
 };
 
 function readableDates(items) {
