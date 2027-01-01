@@ -14,8 +14,21 @@ const AMOUNT = [/sales|revenue|amount|\bamt\b|turnover|total|net|gross/i, /value
 const NOT_AMOUNT = /price|msrp|number|code|\bid\b|_id|line|rank|year|qtr|quarter|zip|postal|phone|date|month|tax|discount/i;
 export const CATEGORY = [/product.?line|category|segment|department/i, /(?:^product)|item|brand|channel|type/i, /region|territory|country|state|city/i];
 
+// currency written as letters before or after the amount: "Rs. 1,200", "AED 450", "450 GBP"
+const CODE = /^\s*(?:rs\.?|inr|aed|usd|eur|gbp)\s*|\s*(?:inr|aed|usd|eur|gbp)\s*$/gi;
+const CODES = { rs: "₹", "rs.": "₹", inr: "₹", aed: "AED", usd: "$", eur: "€", gbp: "£" };
+// the currency a column of amounts is in, from its symbols or its letters, or from its header ("Sales (AED)")
+export function currencyOf(cells, header = "") {
+  const symbol = cells.match(/[$₹€£₨]/)?.[0];
+  if (symbol) return symbol === "₨" ? "₹" : symbol;
+  const code = cells.match(/(?:^|\s)(rs\.?|inr|aed|usd|eur|gbp)\s*-?\d|\d\s*(inr|aed|usd|eur|gbp)\b/i);
+  if (code) return CODES[(code[1] ?? code[2]).toLowerCase()];
+  const named = String(header).match(/[$₹€£₨]|\b(rs\.?|inr|aed|usd|eur|gbp)\b/i);
+  return named ? (named[1] ? CODES[named[1].toLowerCase()] : named[0] === "₨" ? "₹" : named[0]) : "";
+}
+
 export const number = (s) => {
-  const t = String(s ?? "").replace(/^\s*(?:rs\.?|inr)\s*/i, "").replace(/[,$₹€£\s]/g, "").replace(/^\((.+)\)$/, "-$1");
+  const t = String(s ?? "").replace(CODE, "").replace(/[,$₹€£₨\s]/g, "").replace(/^\((.+)\)$/, "-$1");
   return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
 };
 
@@ -99,16 +112,16 @@ export function readDated(header, body) {
       body = body.map((r) => {
         const a = number(r[quantity]), b = number(r[price]);
         const row = header.slice(0, -1).map((_, i) => r[i] ?? "");
-        return [...row, a === null || b === null ? "" : `${String(r[price]).match(/[$₹€£]/)?.[0] ?? ""}${cents(a * b)}`];
+        return [...row, a === null || b === null ? "" : `${currencyOf(String(r[price]), header[price])}${cents(a * b)}`.replace(/^AED/, "AED ")];
       });
     }
   }
   if (amountCol < 0) return null;
-  const currencies = new Set(body.flatMap((r) => String(r[amountCol] ?? "").match(/[$₹€£]/g) ?? []));
+  const currencies = new Set(body.map((r) => String(r[amountCol] ?? "")).filter((c) => /[$₹€£₨]|[a-z]{2}/i.test(c)).map((c) => currencyOf(c)).filter(Boolean));
   if (currencies.size > 1) throw new Error(`The amounts mix ${[...currencies].join(" and ")}. Use one currency.`);
   const cells = body.map((r) => r[amountCol]).join(" ");
-  // Rs. and INR are rupees too
-  const unit = cells.match(/[$₹€£]/)?.[0] ?? (/(?:^|\s)(?:rs\.?|inr)\s*\d/i.test(cells) ? "₹" : "");
+  // Rs., ₨ and INR are rupees too
+  const unit = currencyOf(cells, header[amountCol]);
   // how many were sold, when the file says so alongside the money
   const quantityCol = header.findIndex((h, i) => i !== amountCol && /quantity|\bqty\b|units|pieces|pcs/i.test(h) && numbers(i));
   // an order or invoice number, when each order can span several rows
@@ -405,7 +418,7 @@ export const shortFigure = (v, unit) => {
   const [size, suffix] = Math.abs(v) >= 1e9 ? [1e9, "B"] : Math.abs(v) >= 1e6 ? [1e6, "M"] : Math.abs(v) >= 1e4 ? [1e3, "K"] : [1, ""];
   if (unit === "₹" || size === 1) return fmt(v, unit);
   const n = (v / size).toFixed(size === 1e3 ? 0 : 2);
-  return unit && unit !== "%" ? `${unit}${n}${suffix}` : `${n}${suffix}`;
+  return unit && unit !== "%" ? `${unit}${unit.length > 1 ? " " : ""}${n}${suffix}` : `${n}${suffix}`;
 };
 
 const times = (n) => (n >= 3 ? "more than three times" : n >= 2 ? "more than double" : "well above");
