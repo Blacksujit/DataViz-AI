@@ -50,9 +50,10 @@ After each merge, Vercel builds `master`. Before a release, a maintainer:
    the line `Staged: <commit>` naming the commit checked on staging. If `master` moved since, check staging again.
    The `release-gate` check (`.github/workflows/release-gate.yml`) refuses the pull request when that line does not
    match its head, when it comes from a fork, when `v2` holds a hotfix that `master` lacks, or when it comes from any
-   branch other than `master` or `hotfix/`. It runs from `v2`'s own copy of the workflow, so a pull request cannot
-   change its own gate, and it only fetches the branches and compares them with git; no code from the pull request
-   runs. Any failed step fails the gate.
+   branch other than `master` or `hotfix/`. It only fetches the branches and compares them with git; no code from the
+   pull request runs. It runs on `pull_request`, because GitHub blocks `pull_request_target` on public repositories by
+   default, so the copy that runs is the one in the pull request: a change to it is a change under `.github/`, which
+   CODEOWNERS sends to the owner, and a release carries only the copy already reviewed on `master`. Any failed step fails the gate.
 2. Merge once CI is green and the release's own review shows no open findings.
 3. Deploy `v2` on Fly (Deploy app, check the commit shown, Start Deploy).
 4. Run `node scripts/smoke.mjs https://dataviz.sujit.top` and open the studio once.
