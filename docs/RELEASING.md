@@ -5,9 +5,13 @@ staging first.
 
 | Environment | Branch | Where | Deploys | Who can open it |
 |---|---|---|---|---|
-| Preview | any pull request | Vercel, one address per branch | on every push | the maintainers (Vercel sign-in) |
-| Staging | `master` | https://dataviz-ai-git-master-black-shadows-projects.vercel.app | on every merge to `master` | the maintainers (Vercel sign-in) |
+| Preview | any pull request | CI: the production Docker image, built and served inside the `docker` job, plus the browser tests (`e2e`) | on every push | anyone, in the checks and their artifacts |
+| Staging | `master` | the same CI jobs on `master` | on every merge to `master` | anyone, in the checks and their artifacts |
 | Production | `v2` | https://dataviz.sujit.top (Fly.io) | by a maintainer, after a release pull request | everyone |
+
+Fly.io is the only deployment. Vercel was turned off on 1 January 2027 (`vercel.json` sets `deploymentEnabled` to
+false): its free plan ran out of builds mid-day and its failed status showed on every pull request. Staging is the
+exact image Fly runs, built from `master` and checked in CI, so it needs no second host.
 
 ```mermaid
 flowchart LR
@@ -26,21 +30,21 @@ A pull request merges only when all of these hold:
 
 1. **CI is green.** The `test` job runs `npm test` (unit tests, the 30-shop variety benchmark and the look benchmark
    in spec 024) and `npm run build`.
-2. **Every review finding is dealt with.** Each comment from a reviewer (a person, Sourcery, CodeRabbit or Copilot)
-   is either fixed in a new commit or answered on the pull request with the reason it is not being changed. Then the
-   review runs again on the latest commit and shows no open findings.
-3. **Anything visible was looked at on the preview**, at phone and desktop width, and the pull request says what was
-   checked.
+2. **Every review finding is dealt with.** Each comment from a reviewer (a person, Semgrep, CodeQL, Sourcery, CodeRabbit
+   or Copilot) is either fixed in a new commit or answered on the pull request with the reason it is not being
+   changed. A merge doesn't wait for a review app that is out of allowance (spec 033).
+3. **Anything visible is covered by the browser tests**, which run in Chromium and WebKit against the built site; a
+   change they don't cover, such as a phone-width layout, says in the pull request what was checked by hand.
 4. **The description says what changed for a shop owner**, in the Before and After form of the template.
 
 Merge with a merge commit, not a squash, so the release notes can list pull requests.
 
 ## 2. Staging check
 
-After each merge, Vercel builds `master`. Before a release, a maintainer:
+After each merge, CI builds `master` into the production image, serves it, and runs the smoke check and the browser
+tests against it. Before a release, a maintainer:
 
-- opens staging (signed in to Vercel) and plays one sample shop in each style and shape that the release touches, and
-  opens the landing, studio and pricing pages; the smoke script cannot pass Vercel's sign-in, so this check is by hand;
+- checks that the `docker` and `e2e` jobs passed on the `master` commit being released;
 - runs `npm run bench` and compares with `docs/BENCHMARKS.md`;
 - notes the `master` commit that was checked. That commit, and no later one, is what gets released.
 

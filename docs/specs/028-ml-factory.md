@@ -67,7 +67,7 @@ A pull request merges into `master` (staging) only when **all** of these hold on
 1. It links the issue it closes, and does what the issue's acceptance (or its spec's) says, with a Before and After
    description as the [pull request template](../../.github/pull_request_template.md) asks.
 2. Every required check is green: `test` (which runs `npm test` and `npm run bench` since #124), `e2e`, `docker`,
-   `secrets`, `audit`, `dependencies`, and both CodeQL jobs; where a Vercel preview exists, a maintainer has looked at it.
+   `secrets`, `audit`, `dependencies`, `semgrep` and both CodeQL jobs. Fly.io is the only deployment (RELEASING.md).
 3. No benchmark goes backwards: figure check 0 problems; look Q1 to Q5 at 100%; the 30 shops still give 30 different
    videos; file reading at or above the last release on both sets. A number may improve; none may fall.
 4. Every review finding is fixed, or answered with a reason on its thread. A merge doesn't wait for a review app that
