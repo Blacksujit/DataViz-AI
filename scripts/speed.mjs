@@ -17,8 +17,8 @@ export const firstLoad = (dir = out) => {
   const html = readFileSync(join(dir, "studio.html"), "utf8");
   // every script and stylesheet the page names in its HTML, loaded, preloaded or async; the noModule polyfill is
   // skipped because the browsers that run the studio never fetch it
-  const tags = [...html.matchAll(/<(?:script|link)\b[^>]*>/g)].map((m) => m[0]).filter((t) => !/\bnoModule\b/i.test(t));
-  const assets = [...new Set(tags.flatMap((t) => [...t.matchAll(/(?:src|href)="(\/_next\/static\/[^"?#]+\.(?:js|css))"/g)].map((m) => m[1])))];
+  const tags = [...html.matchAll(/<(?:script|link)\b[^>]*>/gi)].map((m) => m[0]).filter((t) => !/\bnoModule\b/i.test(t));
+  const assets = [...new Set(tags.flatMap((t) => [...t.matchAll(/(?:src|href)\s*=\s*"(\/_next\/static\/[^"?#]+\.(?:js|css))"/gi)].map((m) => m[1])))];
   const gz = (buf) => gzipSync(buf, { level: 9 }).length;
   const bytes = gz(readFileSync(join(dir, "studio.html"))) + assets.reduce((sum, a) => sum + gz(readFileSync(join(dir, a))), 0);
   return { assets: assets.length, kb: Math.round((bytes / 1024) * 10) / 10 };

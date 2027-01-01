@@ -15,7 +15,7 @@ const site = (extra = "") => {
   writeFileSync(join(dir, "_next/static/chunks/style.css"), "body{margin:0}".repeat(100));
   writeFileSync(join(dir, "studio.html"), `<html><head><link rel="stylesheet" href="/_next/static/chunks/style.css"/>
 <link rel="preload" as="script" href="/_next/static/chunks/app.js"/><script src="/_next/static/chunks/app.js" async></script>
-<script src="/_next/static/chunks/old.js" noModule=""></script>${extra}</head></html>`);
+<script src="/_next/static/chunks/old.js" noModule=""></script><SCRIPT SRC="/_next/static/chunks/app.js"></SCRIPT>${extra}</head></html>`);
   return dir;
 };
 
@@ -38,6 +38,6 @@ test("a deliberate 200 KB addition to the studio fails the budget", () => {
 test("growth within 10% passes, and time warns before it fails", () => {
   assert.equal(verdict(170, 164.5, 0.1).state, "pass");
   assert.equal(verdict(182, 164.5, 0.1).state, "fail");
-  assert.equal(verdict(3600, 3000, 0.5, 0.1).state, "warn");
-  assert.equal(verdict(4600, 3000, 0.5, 0.1).state, "fail");
+  assert.equal(verdict(1100, 982, 0.5, 0.1).state, "warn");
+  assert.equal(verdict(1500, 982, 0.5, 0.1).state, "fail");
 });
