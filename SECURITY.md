@@ -31,7 +31,7 @@ pushes are blocked by branch protection, so new dependencies arrive through pull
 | Static analysis of JavaScript and workflows | [CodeQL](https://codeql.github.com/) (security-extended queries) | it finds a warning or an error |
 | Leaked keys, tokens and passwords | [Gitleaks](https://github.com/gitleaks/gitleaks) over the whole history | any secret is found |
 | Known vulnerable packages | `npm audit` on what the site ships | a high or critical advisory applies |
-| New dependencies | [Dependency Review](https://github.com/actions/dependency-review-action) | one has a moderate or worse advisory, or a licence not compatible with MIT |
+| New dependencies | [Dependency Review](https://github.com/actions/dependency-review-action) | one has a moderate or worse advisory, or a licence not compatible with MIT (fonts under the SIL Open Font License are allowed) |
 | Security practices | [OpenSSF Scorecard](https://github.com/ossf/scorecard), weekly | (reported as a score) |
 
 Dependabot opens weekly pull requests for outdated packages, actions and the Docker base image. `CODEOWNERS` sends every
