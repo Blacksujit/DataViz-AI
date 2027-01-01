@@ -1,6 +1,8 @@
 # 008 Data-locked generative infographics
 
-**Status:** plan (2026-12-29). Phase 0 is a test of the main assumption; nothing is trained yet.
+**Status:** plan (2026-12-29), narrowed on 2027-01-01. Spec 024 ruled that no image model draws a chart mark, label
+or figure, so only the text-free plate part of this spec goes ahead, as milestone M5 of
+[spec 025](025-enterprise-roadmap.md). The redraw-and-gate design below is kept as a record, not a plan.
 
 **Goal:** infographic ads that look art-directed (materials, light, scene, product) while every bar, figure
 and label stays exact. An image model alone cannot promise the second part, so it never owns the data.

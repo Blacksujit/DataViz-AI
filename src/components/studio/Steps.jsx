@@ -3,9 +3,9 @@ import BackdropField from "./BackdropField.jsx";
 import Variants from "./Variants.jsx";
 import { SAMPLES } from "./samples.js";
 import { THEMES } from "../../engine/render.js";
-import { numbersAreGrounded } from "../../engine/story.js";
 import { MONTHS, shortFigure, seasonScript, unknownFigures } from "../../engine/season.js";
 import { FREE_EXPORTS } from "../../engine/quota.js";
+import { figureProblems } from "../../engine/checks.js";
 
 const Text = ({ label, value, onChange, ...props }) => (
   <label>{label}<input type="text" value={value} onChange={(e) => onChange(e.target.value)} {...props} /></label>
@@ -147,14 +147,12 @@ export function StyleStep({ s, next }) {
 
 export function ExportStep({ s }) {
   const { story, script, draft, set, busy } = s;
-  const unknown = story.season
-    ? Object.values(seasonScript(story.season, script.lines)).flatMap((line) => unknownFigures(line, story.season))
-    : [script.hook, script.insight].filter((line) => !numbersAreGrounded(line, story));
+  const unknown = figureProblems(story, s.scenes, { cta: draft.cta, name: draft.brand });
   return (
     <>
       <h2>Check and export</h2>
-      <p className={unknown.length ? "check-row error" : "check-row"}>{unknown.length ? "The script has a figure that is not in your data. Fix it in Story." : "Every figure in the script is in your data."}</p>
-      <button type="button" className="primary" id="export" disabled={busy || s.freeLeft === 0} onClick={s.exportVideo}>Record video</button>
+      <p className={unknown.length ? "check-row error" : "check-row"}>{unknown.length ? "The script or button has a figure that is not in your data. Fix it in Story." : "Every figure in the script is in your data."}</p>
+      <button type="button" className="primary" id="export" disabled={busy || unknown.length > 0 || s.freeLeft === 0} onClick={s.exportVideo}>Record video</button>
       {s.freeLeft !== null && <small className="muted">{s.freeLeft === 0 ? <>You've made your {FREE_EXPORTS} free videos this month. More open on the 1st, or <a href="/pricing">see Pricing</a>.</> : `${s.freeLeft} of ${FREE_EXPORTS} free videos left this month.`}</small>}
       <small className="muted">Recorded in your browser in real time. Keep this tab open and visible.</small>
       <button type="button" id="poster" disabled={busy} onClick={s.poster}>Download infographic (PNG)</button>

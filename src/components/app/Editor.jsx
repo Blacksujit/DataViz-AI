@@ -4,8 +4,7 @@ import { Progress } from "@/ui/progress";
 import { Slider } from "@/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/toggle-group";
 import { SidebarTrigger } from "@/ui/sidebar";
-import { unknownFigures } from "../../engine/season.js";
-import { numbersAreGrounded } from "../../engine/story.js";
+import { figureProblems } from "../../engine/checks.js";
 import { adLength } from "../../engine/ad.js";
 import { NAMES } from "../studio/samples.js";
 import Frame from "../Frame.jsx";
@@ -16,10 +15,7 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
 
 export default function Editor({ s, restart }) {
   const { story, script, draft, set, busy } = s;
-  const unknown = !story ? [] : story.season
-    // check the lines that will be recorded: the chosen facts, in the chosen language, with any edits
-    ? s.scenes.flatMap((scene) => unknownFigures(scene.voice ?? "", story.season))
-    : [script.hook, script.insight].filter((line) => !numbersAreGrounded(line, story));
+  const unknown = figureProblems(story, s.scenes, { cta: draft.cta, name: draft.brand });
   const brand = { style: draft.style, name: draft.brand.trim(), color: draft.color, logo: s.logo, backdrop: s.backdrop, product: s.product, hook: script.hook, insight: script.insight, cta: draft.cta, captions: false };
   const exporting = s.progress !== null;
   const shapes = (

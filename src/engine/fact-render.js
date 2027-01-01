@@ -4,7 +4,7 @@
 // comes from the season facts; nothing is typed in.
 import { mn, shortFigure, weekSpan, WEEKDAYS } from "./season.js";
 import { fmt } from "./story.js";
-import { box, caption, clamp, ease, font, layout, wrap, write } from "./season-render.js";
+import { box, caption, clamp, ease, font, isTall, layout, wrap, write } from "./season-render.js";
 import { DARK, LIGHT, LEDGER, BLUEPRINT, FESTIVE, garland, readable, lifted, span, pop } from "./season-kinetic.js";
 
 const PALETTES = { cinematic: DARK, kinetic: DARK, classic: DARK, daylight: LIGHT, ledger: LEDGER, blueprint: BLUEPRINT, festive: FESTIVE };
@@ -143,10 +143,12 @@ function unitGrid(ctx, C, f, v, u, t, accent) {
   const x0 = v.x + (v.w - side) / 2, y0 = v.y + (v.h - side) / 2;
   for (let i = 0; i < 100; i++) {
     const hot = i < f.category.share;
-    const p = hot ? ease(span(t, 0.5 + i * 0.025, 0.25)) : 1;
-    const col = i % 10, row = Math.floor(i / 10);
+    // the squares fill over at least 1.2 s however small the share: each grows into place, one after another
+    const share = f.category.share, step = Math.max(0.025, 0.95 / share), last = Math.max(0.25, 1.2 - (share - 1) * step);
+    const p = hot ? ease(span(t, 0.5 + i * step, last)) : 1;
+    const col = i % 10, row = Math.floor(i / 10), side = (cell - gap) * (hot ? 0.35 + 0.65 * p : 1), inset = (cell - side) / 2;
     ctx.globalAlpha = hot ? 1 : 0.35;
-    box(ctx, x0 + col * cell + gap / 2, y0 + row * cell + gap / 2, cell - gap, cell - gap, cell * 0.2, hot && p > 0.5 ? accent : C.bar);
+    box(ctx, x0 + col * cell + inset, y0 + row * cell + inset, side, side, cell * 0.2, hot && p > 0.5 ? accent : C.bar);
     ctx.globalAlpha = 1;
   }
 }
@@ -171,16 +173,24 @@ function festivalGrid(ctx, C, f, v, u, t, accent) {
 // The four biggest items as bars that run from their first three months to their last three, and reorder.
 function race(ctx, C, f, v, u, t, accent) {
   const p = ease(span(t, 0.8, 2.2));
-  const rows = f.rising.race.map((r) => ({ ...r, now: r.first + (r.last - r.first) * p }));
+  // three rows keep the frame readable (spec 024, Q4): the two biggest at the end, and the rising one if not among them
+  const byLast = [...f.rising.race].sort((a, b) => b.last - a.last);
+  const hotRow = f.rising.race.find((r) => r.label === f.rising.label);
+  const picked = byLast.slice(0, 3).includes(hotRow) ? byLast.slice(0, 3) : [...byLast.slice(0, 2), hotRow];
+  const rows = picked.map((r) => ({ ...r, now: r.first + (r.last - r.first) * p }));
   const max = Math.max(...rows.flatMap((r) => [r.first, r.last])) || 1;
   const order = [...rows].sort((a, b) => b.now - a.now);
-  const slot = v.h / 4, label = 3.6 * u;
+  const slot = v.h / 3, label = 3.6 * u;
+  // the names come in after the headline, so the headline is the first place the rising one is named
+  const named = clamp(ease(span(t, 0.7, 0.4)));
   rows.forEach((r) => {
     const rank = order.indexOf(r), y = v.y + rank * slot;
     const hot = r.label === f.rising.label;
     const wBar = Math.max(2 * u, (r.now / max) * v.w * 0.98);
     box(ctx, v.x, y + label * 1.5, wBar, slot - label * 2.6, 1.2 * u, hot ? accent : C.bar);
+    ctx.globalAlpha = named;
     write(ctx, r.label, v.x, y + label * 1.05, label, { color: hot ? accent : C.soft, weight: 700, max: v.w });
+    ctx.globalAlpha = 1;
   });
 }
 
@@ -272,7 +282,15 @@ function stamp(ctx, C, f, v, u, t, accent) {
   box(ctx, v.x, y - d / 2, d, d, d / 2, accent);
   ctx.strokeStyle = C.onAccent;
   ctx.lineWidth = 1.1 * u;
-  ctx.beginPath(); ctx.moveTo(v.x + d * 0.28, y); ctx.lineTo(v.x + d * 0.45, y + d * 0.17); ctx.lineTo(v.x + d * 0.74, y - d * 0.18); ctx.stroke();
+  // the tick draws itself once the badge is in: the moment the numbers are confirmed
+  const q = ease(span(t, 1.5, 0.6));
+  if (q > 0) {
+    const a = [v.x + d * 0.28, y], b = [v.x + d * 0.45, y + d * 0.17], c = [v.x + d * 0.74, y - d * 0.18];
+    const k = Math.min(1, q * 2), m = Math.max(0, q * 2 - 1);
+    ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
+    if (m > 0) ctx.lineTo(b[0] + (c[0] - b[0]) * m, b[1] + (c[1] - b[1]) * m);
+    ctx.stroke();
+  }
   ctx.font = font(size);
   for (const [i, row] of wrap(ctx, text, v.w - d - 3 * u).entries()) write(ctx, row, v.x + d + 3 * u, y + size * 0.35 + i * size * 1.15, size, { color: C.text, max: v.w - d - 3 * u });
   ctx.globalAlpha = 1;
@@ -301,9 +319,17 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
     // a big question mark where there is room under the words; the year's line where there is not
     if (w === h) spark(ctx, C, f, { ...v, y: v.y + 10 * u, h: v.h - 10 * u }, u, t, accent);
     else {
-      const p = ease(span(t, 1.4, 1));
+      const p = ease(span(t, 1.4, 1)), cy = v.y + v.h * (isTall(w, h) ? 0.55 : 0.7);
+      // a ring draws itself round the question mark while it grows
+      const ring = ease(span(t, 1.2, 1.4)), r = 19 * u;
+      if (ring > 0) {
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.2 * u;
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath(); ctx.arc(v.x + v.w / 2, cy - 14 * u, r, -Math.PI / 2, -Math.PI / 2 + ring * Math.PI * 2); ctx.stroke();
+      }
       ctx.globalAlpha = p;
-      write(ctx, "?", v.x + v.w / 2, v.y + v.h * (h > w * 1.6 ? 0.55 : 0.7), 40 * u * (0.8 + 0.2 * p), { align: "center", color: accent });
+      write(ctx, "?", v.x + v.w / 2, cy, 40 * u * (0.8 + 0.2 * p), { align: "center", color: accent });
       ctx.globalAlpha = 1;
     }
   } else if (scene.type === "fact-hook") {
