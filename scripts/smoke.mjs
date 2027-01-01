@@ -20,6 +20,15 @@ for (const [path, marker] of PAGES) {
     report(res.ok && body.includes(marker), res.status, `${path}${res.ok && body.includes(marker) ? "" : ` (expected "${marker}")`}`);
     // the security headers every page must carry (SECURITY.md, issue 55)
     for (const name of HEADERS) report(res.headers.has(name), res.status, `${path} header ${name}`);
+    // every inline script on the page is covered by a hash, and script-src allows no other inline script (issue 121)
+    const csp = res.headers.get("content-security-policy") ?? res.headers.get("content-security-policy-report-only") ?? "";
+    const scriptSrc = csp.match(/script-src([^;]*)/)?.[1] ?? "";
+    if (body.startsWith("<!DOCTYPE") || body.startsWith("<html")) {
+      const { createHash } = await import("node:crypto");
+      const inline = [...body.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).filter(Boolean);
+      const missing = inline.filter((js) => !scriptSrc.includes(`'sha256-${createHash("sha256").update(js, "utf8").digest("base64")}'`));
+      report(!scriptSrc.includes("'unsafe-inline'") && missing.length === 0, res.status, `${path} policy covers its ${inline.length} inline scripts${missing.length ? ` (${missing.length} missing)` : ""}`);
+    }
     if (path === "/studio") {
       const scripts = [...body.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], base + "/").href);
       if (!scripts.length) report(false, "---", "/studio loads no scripts");
