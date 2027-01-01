@@ -1,0 +1,6 @@
+# legacy/ is the retired Flask prototype: it is not built, deployed or copied into the Docker image (.dockerignore),
+# so its templates are left out of the scan. Everything that ships is scanned.
+name: DataViz AI
+paths-ignore:
+  - legacy
+  - training
