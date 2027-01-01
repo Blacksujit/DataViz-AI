@@ -120,6 +120,17 @@ node bin/dataviz.mjs render sales.csv --style festive --shape 9:16 --out video.m
 It renders a silent MP4 on your computer (voice and music are in the studio only for now). `--help` lists the styles,
 shapes and exit codes; [spec 034](docs/specs/034-command-line.md) has the design.
 
+**From your coding agent:** connect the MCP server, and ask for "a sales video from sales.csv". In Claude Code, from
+the clone:
+
+```bash
+claude mcp add dataviz -- node "$PWD/bin/dataviz-mcp.mjs"
+```
+
+Other agents take the same command (`node /path/to/DataViz-AI/bin/dataviz-mcp.mjs`, over stdio). It offers
+`read_sales_file` (the script, with the figure check's verdict) and `render_sales_video`. The agent skill in
+[skills/dataviz](skills/dataviz/SKILL.md) tells an agent how to use them.
+
 **What the file needs:** a date column and an amount column. The full year story needs one calendar year with a month
 at least 1.3 times the average of the others. Other inputs (shares, rankings, short series) get a simpler five-scene ad.
 
