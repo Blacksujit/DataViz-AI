@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Upload, FileSpreadsheet } from "lucide-react";
+import { Upload, FileSpreadsheet, X } from "lucide-react";
 import { Button } from "@/ui/button";
 import { Textarea } from "@/ui/textarea";
 import { SidebarTrigger } from "@/ui/sidebar";
@@ -11,6 +11,25 @@ import { SHOPS } from "../site/shops.js";
 import { fileToText, takeOver } from "../site/pending.js";
 import { fetchSheet } from "../../engine/gsheet.js";
 import { Input } from "@/ui/input";
+
+// A three-step guide on the first visit (issue 140), gone for good once dismissed.
+const GUIDE = "dataviz-guide-seen";
+const STEPS = ["Try a sample shop below", "Drop in your own sales file", "Export your Reel"];
+function Guide() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { try { setOpen(!localStorage.getItem(GUIDE)); } catch { setOpen(false); } }, []);
+  if (!open) return null;
+  const close = () => { try { localStorage.setItem(GUIDE, "1"); } catch { /* private mode: it shows again next time */ } setOpen(false); };
+  return (
+    <section aria-labelledby="guide-title" className="relative rounded-xl border bg-[var(--accent)] p-4 pr-12">
+      <h2 id="guide-title" className="text-sm font-semibold">Your first video in three steps</h2>
+      <ol className="mt-2 grid gap-2 text-sm sm:grid-cols-3">
+        {STEPS.map((step, i) => <li key={step} className="flex items-center gap-2"><span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background">{i + 1}</span>{step}</li>)}
+      </ol>
+      <button type="button" onClick={close} aria-label="Hide the three-step guide" className="press absolute right-2 top-2 grid size-9 place-items-center rounded-md hover:bg-background/60 focus-visible:outline focus-visible:outline-2"><X className="size-4" /></button>
+    </section>
+  );
+}
 
 const read = (text) => { try { return buildStory(text); } catch { return null; } };
 
@@ -85,6 +104,7 @@ export default function Start({ s, next }) {
       <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 font-medium"><SidebarTrigger />New video</header>
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:py-12">
         <h1 className="text-3xl font-semibold md:text-4xl">Add your sales file</h1>
+        <Guide />
         <label className={"flex cursor-pointer flex-col items-center gap-3 press rounded-2xl border-2 border-dashed bg-[var(--surface)] p-10 text-center focus-within:border-[var(--marigold)] " + (over ? "border-solid border-[var(--marigold)] bg-[var(--accent)]" : "")}
           onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); open(e.dataTransfer.files[0]); }}>
