@@ -28,6 +28,19 @@ jobs:
       - run: npm run build
       # the studio's first-load size against bench/speed.json (issue 54)
       - run: node scripts/speed.mjs
+  cli:
+    # the command-line renderer makes a playable MP4 for every benchmark shop (issue 70, spec 034)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: command -v ffmpeg || { sudo apt-get update -q && sudo timeout 300 apt-get install -y -q --no-install-recommends ffmpeg; }
+      - run: npm run test:cli
   e2e:
     # the studio in real Chromium and WebKit: sample file, findings, script, figure check, recorded video (issue 51)
     runs-on: ubuntu-latest
