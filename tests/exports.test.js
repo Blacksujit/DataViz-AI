@@ -3,7 +3,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildStory } from "../src/engine/story.js";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const SALES = [1000, 1100, 950, 1050, 1000, 1800, 1200, 1100, 1000, 1300, 9000, 1050];
 
 function exportCsv(headers, makeRow) {
