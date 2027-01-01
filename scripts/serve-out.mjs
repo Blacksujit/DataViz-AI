@@ -5,6 +5,8 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 
 const root = new URL("../out/", import.meta.url).pathname;
+// the browser tests run under the build's policy, enforced, so an inline script without a hash fails them (issue 121)
+const csp = await readFile(new URL("../build/csp.txt", import.meta.url), "utf8").catch(() => "");
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon",
@@ -26,6 +28,7 @@ createServer(async (req, res) => {
   const file = await find(new URL(req.url, "http://x").pathname);
   const status = file ? 200 : 404;
   const body = await readFile(file ?? join(root, "404.html")).catch(() => "Not found");
-  res.writeHead(status, { "content-type": TYPES[file ? extname(file) : ".html"] ?? "application/octet-stream" });
+  const type = TYPES[file ? extname(file) : ".html"] ?? "application/octet-stream";
+  res.writeHead(status, { "content-type": type, ...(csp && type === "text/html" ? { "content-security-policy": csp } : {}) });
   res.end(body);
 }).listen(port, () => console.log(`serving out/ on http://localhost:${port}`));
