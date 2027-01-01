@@ -5,6 +5,8 @@ for all of them.
 
 ## 1 January 2027
 
+- **Files listed newest first are read in date order.** A short file in any order now tells the same story, with each month added up, so a rise no longer reads as a fall.
+- **Amounts in AED, pounds, euros and rupee spellings** (Rs, Rs., ₨) are read, in a cell or in the header.
 - **Examples gallery.** Seven videos, one per kind of business, each with the file that made it to download.
 - **Pages for sweet shops, grocery stores, clothing shops and agencies**, each with its sample video and what it finds.
 - **A three-step guide** on your first visit to the studio.
