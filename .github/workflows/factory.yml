@@ -13,35 +13,47 @@ concurrency:
   cancel-in-progress: false
 jobs:
   nightly:
+    # master only: a run on another branch would file or close master's issues
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false # no step before the reporter can read a token
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - id: install
+        continue-on-error: true
+        run: set -o pipefail; npm ci 2>&1 | tee install.log
       - id: test
+        if: steps.install.outcome == 'success'
         continue-on-error: true
         run: set -o pipefail; npm test 2>&1 | tee test.log
       - id: bench
+        if: steps.install.outcome == 'success'
         continue-on-error: true
         run: set -o pipefail; npm run bench 2>&1 | tee bench.log
       - id: build
+        if: steps.install.outcome == 'success'
         continue-on-error: true
         run: set -o pipefail; npm run build 2>&1 | tee build.log
       - id: e2e
+        # the browser tests serve the build, so they run only when it succeeded
+        if: steps.build.outcome == 'success'
         continue-on-error: true
         run: |
           set -o pipefail
-          npx playwright install --with-deps chromium webkit
-          npm run test:e2e 2>&1 | tee e2e.log
+          { npx playwright install --with-deps chromium webkit && npm run test:e2e; } 2>&1 | tee e2e.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: factory-${{ github.run_id }}
-          path: "*.log"
+          path: |
+            *.log
+            bench/ledger.jsonl
           retention-days: 30
       - name: File or close one issue per check
         if: always()
@@ -54,12 +66,15 @@ jobs:
           BENCH: ${{ steps.bench.outcome }}
           BUILD: ${{ steps.build.outcome }}
           E2E: ${{ steps.e2e.outcome }}
+          INSTALL: ${{ steps.install.outcome }}
         run: |
           set -euo pipefail
           gh label create factory --repo "$REPO" --color 5319e7 --description "Filed by the nightly factory run (spec 028)" 2>/dev/null || true
           failed=0
-          for pair in "test:$TEST" "bench:$BENCH" "build:$BUILD" "e2e:$E2E"; do
+          for pair in "install:$INSTALL" "test:$TEST" "bench:$BENCH" "build:$BUILD" "e2e:$E2E"; do
             check=${pair%%:*}; outcome=${pair#*:}
+            # a check that did not run (its prerequisite failed) changes nothing; the prerequisite's issue says why
+            if [ "$outcome" = "skipped" ]; then echo "| $check | not run |" >> "$GITHUB_STEP_SUMMARY"; continue; fi
             title="Nightly factory: $check failing on master"
             open=$(gh issue list --repo "$REPO" --label factory --state open --search "\"$title\" in:title" --json number,title \
               --jq "map(select(.title == \"$title\")) | .[0].number // empty")
