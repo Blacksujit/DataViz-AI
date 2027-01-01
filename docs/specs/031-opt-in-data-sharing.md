@@ -1,7 +1,7 @@
 # 031 Opt-in data sharing for model training
 
-**Status:** draft for the owner's review (2027-01-01). Nothing here is built, and no user data is collected, until
-the owner approves this spec and its security review passes.
+**Status:** approved by the owner (2027-01-01), with the intake judge in place of a person reviewing every item.
+Nothing here is built, and no user data is collected, until its security review (phase 2) passes.
 
 ## The promise this must keep
 
@@ -60,7 +60,24 @@ This is the first data that leaves the browser, so it gets its own small service
 | Storage | a private bucket, encrypted at rest, readable only by the owner's training account | no public reads, no third party |
 | Limits | 256 KB for levels 1 and 2, 5 MB for level 3; CSV and JSON only; rate limit per hour | stops abuse and accidental large uploads |
 | Consent log | append-only table next to the payloads, keyed by receipt code | proves what was agreed and when |
-| Training use | shared data goes into the training set only, after a person reviews a sample; never into the held-out benchmark (spec 028) | keeps the benchmarks honest |
+| Training use | shared data goes into the training set only after it passes the intake checks below; never into the held-out benchmark (spec 028) | keeps the benchmarks honest |
+
+### Intake checks before training (no person on every item)
+
+Each shared item passes two layers before it can join the training set. A person looks only at what they flag.
+
+1. **Code checks:** the payload matches its level's schema; the story's figure check is re-run against the shared
+   figures; the personal-column filter is re-run on level 3 files; exact and near duplicates are dropped.
+2. **Model judge:** an open-weights model scores each story for whether it is a real sales story, whether its
+   wording is clear, and whether any personal detail slipped through (a name, a phone number, an address). It
+   never decides a figure. It runs on the owner's own training machine, not a hosted API, so the shared data still
+   reaches no third party.
+
+The judge is calibrated the way [spec 032](032-look-judge.md) calibrates the look judge: on generated items with a
+known answer (stories with a planted phone number or name, junk text, and clean stories). It is trusted when it
+catches at least 95% of the planted problems and wrongly flags no more than 5% of the clean items. Until then, a
+person reviews a sample, as first planned. Flagged items are held, never trained on, and deleted with their receipt
+code like any other.
 
 The site's content policy gains `connect-src https://share.dataviz.sujit.top`, and nothing else.
 
@@ -75,9 +92,9 @@ notice text before launch is the owner's decision.
 
 ## Phases
 
-1. **This spec**, approved by the owner.
+1. **This spec**, approved by the owner on 2027-01-01.
 2. **Security review** of the service design: threat model, storage access, the personal-column filter tested on
-   the 30 benchmark shops plus files with customer names and phones.
+   the 30 benchmark shops plus files with customer names and phones, and the intake judge calibrated.
 3. **Level 1 only**, behind a flag, with the privacy page (#57) updated the same day to say exactly what sharing
    sends.
 4. Levels 2 and 3, each after the one before has run for two weeks without a problem.
@@ -95,4 +112,5 @@ period, and a legal review.
 - A level 1 or 2 payload from each benchmark shop holds no row of the file and no personal column.
 - The personal-column filter drops every name, phone, email, address, GSTIN and PAN column in the test files.
 - A receipt code removes its data, and the removal is logged.
+- The intake judge catches at least 95% of planted personal details and junk stories, and flags no more than 5% of clean ones.
 - The figure check, the look benchmark and the speed budget are unchanged with sharing on and off.
