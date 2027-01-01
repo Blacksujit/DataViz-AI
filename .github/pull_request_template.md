@@ -11,7 +11,8 @@
 
 ## Before review
 
-- [ ] I starred and forked the repository, and this pull request comes from my fork (see CONTRIBUTING)
+- [ ] I starred and forked the repository, and this pull request comes from my fork (see CONTRIBUTING; maintainers
+      and the release pull request from `master` into `v2` work in this repository instead)
 - [ ] It links the issue it closes
 - [ ] It adds no secrets and no code or assets under a licence incompatible with MIT
 
