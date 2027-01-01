@@ -46,6 +46,7 @@ export function Footer() {
         <a href={REPO} className="hover:text-foreground">GitHub</a>
         <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">{CONTACT_EMAIL}</a>
         <a href="/pricing" className="hover:text-foreground">Pricing</a>
+        <a href="/changelog" className="hover:text-foreground">Changelog</a>
       </div>
     </footer>
   );

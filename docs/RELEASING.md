@@ -52,7 +52,8 @@ tests against it. Before a release, a maintainer:
 
 ## 3. Release to production
 
-1. Open a pull request from `master` into `v2` titled `Release YYYY-MM-DD`, listing the pull requests it carries, with
+1. Add the release to `CHANGELOG.md` on `master` first, in plain words about what changed for users; it becomes the
+   public page at `/changelog`. Then open a pull request from `master` into `v2` titled `Release YYYY-MM-DD`, listing the pull requests it carries, with
    the line `Staged: <commit>` naming the commit checked on staging. If `master` moved since, check staging again.
    The `release-gate` check (`.github/workflows/release-gate.yml`) refuses the pull request when that line does not
    match its head, when it comes from a fork, when `v2` holds a hotfix that `master` lacks, or when it comes from any
