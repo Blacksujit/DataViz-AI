@@ -1,11 +1,9 @@
 name: release-gate
 # Production (v2) takes only release pull requests from this repository's master, and hotfix/ branches cut from v2
-# (docs/RELEASING.md). It fetches the branches and compares them with git only; no code from the pull request runs, and
-# it needs no secrets. It runs on pull_request because GitHub blocks pull_request_target on public repositories by
-# default. A change to this file is a change under .github/, which CODEOWNERS sends to the owner, and a release carries
-# only master's reviewed copy of it.
+# (docs/RELEASING.md). pull_request_target runs this file as it is on v2, so a pull request cannot rewrite its own gate,
+# and it never runs the pull request's code: it fetches the branches and compares them with git only.
 on:
-  pull_request:
+  pull_request_target:
     branches: [v2]
     types: [opened, edited, reopened, synchronize]
 permissions:
