@@ -48,6 +48,7 @@
     "node": ">=20.9"
   },
   "bin": {
-    "dataviz": "bin/dataviz.mjs"
+    "dataviz": "bin/dataviz.mjs",
+    "dataviz-mcp": "bin/dataviz-mcp.mjs"
   }
 }

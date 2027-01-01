@@ -16,6 +16,8 @@ const { planAd, adLength, drawAd, endCard, SEASON_STYLES } = await import("../sr
 const { FORMATS, THEMES } = await import("../src/engine/render.js");
 const { figureProblems } = await import("../src/engine/checks.js");
 
+export const STYLES = Object.keys(SEASON_STYLES), SHAPES = Object.keys(FORMATS);
+
 const HELP = `Usage: dataviz render <sales.csv> [options]
 
   --style <name>    ${Object.keys(SEASON_STYLES).join(", ")} (default kinetic)
