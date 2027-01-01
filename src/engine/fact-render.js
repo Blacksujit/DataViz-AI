@@ -305,7 +305,13 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
   const v = wide ? viz : { ...viz, h: viz.h - low };
   const big = (text, y = head.y + 6 * u, color = C.text) => write(ctx, text, head.x, y, 16 * u, { max: head.w, color });
 
-  if (scene.type === "hook-total") {
+  if (scene.type === "review-hook") {
+    kicker(ctx, brand.name ? `${brand.name} · ${f.period ?? f.year}` : `Your ${f.period ?? f.year}`, head, u, accent);
+    const shown = f.total * ease(span(t, 0.3, 1.8));
+    big(shortFigure(t > 2.1 ? f.total : Math.round(shown), f.unit), head.y + 6 * u, accent);
+    lines(ctx, C, [["in sales."], ["Your year", true], ["in one Reel.", true]], { ...head, y: head.y + 15 * u }, 5.2 * u, t, accent, 1.2);
+    spark(ctx, C, f, { ...v, y: v.y + 14 * u, h: v.h - 18 * u }, u, t, accent);
+  } else if (scene.type === "hook-total") {
     kicker(ctx, brand.name ? `${brand.name} · ${f.period ?? f.year}` : `${f.period ?? f.year}`, head, u, accent);
     const shown = f.total * ease(span(t, 0.3, 1.8));
     big(shortFigure(t > 2.1 ? f.total : Math.round(shown), f.unit), head.y + 6 * u, accent);
@@ -412,12 +418,14 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
     write(ctx, `${f.order.multiple}× a typical order`, head.x, head.y + 15 * u, 4.6 * u, { color: accent, weight: 700, max: head.w });
     receipt(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
   } else {
-    kicker(ctx, "What to do", head, u, accent);
-    const words = f.shape === "days" ? [["Plan for your"], ["busiest days.", true]]
+    const review = scene.type === "review-action";
+    kicker(ctx, review ? `Thank you for ${f.period ?? f.year}` : "What to do", head, u, accent);
+    const words = review ? [["Here's to"], ["the year ahead.", true]]
+      : f.shape === "days" ? [["Plan for your"], ["busiest days.", true]]
       : f.shape === "steady" ? [["Keep the"], ["steady months", true], ["coming."]]
       : [["Be ready"], [`by ${mn(f, f.peak - 1)}.`, true]];
     const end = lines(ctx, C, words, head, 9 * u, t, accent);
-    const cta = brand.cta?.trim() || "See what your own file says";
+    const cta = brand.cta?.trim() || (review ? "See your own year in one Reel" : "See what your own file says");
     ctx.font = font(4.2 * u);
     const width = Math.min(head.w, ctx.measureText(cta).width + 8 * u);
     const p = pop(span(t, 1.4, 0.6));

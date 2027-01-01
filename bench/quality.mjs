@@ -157,6 +157,14 @@ export function run() {
       for (const scene of scenes) rows.push({ set: "shops", file, style, shape, captions, scene: scene.type, ...measureScene(story, scene, style, w, h, captions) });
     }
   });
+  // year in review (spec 030): its own opener and end card, in every style, shape and caption setting
+  FILES.forEach((csv, file) => {
+    const story = buildStory(csv);
+    const scenes = planAd(story, { review: true }).filter((scene) => scene.type.startsWith("review-"));
+    for (const style of Object.keys(SEASON_STYLES)) for (const [shape, [w, h]] of shapes) for (const captions of CAPTIONS) {
+      for (const scene of scenes) rows.push({ set: "review", file, style, shape, captions, scene: scene.type, ...measureScene(story, scene, style, w, h, captions) });
+    }
+  });
   SHORT_STORIES.forEach((story, file) => {
     for (const [shape, [w, h]] of shapes) for (const captions of CAPTIONS) for (const scene of planAd(story, {})) {
       rows.push({ set: "short", file, style: "chart", shape, captions, scene: scene.type, ...measureScene(story, scene, "cinematic", w, h, captions) });

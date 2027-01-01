@@ -451,8 +451,18 @@ export function factCandidates(f) {
 
 // The scenes of a sales-year video: opener, main fact, two or three more facts of different kinds, then what to do.
 // pick is the list of middle facts the owner chose in the studio; without it the strongest two are used.
-export function seasonBeats(f, pick) {
+// Year in review (spec 030, day 2): the same facts, framed as the year's recap. It opens on the year's total, keeps
+// the facts people share at the turn of the year first, and ends with thanks instead of a plan for the peak.
+const REVIEW_ORDER = ["fact-top-seller", "fact-best-week", "fact-festival", "fact-yoy", "fact-best-day", "fact-milestone", "fact-rising", "fact-streak"];
+export const canReview = (f) => f.total !== undefined && f.months?.filter((v) => v > 0).length >= 6;
+
+export function seasonBeats(f, pick, review = false) {
   const scored = factCandidates(f), found = scored.map(([type]) => type);
+  if (review && canReview(f)) {
+    const middle = Array.isArray(pick) ? pick.filter((type) => found.includes(type)).slice(0, 3)
+      : [...REVIEW_ORDER.filter((type) => found.includes(type)), ...found.filter((type) => !REVIEW_ORDER.includes(type))].slice(0, 3);
+    return ["review-hook", mainBeat(f), ...middle, "review-action"];
+  }
   // a third fact when the file has a strong one to spare
   const count = scored.length >= 4 && scored[2][1] >= 0.45 ? 3 : 2;
   const middle = Array.isArray(pick) ? pick.filter((type) => found.includes(type)).slice(0, 3) : found.slice(0, count);
@@ -480,7 +490,7 @@ export const weekSpan = (f) => {
 const UNIT_WORD = { "₹": "rupees", $: "dollars", "€": "euros", "£": "pounds" };
 const quarter = (f, from) => `${mn(f, from)} to ${mn(f, from + 2)}`;
 
-export function seasonScript(f, lines = {}, pick, lang = "en") {
+export function seasonScript(f, lines = {}, pick, lang = "en", review = false) {
   const peak = mn(f, f.peak), ready = mn(f, f.peak - 1);
   const figure = shortFigure(f.value, f.unit);
   const hooks = HOOKS[f.shape ?? "peak"];
@@ -509,18 +519,20 @@ export function seasonScript(f, lines = {}, pick, lang = "en") {
     "fact-best-week": f.bestWeek && `Your best week was ${weekSpan(f)}: ${shortFigure(f.bestWeek.value, f.unit)}, ${f.bestWeek.multiple} times a normal week.`,
     "fact-daily": f.daily && (f.daily.label ? `${f.daily.label}: ${f.daily.value} sold a day, on average.` : `You sold ${f.daily.value} a day, on average.`),
     "fact-order": f.order && `Your biggest single order: ${shortFigure(f.order.value, f.unit)}, ${f.order.multiple} times a typical order.`,
+    "review-hook": `Your ${f.period ?? f.year} in one Reel: ${shortFigure(f.total, f.unit)} in sales.`,
+    "review-action": `Thank you for ${f.period ?? f.year}. Here's to the year ahead.`,
     "fact-action": f.shape === "days" ? "Plan for your busiest days. See what your own file says."
       : f.shape === "steady" ? "Keep the steady months coming. See what your own file says."
       : `So be ready by ${ready}. See your own peak month.`,
   };
   // Hindi keeps the same scenes and the same figures; only the words change
   const words = lang === "hi" ? hindiText(f, seed(f)) : text;
-  return Object.fromEntries(seasonBeats(f, pick).map((type) => [type, lines[type]?.trim() || words[type]]));
+  return Object.fromEntries(seasonBeats(f, pick, review).map((type) => [type, lines[type]?.trim() || words[type]]));
 }
 
-const SECONDS = { "fact-best-week": 6.5, "hook-total": 4.5, "hook-question": 4, "fact-daily": 5.5, "fact-order": 6.5, "fact-top-seller": 6, "fact-festival": 6.5, "fact-rising": 7, "fact-streak": 6.5, "fact-milestone": 6, "season-hook": 5, "fact-hook": 4.5, "season-peak": 9, "fact-two-peaks": 8, "fact-steady": 7, "season-share": 5.5, "fact-yoy": 6, "fact-best-day": 6.5, "fact-weekday": 6, "season-action": 5.5, "fact-action": 5 };
+const SECONDS = { "fact-best-week": 6.5, "hook-total": 4.5, "hook-question": 4, "fact-daily": 5.5, "fact-order": 6.5, "fact-top-seller": 6, "fact-festival": 6.5, "fact-rising": 7, "fact-streak": 6.5, "fact-milestone": 6, "season-hook": 5, "fact-hook": 4.5, "season-peak": 9, "fact-two-peaks": 8, "fact-steady": 7, "season-share": 5.5, "fact-yoy": 6, "fact-best-day": 6.5, "fact-weekday": 6, "season-action": 5.5, "fact-action": 5, "review-hook": 4.5, "review-action": 5 };
 
-export const planSeason = (f, lines, pick, lang) => Object.entries(seasonScript(f, lines, pick, lang)).map(([type, voice]) => ({ type, voice, text: voice, seconds: SECONDS[type] }));
+export const planSeason = (f, lines, pick, lang, review) => Object.entries(seasonScript(f, lines, pick, lang, review)).map(([type, voice]) => ({ type, voice, text: voice, seconds: SECONDS[type] }));
 
 // Figures in a typed line that the data does not contain.
 export function unknownFigures(line, f) {

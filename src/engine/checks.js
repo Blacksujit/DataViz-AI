@@ -82,6 +82,8 @@ export const required = (scene, f) => ({
   "season-peak": [shortFigure(f.value, f.unit), mn(f, f.peak)],
   "season-share": f.category ? [`${f.category.share}%`, f.category.top] : [],
   "season-action": [mn(f, f.peak - 1)],
+  "review-hook": [shortFigure(f.total, f.unit), `${f.period ?? f.year}`],
+  "review-action": [`every number from your ${fmt(f.rows)} rows`],
   "fact-action": [`every number from your ${fmt(f.rows)} rows`, ...(f.shape === "peak" || f.shape === "two-peaks" ? [mn(f, f.peak - 1)] : [])],
   "fact-top-seller": f.category ? [f.category.top, `${f.category.share}`] : [],
   "fact-festival": f.festival ? [f.festival.name, mn(f, f.festival.month)] : [],
