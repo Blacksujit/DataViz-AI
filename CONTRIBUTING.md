@@ -76,7 +76,7 @@ npm run build     # the production build
 npm run bench:look   # only the look benchmark, with a table per check
 ```
 
-Golden frames (`tests/e2e/golden.spec.mjs`, issue 52) compare 45 frames of the toy shop's video with the PNGs in
+Golden frames (`tests/e2e/golden.spec.mjs`, issue 52) compare 45 frames of the toy shop's video with the WebP frames in
 `tests/golden/`. If your change is meant to alter the look, say so in the pull request; a maintainer redraws the
 baselines with the **golden update** workflow, because text renders a little differently on each system.
 
