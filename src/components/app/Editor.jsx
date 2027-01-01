@@ -4,7 +4,6 @@ import { Progress } from "@/ui/progress";
 import { Slider } from "@/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/ui/toggle-group";
 import { SidebarTrigger } from "@/ui/sidebar";
-import { figureProblems } from "../../engine/checks.js";
 import { adLength } from "../../engine/ad.js";
 import { NAMES } from "../studio/samples.js";
 import Frame from "../Frame.jsx";
@@ -15,7 +14,7 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
 
 export default function Editor({ s, restart }) {
   const { story, script, draft, set, busy } = s;
-  const unknown = figureProblems(story, s.scenes, { cta: draft.cta, name: draft.brand });
+  const unknown = s.problems;
   const brand = { style: draft.style, name: draft.brand.trim(), color: draft.color, logo: s.logo, backdrop: s.backdrop, product: s.product, hook: script.hook, insight: script.insight, cta: draft.cta, captions: false };
   const exporting = s.progress !== null;
   const shapes = (
@@ -49,7 +48,7 @@ export default function Editor({ s, restart }) {
           )}
           {s.status.text && !exporting && <p role="status" className={"text-center text-sm " + (s.status.error ? "text-destructive" : "text-muted-foreground")}>{s.status.text}</p>}
           {s.freeLeft === 0 && !exporting && <p role="alert" className="text-center text-sm">You've made your {FREE_EXPORTS} free videos this month. More open on the 1st, or <a href="/pricing" className="underline">see Pricing</a> to have us make them.</p>}
-          {unknown.length > 0 && <p role="alert" className="flag-nudge rounded-md bg-[var(--flag-soft)] px-3 py-2 text-sm text-[var(--flag)]">The script has a figure that is not in your file. Fix it to download.</p>}
+          {unknown.length > 0 && <p role="alert" className="flag-nudge rounded-md bg-[var(--flag-soft)] px-3 py-2 text-sm text-[var(--flag)]">The script or the button text has a figure that is not in your file. Fix it to download.</p>}
           <ol className="flex w-full max-w-xl gap-2 overflow-x-auto p-1">
             {story && s.scenes.map((scene, i) => {
               const from = adLength(s.scenes.slice(0, i));
