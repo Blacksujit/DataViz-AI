@@ -1,5 +1,5 @@
 name: golden update
-# Redraws the golden frames (tests/golden/) on Linux CI and commits them to the chosen branch of this repository,
+# Redraws the golden frames (tests/golden/) and the link-preview images (public/og/) on Linux CI and commits them to the chosen branch of this repository,
 # after an intended change to the look. Only someone with write access can start it. It never runs on a fork.
 on:
   workflow_dispatch:
@@ -29,15 +29,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: UPDATE_GOLDEN=1 npx playwright test tests/e2e/golden.spec.mjs --project chromium
+      - run: UPDATE_GOLDEN=1 UPDATE_OG=1 npx playwright test tests/e2e/golden.spec.mjs tests/e2e/og.spec.mjs --project chromium
         env:
           CI: "true"
       - name: Commit the frames
         env:
           BRANCH: ${{ inputs.branch }}
         run: |
-          git add tests/golden
+          git add tests/golden public/og
           if git diff --cached --quiet; then echo "No frame changed."; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Golden frames redrawn on CI"
+            commit -m "Golden frames and link previews redrawn on CI"
           git push origin "HEAD:$BRANCH"
