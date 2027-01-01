@@ -45,12 +45,20 @@ its own; then run `npm run dev` and open the forwarded port 3000.
 ### Check your setup
 
 Open `http://localhost:3000/studio?sample=cafe`. You should see "What we found" with the café's best month within a
-few seconds. Then:
+few seconds. Then, with Node or in a Codespace:
 
 ```bash
 npm test          # unit tests, the 30-shop variety benchmark and the look benchmark (about a minute)
 npm run build     # the production build
 npm run bench:look   # only the look benchmark, with a table per check
+```
+
+With Docker only, the same checks:
+
+```bash
+docker compose run --rm test     # npm test
+docker compose up prod           # npm run build, served at http://localhost:8080
+docker compose run --rm bench    # every benchmark, the look benchmark included
 ```
 
 ### If something goes wrong
@@ -59,7 +67,8 @@ npm run bench:look   # only the look benchmark, with a table per check
 |---|---|
 | `npm ci` fails on an older Node | `node -v` must say 20.9 or newer; `nvm use` |
 | Port 3000 is in use | `npm run dev -- -p 3001` |
-| Edits don't reload in Docker on macOS or Windows | already handled by `WATCHPACK_POLLING` in `docker-compose.yml`; restart `docker compose up dev` |
+| Edits don't reload in Docker on macOS or Windows | the dev service polls for changes; if it still misses one, restart `docker compose up dev` |
+| Docker says a package is missing after a pull | each service runs `npm ci` on start; if it persists, `docker compose down -v` removes the old `node_modules` volume |
 | The voice takes a long time on the first export | the voice model (about 92 MB on phones, up to 330 MB on computers) downloads once; turn the voice off in the studio to test without it |
 | A test fails that you did not touch | pull the latest `master`; if it still fails, say so in your pull request |
 

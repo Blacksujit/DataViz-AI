@@ -93,6 +93,9 @@ docker compose up prod           # the production build at http://localhost:8080
 Or open it in GitHub Codespaces, which sets itself up. More, with fixes for common problems:
 [CONTRIBUTING.md](CONTRIBUTING.md#set-up).
 
+With Node (the Docker equivalents are `docker compose run --rm test`, `docker compose run --rm bench` and
+`docker compose up prod`):
+
 ```bash
 npm test         # unit tests and both benchmarks
 npm run bench    # data-reading, story and look benchmarks, with full tables
