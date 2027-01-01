@@ -112,6 +112,7 @@ scene in the tests and benchmarks. A change that weakens either will not be merg
 | Add or change a video style | `src/engine/season-*.js` and `SEASON_STYLES` in `src/engine/ad.js` |
 | Change how a file is read | `src/engine/columns.js`, `src/engine/story.js` |
 | Change the site or studio look | `DESIGN.md` first, then `src/app/(v2)/theme.css` and the components |
+| Know why something is built the way it is | `docs/DECISIONS.md`, then the spec it names |
 
 ## Making a change
 
