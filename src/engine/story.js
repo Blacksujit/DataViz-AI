@@ -230,17 +230,28 @@ export const fmt = (v, unit = "") => {
   return money ? sign + unit + (unit.length > 1 ? " " : "") + digits : sign + digits + unit;
 };
 
-function readableDates(items) {
+// Rows in date order, whatever order the file lists them in: many exports put the newest first, and a story told
+// backwards says sales fell when they rose. Rows on the same day are added up, and when the rows span more than one
+// month each month is added up, so the first and last points compare like with like. Dates are shown as people say
+// them: "23 Nov", "Oct 2025", never 15/10/2025.
+function inDateOrder(items) {
   const labels = items.map((d) => String(d.label));
   const dayFirst = labels.some((l) => +(l.match(/^(\d{1,2})[-/.]\d{1,2}[-/.]\d{2,4}/)?.[1] ?? 0) > 12);
   const parsed = labels.map((l) => { const m = monthOf(l, dayFirst); return m && { m, d: dayOf(l, dayFirst) }; });
   if (!parsed.every(Boolean)) return items;
-  const byDay = new Set(parsed.map((p) => p.d)).size > 1;
+  const months = new Set(parsed.map((p) => p.m[0] * 12 + p.m[1]));
+  const byDay = months.size === 1 && new Set(parsed.map((p) => p.d)).size > 1;
   const oneYear = new Set(parsed.map((p) => p.m[0])).size === 1;
-  return items.map((it, i) => {
-    const { m: [y, mo], d } = parsed[i], short = MONTHS[mo].slice(0, 3);
-    return { ...it, label: byDay && d ? `${d} ${short}${oneYear ? "" : ` ${y}`}` : `${short}${oneYear ? "" : ` ${y}`}` };
+  const sums = new Map();
+  items.forEach((it, i) => {
+    const { m: [y, mo], d } = parsed[i];
+    const key = (y * 12 + mo) * 32 + (byDay ? d ?? 0 : 0);
+    const short = MONTHS[mo].slice(0, 3);
+    const label = byDay && d ? `${d} ${short}${oneYear ? "" : ` ${y}`}` : `${short}${oneYear ? "" : ` ${y}`}`;
+    const had = sums.get(key);
+    sums.set(key, had ? { ...had, value: Math.round((had.value + it.value) * 100) / 100 } : { ...it, label });
   });
+  return [...sums].sort((a, b) => a[0] - b[0]).map(([, it]) => it);
 }
 
 export function buildStory(text) {
@@ -248,8 +259,7 @@ export function buildStory(text) {
   const { unit, name, time } = data;
   let items = data.items;
   if (!time) items = [...items].sort((a, b) => b.value - a.value);
-  // dates are shown as people say them: "23 Nov", "Oct 2025", never 15/10/2025
-  if (time) items = readableDates(items);
+  if (time) items = inDateOrder(items);
   // a month of days fits, so a spike on any day of it stays in the chart
   const hidden = Math.max(0, items.length - (time ? 31 : 8));
   const shown = time ? items.slice(hidden) : items.slice(0, items.length - hidden);
