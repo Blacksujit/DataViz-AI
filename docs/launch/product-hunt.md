@@ -3,18 +3,29 @@
 Fields and limits from Product Hunt's launch guide, read 2027-01-01. Everything here is a draft for the owner to post
 from his own account; edit freely. Each claim below is true of the live site today.
 
+## Before launch day
+
+The last launch from this account had no one arriving on the day (0 points). Product Hunt ranks a launch by the
+people who come and take part, so the launch needs an audience ready before 12:01 AM Pacific:
+
+- The X thread, LinkedIn post and GitHub README carry the launch day and link a week ahead ("launching on Product Hunt
+  on <day>, feedback welcome").
+- Tell the contributors and the people who emailed about the product, asking for feedback, not upvotes.
+- The site shows the Product Hunt badge from launch day (a pull request waits for the launch's id).
+
 ## Fields
 
 - **Name (40 max):** DataViz AI
 - **Tagline (60 max):** Turn your sales spreadsheet into a narrated video ad
   (52 characters)
 - **Description (500 max):**
-  Upload a sales export from Excel or your till, and DataViz AI finds the story in it: your best month, your
-  festival week, your rising product. It makes a narrated, captioned Reel, Status or Short in about a minute. Code
-  computes every figure and the editor won't export a number that isn't in your file. The file never leaves your
-  device, and the code is open source (MIT). Three videos a month are free.
-  (about 400 characters; Tally and Vyapar exports join the list once #116 is merged)
-- **Launch tags (3 max):** Marketing, Data Visualization, Open Source
+  Drop in a sales file (CSV or Excel) and DataViz AI finds the story in it: your best month, your festival week, your
+  rising product. It makes a narrated, captioned Reel, Status or Short in minutes. Code computes every figure, and
+  the editor checks the lines you edit against your file before export. The file never leaves your device. The code
+  is on GitHub. Three videos a month are free.
+  (about 390 characters; Tally and Vyapar exports join the list once #116 is merged)
+- **Topics (3 max):** Video, Marketing, Data Visualization
+- **Categories (3 max):** AI Video Editor, Video editing
 - **Pricing:** Free options
 - **Links:** https://dataviz.sujit.top and https://github.com/Blacksujit/DataViz-AI
 
@@ -27,22 +38,24 @@ from his own account; edit freely. Each claim below is true of the live site tod
 
 ## Maker comment (5,000 max)
 
-Hi Product Hunt, I'm Sujit. I built DataViz AI because every month shop owners and agencies turn sales numbers into
-videos by hand, and it takes an editor a day for one clip.
+Hi Product Hunt, I'm Sujit. Turning a sales file into a short video usually means an editor and a day of work, so
+most small shops never do it. I wanted to see if it could take minutes.
 
 You give it a sales file. It reads the columns, finds what's worth saying (the best month, a festival week, the
 product that's climbing), and makes a narrated video for Reels, Status or Shorts, with music and captions.
 
-One rule shaped the whole thing: code owns every number. Models only help with the look. The editor checks every
-line against your file and won't export a figure it can't find there. Your file stays in your browser.
+One rule shaped the whole thing: code owns every number. Models do the voice-over and help with the look, but they
+never write a figure. When you edit a line, the editor checks its figures against your file before it lets you
+export. Your file stays in your browser. The first video takes a few minutes while the voice model downloads once.
 
-It's open source under MIT, and three videos a month are free. If you want us to make them for you, there's a
+The code is on GitHub under an MIT-based licence, and three videos a month are free. If you want us to make them for you, there's a
 done-for-you plan.
 
 I'd love your feedback: which file did it read wrong, and which story did you want that it didn't find?
 
 ## Launch day
 
-- It goes live at 00:00 Pacific, 13:30 IST. Answer every comment within the hour while it's live.
+- It goes live at 12:01 AM Pacific. That is 1:31 PM IST while California is on standard time (early November to
+  early March) and 12:31 PM IST in summer. Answer every comment within the hour while it's live.
 - Ask for feedback, never for upvotes. That breaks Product Hunt's rules.
 - Post the same day on X and LinkedIn with the Product Hunt link and the launch video.
