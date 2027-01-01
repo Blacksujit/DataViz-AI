@@ -1,6 +1,7 @@
 "use client";
 // Site header, footer and the visitor's region, shared by the landing and pricing pages.
 import { useEffect, useState } from "react";
+import { KINDS } from "./kinds.js";
 
 export const CONTACT_EMAIL = "nirmalsujit981@gmail.com";
 export const REPO = "https://github.com/Blacksujit/DataViz-AI";
@@ -48,6 +49,7 @@ export function Footer() {
         <a href="/examples" className="hover:text-foreground">Examples</a>
         <a href="/pricing" className="hover:text-foreground">Pricing</a>
         <a href="/changelog" className="hover:text-foreground">Changelog</a>
+        {KINDS.map((k) => <a key={k.slug} href={`/for/${k.slug}`} className="hover:text-foreground">For {k.name.toLowerCase()}</a>)}
       </div>
     </footer>
   );
