@@ -135,7 +135,7 @@ export default function Pricing() {
           <Button asChild size="lg"><a href={mail("Which plan fits?")}><Mail />{CONTACT_EMAIL}</a></Button>
         </section>
 
-        <p className="text-center text-xs text-muted-foreground">The free allowance is counted in this browser. The code is MIT licensed, so you can also run it yourself; paid plans pay for our time making, checking and localising videos.</p>
+        <p className="text-center text-xs text-muted-foreground">The free allowance is counted in this browser. The code is under an MIT-based licence, so you can also run it yourself; paid plans pay for our time making, checking and localising videos.</p>
       </main>
       <Footer />
     </>

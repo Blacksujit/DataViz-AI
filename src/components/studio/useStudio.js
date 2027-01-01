@@ -4,6 +4,7 @@ import { buildStory } from "../../engine/story.js";
 import { speakable } from "../../engine/season.js";
 import { arrange } from "../../engine/mixer.js";
 import { FORMATS } from "../../engine/render.js";
+import { fontsReady } from "../../engine/season-render.js";
 import { planAd, adLength, drawAd } from "../../engine/ad.js";
 import { figureProblems } from "../../engine/checks.js";
 import { synthesize, playSoundtrack, audioContext, loadInstruments } from "../../engine/audio.js";
@@ -96,8 +97,17 @@ export function useStudio() {
     if (saved) fetch(saved).then((r) => r.blob()).then(createImageBitmap).then(setLogo).catch(() => {});
   }, []);
   useEffect(() => { localModelAvailable().then(setCanRewrite); }, []);
+  // the preview starts once the font question is settled, so it never switches font while playing
+  const [fontSettled, setFontSettled] = useState(false);
   useEffect(() => {
-    if (!story || busy && progress !== null) return;
+    fontsReady().then(() => {
+      // the clock ran while the preview waited; start it again so the story opens at its first frame
+      if (clock.current.playing) clock.current.began = performance.now() - clock.current.at * 1000;
+      setFontSettled(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (!story || !fontSettled || busy && progress !== null) return;
     const ctx = canvas.current.getContext("2d");
     let id, shown = 0;
     const loop = (now) => {
@@ -110,7 +120,7 @@ export function useStudio() {
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
-  }, [story, scenes, draft, busy, progress]);
+  }, [story, scenes, draft, busy, progress, fontSettled]);
 
   function build(text = draft.data) {
     pause();
@@ -180,7 +190,14 @@ export function useStudio() {
     let store = null;
     try { store = localStorage; } catch {}
     if (store && exportsLeft(store) === 0) { setFreeLeft(0); say(limitMessage(), true); return; }
+    // made first, so Cancel works while the font is still arriving
+    stopper.current = new AbortController();
+    const { signal } = stopper.current;
     if (voiceOn || draft.music) await startAudio();
+    // the sales-year videos are drawn in Archivo: wait for it before the soundtrack is scheduled, so sound and
+    // picture start together; if it cannot load, say so and record in the device's font
+    if (!(await fontsReady())) say("The video font could not load, so this video uses your device's font.");
+    if (signal.aborted) { say("Export cancelled."); resume(0); return; }
     const { list, planned } = await narrated();
     const seconds = adLength(planned);
     say(`Recording ${Math.round(seconds)} seconds. Keep this tab open and visible.`);
@@ -197,8 +214,6 @@ export function useStudio() {
       drawAd(ctx, story, planned, draft.theme, brand, t);
       if (t - shown > 0.25) { shown = t; setProgress(t / seconds); }
     };
-    stopper.current = new AbortController();
-    const { signal } = stopper.current;
     const { blob, extension } = await recordVideo(canvas.current, seconds, frame, { audioTrack: track, signal });
     quiet();
     if (signal.aborted) { say("Export cancelled."); resume(0); return; }
@@ -211,8 +226,9 @@ export function useStudio() {
     resume(0);
   });
 
+  // the buttons stay off until the font is settled, so the download starts straight from the click that asked for it
   function poster() {
-    if (blocked()) return;
+    if (blocked() || !fontSettled) return;
     const sheet = document.createElement("canvas");
     [sheet.width, sheet.height] = POSTER_SIZE;
     drawPoster(sheet.getContext("2d"), story, draft.theme, brand);
@@ -222,7 +238,8 @@ export function useStudio() {
   // Up to five 4:5 cards for an Instagram carousel or a WhatsApp status: the main fact, the chosen facts and the end
   // card, each at the last frame of its scene, so every figure is the finished one.
   async function cards() {
-    if (!story?.season || blocked()) return [];
+    // drawn only once the font is settled, so saving or sharing starts straight from the click
+    if (!story?.season || blocked() || !fontSettled) return [];
     const planned = planAd(story, brand), picks = planned.slice(1).slice(0, 5), cardBrand = { ...brand, captions: false };
     const files = [];
     for (const [i, scene] of picks.entries()) {
@@ -258,6 +275,7 @@ export function useStudio() {
   };
 
   return {
+    fontSettled,
     cancelExport: () => stopper.current?.abort(),
     problems, freeLeft, result, clearResult: () => setResult(null), draft, set, facts, setFacts, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     logo, backdrop, clearBackdrop: () => setBackdrop(null),

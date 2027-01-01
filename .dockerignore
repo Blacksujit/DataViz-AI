@@ -3,7 +3,7 @@ node_modules
 out
 .git
 legacy
-Code-notebooks
+notebooks
 assets-of-app
 data
 example-prompts

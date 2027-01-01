@@ -12,7 +12,7 @@
 
 ### Backing-track library
 
-The [notebook](../training/music_library.ipynb) ran on a free Kaggle T4 on 29 December 2026 and finished in under five
+The [notebook](../notebooks/training/music_library.ipynb) ran on a free Kaggle T4 on 29 December 2026 and finished in under five
 minutes. It made nine 30-second instrumentals, about 13 seconds each: three moods (club, bright, deep) at 96, 108 and
 120 BPM, with an `index.json` tagging each one. They have not been listened to or wired into the mixer yet. That run
 skipped ACE-Step's wavelet correction because a package was missing; the notebook now installs it, so the next run
@@ -30,7 +30,7 @@ flowchart LR
   L --> E[Evaluate on 200<br/>held-out briefs]
 ```
 
-The [notebook](../training/train_ad_script.ipynb) runs on a free T4. On 200 briefs from three unseen businesses, 97% of
+The [notebook](../notebooks/training/train_ad_script.ipynb) runs on a free T4. On 200 briefs from three unseen businesses, 97% of
 outputs pass every check and 77% of hooks are distinct. The checks confirm that numbers come from the data, not that
 they are used correctly: some lines still claim a change that never happened ([details](specs/003-script-model.md)).
 
@@ -62,6 +62,22 @@ The same facts and brief, last frame of each scene. This is a quality reference,
 row is code written with an AI assistant (Claude) and revised many times against the checker, while ChatGPT and Gemini
 had one attempt each. Claude was not compared on the same one-attempt terms. Method and scores:
 [spec 014](specs/014-benchmark.md). Next work on motion: [spec 016](specs/016-motion-design.md).
+
+### Speed budget
+
+Shop owners open the studio on mid-range phones over mobile data, so CI holds two numbers against
+[`bench/speed.json`](../bench/speed.json) on every pull request and every night (issue 54):
+
+| Number | Now | Fails when |
+|---|---|---|
+| Studio first load: its HTML and the 10 scripts and styles it names, gzipped, plus the 3 Latin web fonts they declare | 276.2 KB | it grows more than 10% |
+| Sample file to first preview frame, median of 5 fresh loads in Chromium on CI | 982 ms | it grows more than 50% (warned past 10%) |
+
+The 982 ms is the median of the first CI run of #128 (1285, 1016, 982, 968, 948 ms); the second run gave 931 ms. The
+size comes from the build, so it never varies for the same code. The time runs on GitHub's shared machines, and two runs
+can't show how much those vary, so the time fails only past 50% until a week of nightly numbers sets a tighter gate
+(#129). Lower a number when a change makes
+the studio faster. Raising one is the owner's decision, with the reason in the pull request.
 
 ## Research stages
 

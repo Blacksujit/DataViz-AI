@@ -39,4 +39,4 @@ in the data, and the core pipeline runs in the browser. Infographic video from t
 ## Model plan
 Teacher-student distillation: `Qwen2.5-7B-Instruct` writes copy for computed briefs, a grounding filter rejects
 bad samples, `Qwen2.5-0.5B-Instruct` is tuned with LoRA. Both are compared on 200 held-out briefs.
-See [the notebook](../training/train_ad_script.ipynb) and [spec 003](specs/003-script-model.md).
+See [the notebook](../notebooks/training/train_ad_script.ipynb) and [spec 003](specs/003-script-model.md).

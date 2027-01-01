@@ -35,7 +35,7 @@ export default function Pricing() {
           <div className="price">${total.toLocaleString("en")} <small>/ month</small></div>
           <p>$12.45 per ad, with a $99 monthly minimum.</p>
         </section>
-        <p className="muted">The source code is MIT licensed, so you can also run it yourself. Paid plans are for our time: setup, production and localisation.</p>
+        <p className="muted">The source code is under an MIT-based licence, so you can also run it yourself. Paid plans are for our time: setup, production and localisation.</p>
       </main>
     </>
   );

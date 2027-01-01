@@ -33,7 +33,7 @@ from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, AutoModelForToken
 import gtts  # For text-to-speech audio generation
 # from langchain_community import LangChain  # For implementing langchain and other NLP tasks
 print("routes module is being imported")
-from .text_processing import nlp_pipeline
+from .utils.text_nlp import nlp_pipeline
 print("gif_animation_creation module is being imported")
 
 def create_animated_gif(text):   

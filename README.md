@@ -161,10 +161,10 @@ That is why code draws the video today. Method and targets: [docs/BENCHMARKS.md]
 
 | Notebook | What the run showed | Open |
 |---|---|---|
-| [Story writer](training/train_story_writer.ipynb) | Scripts passing every rule: 5% untrained, **78.5%** after training | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/train_story_writer.ipynb) |
-| [Ad copy](training/train_ad_script.ipynb) | **97%** of 200 held-out outputs pass the checks | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/train_ad_script.ipynb) |
-| [Scene coder baseline](training/scene_baseline.ipynb) | Untrained coder model: 0 of 16 programs pass | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/scene_baseline.ipynb) |
-| [Music library](training/music_library.ipynb) | Nine 30-second tracks in under five minutes | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/training/music_library.ipynb) |
+| [Story writer](notebooks/training/train_story_writer.ipynb) | Scripts passing every rule: 5% untrained, **78.5%** after training | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/notebooks/training/train_story_writer.ipynb) |
+| [Ad copy](notebooks/training/train_ad_script.ipynb) | **97%** of 200 held-out outputs pass the checks | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/notebooks/training/train_ad_script.ipynb) |
+| [Scene coder baseline](notebooks/training/scene_baseline.ipynb) | Untrained coder model: 0 of 16 programs pass | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/notebooks/training/scene_baseline.ipynb) |
+| [Music library](notebooks/training/music_library.ipynb) | Nine 30-second tracks in under five minutes | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Blacksujit/DataViz-AI/blob/master/notebooks/training/music_library.ipynb) |
 
 Full numbers: [docs/NOTEBOOKS.md](docs/NOTEBOOKS.md). The data-locked AI visuals plan is in
 [spec 008](docs/specs/008-data-locked-generation.md).
@@ -182,9 +182,10 @@ Full numbers: [docs/NOTEBOOKS.md](docs/NOTEBOOKS.md). The data-locked AI visuals
 | `src/components/app/`, `src/ui/` | Studio screens and shadcn/ui components |
 | `src/app/` | Next.js pages: landing, studio, pricing, and the previous studio at `/classic` |
 | `bench/` | Benchmark inputs, runner and results |
-| `training/` | Model training, evaluation and probes |
+| `training/` | Model training scripts: data, evaluation and fidelity checks |
+| `notebooks/` | Every notebook: `training/` for the current model runs (Kaggle and Colab), `research-2024/` for the original experiments |
 | `docs/specs/` | Spec-driven plan: what is built next and why |
-| `legacy/`, `adstudio/`, `Code-notebooks/` | The original Flask app, video-model pipeline skeleton and experiments |
+| `legacy/`, `adstudio/` | The original Flask app (its helpers in `legacy/app/utils/`) and the video-model pipeline skeleton |
 
 </details>
 
@@ -269,7 +270,7 @@ An MIT-based licence with added conditions on credit and use. Read [LICENSE](LIC
 | [IBM Carbon motion](https://carbondesignsystem.com/elements/motion/overview/) | Apache-2.0 | basis for the motion durations and curves |
 | [Sonic Pi samples](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples) (freesound.org contributors and Arovane) | CC0 1.0 | drums, melody key and effects in the mixer |
 | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 | voice-over |
-| [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5) | MIT | backing-track library (`training/music_library.ipynb`, not yet in the app) |
+| [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5) | MIT | backing-track library (`notebooks/training/music_library.ipynb`, not yet in the app) |
 
 ## Star history
 
