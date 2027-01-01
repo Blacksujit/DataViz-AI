@@ -24,7 +24,7 @@ export default function Pricing() {
               <h3>{p.name}</h3>
               <div className="price">{p.price} <small>{p.unit}</small></div>
               <ul>{p.points.map((x) => <li key={x}>{x}</li>)}</ul>
-              <a className={p.hot ? "btn primary" : "btn"} href={p.href || CONTACT}>{p.action || "Get in touch"}</a>
+              <a className={p.hot ? "btn primary" : "btn"} href={p.href || `${CONTACT}%20${encodeURIComponent(p.name)}`}>{p.action || "Get in touch"}</a>
             </article>
           ))}
         </section>

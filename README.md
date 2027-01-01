@@ -21,7 +21,7 @@ The owner of a shop, café, sweet shop, boutique or online store who has a year 
 time or editor to turn it into something people watch. Dashboards have to be read. Reels get watched.
 
 DataViz AI reads the file, finds the stories worth telling (your best month, your festival week, what sold most, what is
-rising) and turns the strongest three into a short video for Instagram Reels, WhatsApp Status, the feed or YouTube.
+rising) and turns the main one and the strongest two or three others into a short video for Instagram Reels, WhatsApp Status, the feed or YouTube.
 
 ## Try it in 30 seconds
 
@@ -59,10 +59,12 @@ public sample sales file.
 <img src="docs/images/figure-check.png" width="760" alt="A voice-over line with 4.5x flagged in red because it is not in the file, and the Download button disabled">
 </div>
 
-- **It won't post a number that isn't in your file.** Code adds up every figure. No model writes a number. If you type
-  one that doesn't match your rows, the studio flags it and won't download until it's fixed.
+- **It won't post a number that isn't in your file.** Code adds up every figure. The optional on-device headline
+  rewrite may only reuse figures that are already in the story, and is checked for that. If you type a number that
+  doesn't match your rows, the studio flags it and won't download until it's fixed.
 - **Your file stays on your device.** Reading, rendering, the voice and the export all run in your browser. There is
-  no upload endpoint.
+  no upload endpoint. The one exception is optional: for the simple chart videos, a generated backdrop sends the words
+  you type to describe it (never your file) to Hugging Face.
 - **It's free and open source.** Run it yourself, change it, or have the team make the videos for you
   ([pricing](https://dataviz.sujit.top/pricing)).
 
@@ -104,7 +106,7 @@ flowchart LR
     TTS --> A
     R --> X[export.js<br/>MP4 or WebM]
     A --> X
-    S --> CK[checks.js<br/>every figure in the script<br/>must be in the data]
+    S --> CK[figure check in the editor<br/>every figure in the script<br/>must be in the data]
     CK --> X
   end
 ```
@@ -194,7 +196,7 @@ shop owners and developers find it.
 - [x] Voice-over and music composed from the data
 - [x] Seven styles (Festive is the newest), live sample shops, figure check that blocks a wrong number
 - [x] Hindi script and captions, with every figure exactly as in the file
-- [x] My videos, offline use after one visit, install from the browser
+- [x] My videos, offline use after one visit (the voice works offline once it has been downloaded), install from the browser
 
 **Next** (help welcome)
 
