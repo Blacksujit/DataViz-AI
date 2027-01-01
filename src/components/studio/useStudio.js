@@ -99,7 +99,13 @@ export function useStudio() {
   useEffect(() => { localModelAvailable().then(setCanRewrite); }, []);
   // the preview starts once the font question is settled, so it never switches font while playing
   const [fontSettled, setFontSettled] = useState(false);
-  useEffect(() => { fontsReady().then(() => setFontSettled(true)); }, []);
+  useEffect(() => {
+    fontsReady().then(() => {
+      // the clock ran while the preview waited; start it again so the story opens at its first frame
+      if (clock.current.playing) clock.current.began = performance.now() - clock.current.at * 1000;
+      setFontSettled(true);
+    });
+  }, []);
   useEffect(() => {
     if (!story || !fontSettled || busy && progress !== null) return;
     const ctx = canvas.current.getContext("2d");
@@ -220,9 +226,9 @@ export function useStudio() {
     resume(0);
   });
 
-  async function poster() {
-    if (blocked()) return;
-    await fontsReady();
+  // the buttons stay off until the font is settled, so the download starts straight from the click that asked for it
+  function poster() {
+    if (blocked() || !fontSettled) return;
     const sheet = document.createElement("canvas");
     [sheet.width, sheet.height] = POSTER_SIZE;
     drawPoster(sheet.getContext("2d"), story, draft.theme, brand);
@@ -232,8 +238,8 @@ export function useStudio() {
   // Up to five 4:5 cards for an Instagram carousel or a WhatsApp status: the main fact, the chosen facts and the end
   // card, each at the last frame of its scene, so every figure is the finished one.
   async function cards() {
-    if (!story?.season || blocked()) return [];
-    await fontsReady();
+    // drawn only once the font is settled, so saving or sharing starts straight from the click
+    if (!story?.season || blocked() || !fontSettled) return [];
     const planned = planAd(story, brand), picks = planned.slice(1).slice(0, 5), cardBrand = { ...brand, captions: false };
     const files = [];
     for (const [i, scene] of picks.entries()) {
@@ -269,6 +275,7 @@ export function useStudio() {
   };
 
   return {
+    fontSettled,
     cancelExport: () => stopper.current?.abort(),
     problems, freeLeft, result, clearResult: () => setResult(null), draft, set, facts, setFacts, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     logo, backdrop, clearBackdrop: () => setBackdrop(null),

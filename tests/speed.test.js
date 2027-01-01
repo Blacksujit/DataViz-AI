@@ -54,3 +54,15 @@ test("the first load counts the Latin web fonts, not the other scripts' subsets"
     + "@font-face{font-family:B;src:url(../media/b-latin.woff2);unicode-range:U+D,U+20-7E,U+A0-FF}";
   assert.deepEqual(latinFonts(css, "/_next/static/chunks/s.css"), ["/_next/static/media/a-latin.woff2", "/_next/static/media/b-latin.woff2"]);
 });
+
+test("the first load adds the bytes of the Latin fonts its stylesheets declare", () => {
+  const dir = site();
+  mkdirSync(join(dir, "_next/static/media"), { recursive: true });
+  writeFileSync(join(dir, "_next/static/chunks/style.css"), "body{margin:0}@font-face{font-family:A;src:url(../media/a.woff2)format(\"woff2\");unicode-range:U+??}");
+  writeFileSync(join(dir, "_next/static/media/a.woff2"), "x");
+  const without = firstLoad(dir);
+  assert.equal(without.fonts, 1);
+  writeFileSync(join(dir, "_next/static/media/a.woff2"), randomBytes(40 * 1024));
+  const withFont = firstLoad(dir);
+  assert.ok(withFont.kb - without.kb > 39, `${withFont.kb - without.kb} KB should be the 40 KB font`);
+});

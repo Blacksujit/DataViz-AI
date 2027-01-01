@@ -154,7 +154,7 @@ export function ExportStep({ s }) {
       <button type="button" className="primary" id="export" disabled={busy || unknown.length > 0 || s.freeLeft === 0} onClick={s.exportVideo}>Record video</button>
       {s.freeLeft !== null && <small className="muted">{s.freeLeft === 0 ? <>You've made your {FREE_EXPORTS} free videos this month. More open on the 1st, or <a href="/pricing">see Pricing</a>.</> : `${s.freeLeft} of ${FREE_EXPORTS} free videos left this month.`}</small>}
       <small className="muted">Recorded in your browser in real time. Keep this tab open and visible.</small>
-      <button type="button" id="poster" disabled={busy || unknown.length > 0} onClick={s.poster}>Download infographic (PNG)</button>
+      <button type="button" id="poster" disabled={busy || unknown.length > 0 || !s.fontSettled} onClick={s.poster}>Download infographic (PNG)</button>
     </>
   );
 }
