@@ -73,20 +73,33 @@ tested passed every check on only 49% of images. So the split here is simple: **
 
 ## Run it yourself
 
-Node 20.9 or newer:
+With Node 20.9 or newer:
 
 ```bash
 git clone https://github.com/Blacksujit/DataViz-AI.git
 cd DataViz-AI
-npm install
+npm ci
 npm run dev      # http://localhost:3000
 ```
 
+Or with Docker only:
+
 ```bash
-npm test         # unit tests
-npm run bench    # data-reading and story benchmarks
+docker compose up dev            # hot reload at http://localhost:3000
+docker compose run --rm test     # the test suite
+docker compose up prod           # the production build at http://localhost:8080
+```
+
+Or open it in GitHub Codespaces, which sets itself up. More, with fixes for common problems:
+[CONTRIBUTING.md](CONTRIBUTING.md#set-up).
+
+With Node (the Docker equivalents are `docker compose run --rm test`, `docker compose run --rm bench` and
+`docker compose up prod`):
+
+```bash
+npm test         # unit tests and both benchmarks
+npm run bench    # data-reading, story and look benchmarks, with full tables
 npm run build    # static site in out/
-docker build -t dataviz-ai . && docker run -p 8080:8080 dataviz-ai
 ```
 
 **What the file needs:** a date column and an amount column. The full year story needs one calendar year with a month

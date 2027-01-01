@@ -13,18 +13,64 @@ all welcome.
 
 ## Set up
 
-Node 20.9 or newer.
+Pick one of three ways. Each gives you the studio at `http://localhost:3000` with hot reload.
+
+### 1. Node on your machine (fastest)
+
+Node 20.9 or newer; the repository pins 22 in `.nvmrc` (`nvm use` picks it up).
 
 ```bash
 git clone https://github.com/Blacksujit/DataViz-AI.git
 cd DataViz-AI
-npm install
-npm run dev      # http://localhost:3000
-npm test         # must pass before a pull request
-npm run build    # must pass before a pull request
+npm ci            # installs exactly what package-lock.json lists
+npm run dev       # http://localhost:3000
 ```
 
-Open `http://localhost:3000/studio?sample=cafe` to load a sample shop straight into the studio.
+### 2. Docker (nothing to install but Docker)
+
+```bash
+git clone https://github.com/Blacksujit/DataViz-AI.git
+cd DataViz-AI
+docker compose up dev              # the studio with hot reload, http://localhost:3000
+docker compose run --rm test       # the full test suite, as CI runs it
+docker compose run --rm bench      # every benchmark
+docker compose up prod             # the production build, http://localhost:8080
+```
+
+### 3. GitHub Codespaces or a VS Code dev container
+
+Open the repository in a Codespace (Code, then Codespaces) or "Reopen in Container" in VS Code. `npm ci` runs on
+its own; then run `npm run dev` and open the forwarded port 3000.
+
+### Check your setup
+
+Open `http://localhost:3000/studio?sample=cafe`. You should see "What we found" with the café's best month within a
+few seconds. Then, with Node or in a Codespace:
+
+```bash
+npm test          # unit tests, the 30-shop variety benchmark and the look benchmark (about a minute)
+npm run build     # the production build
+npm run bench:look   # only the look benchmark, with a table per check
+```
+
+With Docker only, the same checks:
+
+```bash
+docker compose run --rm test     # npm test
+docker compose up prod           # npm run build, served at http://localhost:8080
+docker compose run --rm bench    # every benchmark, the look benchmark included
+```
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| `npm ci` fails on an older Node | `node -v` must say 20.9 or newer; `nvm use` |
+| Port 3000 is in use | `npm run dev -- -p 3001` |
+| Edits don't reload in Docker on macOS or Windows | the dev service polls for changes; if it still misses one, restart `docker compose up dev` |
+| Docker says a package is missing after a pull | each service runs `npm ci` on start; if it persists, `docker compose down -v` removes the old `node_modules` volume |
+| The voice takes a long time on the first export | the voice model (about 92 MB on phones, up to 330 MB on computers) downloads once; turn the voice off in the studio to test without it |
+| A test fails that you did not touch | pull the latest `master`; if it still fails, say so in your pull request |
 
 ## The one rule
 
@@ -46,11 +92,15 @@ scene in the tests and benchmarks. A change that weakens either will not be merg
 
 ## Making a change
 
-1. For anything larger than a fix, open an issue or comment on one first.
-2. For a new feature, add a short spec in `docs/specs/`: the problem, the behaviour and how to check it.
-3. Keep the pull request focused. Run `npm test` and `npm run build`.
-4. For anything visible, attach screenshots at desktop and phone width, and follow `DESIGN.md`: use its tokens and
+1. Comment on the issue you want, so two people don't build the same thing. A maintainer assigns it to you.
+2. Branch from `master`: `git checkout -b <issue-number>-<short-name>`.
+3. For a new feature, add a short spec in `docs/specs/` from `000-template.md`: the problem, the behaviour and how to
+   check it. A fix or a good first issue needs no spec.
+4. Keep the pull request focused on one issue. Run `npm test` and `npm run build`.
+5. For anything visible, attach screenshots at desktop and phone width, and follow `DESIGN.md`: use its tokens and
    its purpose-named motion tokens, and keep the reduced-motion fallback.
+6. Open the pull request into `master` and fill in the template. Automated reviewers comment within minutes; fix each
+   comment or reply with why not. A maintainer reviews and merges once CI is green and nothing is open.
 
 ### Working with a coding agent
 

@@ -1,0 +1,9 @@
+# Development image: the same Node version as CI, with the dependencies installed. docker-compose.yml mounts the
+# source over /app so edits reload at once; node_modules stays inside the container.
+FROM node:22-alpine
+WORKDIR /app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json package-lock.json ./
+RUN npm ci
+EXPOSE 3000
+CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
