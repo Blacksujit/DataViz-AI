@@ -1,5 +1,5 @@
 // Golden frames (issue 52): the last frame of every scene of the toy shop's video, in every style at 9:16, and in its
-// own style at 1:1 and 16:9, drawn in real Chromium at half size and compared with the PNGs in tests/golden/. The
+// own style at 1:1 and 16:9, drawn in real Chromium at half size and compared with the frames in tests/golden/. The
 // layout checks measure positions and sizes; this catches what they can't see: a font, colour or clipping change.
 // Update the baselines on purpose with UPDATE_GOLDEN=1 (the "golden update" workflow does it on Linux CI, because
 // text renders differently on other systems).
@@ -13,6 +13,9 @@ const GOLDEN = path.join(ROOT, "tests/golden");
 const UPDATE = process.env.UPDATE_GOLDEN === "1";
 // a pixel counts as changed when a channel moves by more than 16 of 255; a frame fails past 0.05% changed pixels
 const CHANNEL = 16, SHARE = 0.0005;
+// frames are kept as lossy WebP to keep the repository small (45 PNGs were 12 MB). Both sides of every comparison go
+// through the same encoder, so an unchanged frame still compares as identical
+const QUALITY = 0.85;
 const ORIGIN = "http://golden.test";
 const TYPES = { ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".html": "text/html" };
 
@@ -31,14 +34,14 @@ const PAGE = `<!doctype html><meta charset="utf-8">
     const cases = [];
     for (const style of Object.keys(SEASON_STYLES)) cases.push([style, "9:16", 360, 640]);
     cases.push([shop.style, "1:1", 540, 540], [shop.style, "16:9", 640, 360]);
-    const out = [];
+    const out = [], QUALITY = ${QUALITY};
     for (const [style, shape, w, h] of cases) for (const scene of scenes) {
       const c = document.createElement("canvas");
       c.width = w; c.height = h;
       const ctx = c.getContext("2d");
       ctx.translate(shift, 0);
       drawAd(ctx, story, [scene], "aurora", { style, transitions: false, color: shop.color, captions: true }, scene.seconds - 0.01);
-      out.push({ name: \`toys-\${style}-\${shape.replace(":", "x")}-\${scene.type}\`, png: c.toDataURL("image/png") });
+      out.push({ name: \`toys-\${style}-\${shape.replace(":", "x")}-\${scene.type}\`, png: c.toDataURL("image/webp", QUALITY) });
     }
     return out;
   };
@@ -71,7 +74,7 @@ async function open(page) {
 }
 
 const png = (dataUrl) => Buffer.from(dataUrl.split(",")[1], "base64");
-const dataUrl = (buf) => `data:image/png;base64,${buf.toString("base64")}`;
+const dataUrl = (buf) => `data:image/webp;base64,${buf.toString("base64")}`;
 
 test.describe("golden frames", () => {
   test.skip(({ browserName }) => browserName !== "chromium", "baselines are drawn in Chromium");
@@ -92,18 +95,18 @@ test.describe("golden frames", () => {
     const frames = await page.evaluate(() => golden());
     expect(frames.length).toBeGreaterThan(20);
     mkdirSync(GOLDEN, { recursive: true });
-    const any = frames.some((f) => existsSync(path.join(GOLDEN, `${f.name}.png`)));
+    const any = frames.some((f) => existsSync(path.join(GOLDEN, `${f.name}.webp`)));
     test.skip(!UPDATE && !any, "no baselines yet: run the golden update workflow on this branch");
     const failed = [];
     for (const f of frames) {
-      const file = path.join(GOLDEN, `${f.name}.png`);
+      const file = path.join(GOLDEN, `${f.name}.webp`);
       if (UPDATE) { writeFileSync(file, png(f.png)); continue; }
       if (!existsSync(file)) { failed.push(`${f.name}: no baseline (run the golden update workflow)`); continue; }
       const { changed } = await page.evaluate(([x, y]) => compare(x, y), [dataUrl(readFileSync(file)), f.png]);
       if (changed > SHARE) {
         failed.push(`${f.name}: ${(changed * 100).toFixed(2)}% of pixels changed`);
-        await info.attach(`${f.name}.now.png`, { body: png(f.png), contentType: "image/png" });
-        await info.attach(`${f.name}.baseline.png`, { body: readFileSync(file), contentType: "image/png" });
+        await info.attach(`${f.name}.now.webp`, { body: png(f.png), contentType: "image/webp" });
+        await info.attach(`${f.name}.baseline.webp`, { body: readFileSync(file), contentType: "image/webp" });
       }
     }
     expect(failed, "frames that differ from tests/golden/").toEqual([]);
