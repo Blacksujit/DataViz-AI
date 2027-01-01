@@ -29,6 +29,8 @@ test("the landing page and pricing load", async ({ page }) => {
   await expect(page.getByText("Your sales file").first()).toBeVisible();
   await page.goto("/pricing");
   await expect(page.getByText("Brand setup").first()).toBeVisible();
+  await page.goto("/changelog");
+  await expect(page.getByRole("heading", { name: "31 December 2026" })).toBeVisible();
 });
 
 test("a sample shop reaches the findings and the script", async ({ page }) => {
@@ -127,4 +129,35 @@ test.describe("Google Sheet links", () => {
     await open(page);
     await expect(page.getByRole("alert").filter({ hasText: "Anyone with the link" })).toBeVisible();
   });
+});
+
+test("the three-step guide shows on a first visit and stays hidden once dismissed", async ({ page }) => {
+  await page.goto("/studio");
+  const guide = page.getByRole("region", { name: "Your first video in three steps" });
+  await expect(guide).toBeVisible();
+  await expect(guide.getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("button", { name: "Hide the three-step guide" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(guide).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Add your sales file" })).toBeVisible();
+  await expect(guide).toBeHidden();
+});
+
+test("the examples gallery offers each video's file and opens it in the studio", async ({ page }) => {
+  await page.goto("/examples");
+  const cards = page.getByRole("article");
+  await expect(cards).toHaveCount(7);
+  await expect(page.getByRole("link", { name: /The file \(\d+ rows\)/ }).first()).toHaveAttribute("download", /-sales\.csv$/);
+  await page.getByRole("article").filter({ hasText: "Circuit Point" }).getByRole("link", { name: "Make this video" }).click();
+  await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible({ timeout: 15_000 });
+});
+
+test("each kind-of-business page is in the sitemap and opens its sample in the studio", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const slug of ["sweet-shops", "grocery", "clothing-shops", "agencies"]) expect(sitemap).toContain(`/for/${slug}`);
+  await page.goto("/for/agencies");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("agencies");
+  await page.getByRole("link", { name: "Try it with this sample" }).click();
+  await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible({ timeout: 15_000 });
 });

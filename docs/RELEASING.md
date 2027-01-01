@@ -52,7 +52,8 @@ tests against it. Before a release, a maintainer:
 
 ## 3. Release to production
 
-1. Open a pull request from `master` into `v2` titled `Release YYYY-MM-DD`, listing the pull requests it carries, with
+1. Add what the release changes for users to `CHANGELOG.md` on `master` first, in plain words, under the day's date
+   (newest day first; a day with several releases shares one list). It becomes the public page at `/changelog`. Then open a pull request from `master` into `v2` titled `Release YYYY-MM-DD`, listing the pull requests it carries, with
    the line `Staged: <commit>` naming the commit checked on staging. If `master` moved since, check staging again.
    The `release-gate` check (`.github/workflows/release-gate.yml`) refuses the pull request when that line does not
    match its head, when it comes from a fork, when `v2` holds a hotfix that `master` lacks, or when it comes from any
@@ -76,7 +77,8 @@ For a production bug that cannot wait for the next release:
 
 1. Branch `hotfix/<name>` from the current `v2` and open the pull request into `v2`. The gate refuses a hotfix that is
    not based on `v2`, or that carries a change from `master` that production doesn't have yet, whether as the same
-   commit or as a cherry-pick (`git cherry`). Write the fix on the hotfix branch itself.
+   commit or as a cherry-pick (`git cherry`). Write the fix on the hotfix branch itself, with its line in
+   `CHANGELOG.md`; the merge back into `master` in step 4 carries the line over.
 2. Merge it once CI is green and its review shows no open findings, exactly as in section 1.
 3. Deploy, smoke check and tag, as in release steps 3 to 5.
 4. Merge `v2` back into `master` the same day. Until then the gate blocks the next release, so staging cannot fall

@@ -1,6 +1,7 @@
 "use client";
 // Site header, footer and the visitor's region, shared by the landing and pricing pages.
 import { useEffect, useState } from "react";
+import { KINDS } from "./kinds.js";
 
 export const CONTACT_EMAIL = "nirmalsujit981@gmail.com";
 export const REPO = "https://github.com/Blacksujit/DataViz-AI";
@@ -30,7 +31,7 @@ export function Nav({ current }) {
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
         <div className="flex-1"><Logo /></div>
-        <nav className="hidden items-center sm:flex">{link("/#how", "How it works")}{link("/#examples", "Examples")}{link("/pricing", "Pricing")}</nav>
+        <nav className="hidden items-center sm:flex">{link("/#how", "How it works")}{link("/examples", "Examples")}{link("/pricing", "Pricing")}</nav>
         <a href="/studio" className="press rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background hover:bg-black">Make my video</a>
       </div>
     </header>
@@ -45,7 +46,10 @@ export function Footer() {
         <span>Open source, MIT-based licence</span>
         <a href={REPO} className="hover:text-foreground">GitHub</a>
         <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">{CONTACT_EMAIL}</a>
+        <a href="/examples" className="hover:text-foreground">Examples</a>
         <a href="/pricing" className="hover:text-foreground">Pricing</a>
+        <a href="/changelog" className="hover:text-foreground">Changelog</a>
+        {KINDS.map((k) => <a key={k.slug} href={`/for/${k.slug}`} className="hover:text-foreground">For {k.name.toLowerCase()}</a>)}
       </div>
     </footer>
   );
