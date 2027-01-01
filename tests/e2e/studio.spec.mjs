@@ -101,3 +101,30 @@ test("export records a 9:16 video and downloads it", async ({ page, browserName 
   expect(shared.files[0][2]).toBeGreaterThan(100_000);
   expect(shared.text).toContain("November");
 });
+
+// WebKit's request mocking can't see a request once the studio's service worker controls the page, so these tests
+// run without it. The sheet id is made up, so a request that slips past the mock fails instead of reading a real sheet.
+test.describe("Google Sheet links", () => {
+  test.use({ serviceWorkers: "block" });
+  const link = "https://docs.google.com/spreadsheets/d/1TESTtestTESTtestTESTtestTESTtestTESTtest00/edit#gid=0";
+  // Google sends its CSV export with an Access-Control-Allow-Origin header; WebKit refuses a cross-origin reply without one
+  const google = (page, contentType, body) => page.route("https://docs.google.com/spreadsheets/**", (route) => route.fulfill({ status: 200, contentType, headers: { "access-control-allow-origin": "*" }, body }));
+  const open = async (page) => {
+    await page.goto("/studio");
+    await page.getByRole("textbox", { name: "Google Sheet link" }).fill(link);
+    await page.getByRole("button", { name: "Use this sheet" }).click();
+  };
+
+  test("a Google Sheet link is read straight from Google", async ({ page }) => {
+    const { SHOPS } = await import("../../src/components/site/shops.js");
+    await google(page, "text/csv", SHOPS.find((x) => x.id === "sweets").csv);
+    await open(page);
+    await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("a private Google Sheet says how to share it", async ({ page }) => {
+    await google(page, "text/html", "<!doctype html><title>Sign in</title>");
+    await open(page);
+    await expect(page.getByRole("alert").filter({ hasText: "Anyone with the link" })).toBeVisible();
+  });
+});
