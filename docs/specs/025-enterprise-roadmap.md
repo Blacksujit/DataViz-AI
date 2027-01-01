@@ -52,7 +52,10 @@ Uploads are checked on Instagram Reels, WhatsApp Status and YouTube Shorts.
 
 Spec 008 proposed an image model that redraws the chart and a gate that checks its bars. Spec 024's research changed
 that: no image model draws a mark, a label or a figure. M5 delivers only the part of 008 that fits: text-free backdrop
-plates behind code-drawn charts, with a check that rejects any plate with readable text. Spec 008's status says so.
+plates behind code-drawn charts. A text check (OCR) rejects plates with readable text; OCR can miss stylised or
+partial letters, so it lowers the risk rather than removing it. Two more layers carry the rule: a plate never holds a
+figure the viewer could read as data, because every figure is drawn by code on top of it, and the acceptance gate adds
+a person checking a sample of 100 plates by eye. Spec 008's status says so.
 
 ## Architecture for M2 and M3
 
