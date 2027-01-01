@@ -18,3 +18,7 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly, day: monday }
+    # base images are pinned by digest; Dependabot moves the digest, and Node stays on 22 to match .nvmrc and CI
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]

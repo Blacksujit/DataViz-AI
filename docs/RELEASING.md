@@ -86,6 +86,11 @@ GitHub branch protection is what makes this binding. On both `master` and `v2`:
 - require review from code owners (`.github/CODEOWNERS`);
 - on `v2`, also require the `release-gate` check.
 
+The release gate runs on `pull_request_target`, so the copy that runs is always the reviewed one on the default branch,
+never the pull request's own. GitHub blocks that trigger on public repositories by default, so until the owner allows
+it (Settings > Actions > General, the `pull_request_target` policy), the gate ends in "Startup failure" and the checks in
+section 3 are done by hand.
+
 Also turn on, under Settings > Code security: private vulnerability reporting, secret scanning with push protection,
 and Dependabot alerts and security updates.
 
