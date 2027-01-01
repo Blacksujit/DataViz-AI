@@ -15,7 +15,7 @@ export function recorder() {
   const stack = [], STATE = ["font", "fillStyle", "strokeStyle", "textAlign", "globalAlpha", "lineWidth"];
   const mark = (kind, geometry, ctx) => {
     const paint = kind === "stroke" ? ctx.strokeStyle : ctx.fillStyle;
-    marks.push({ kind, g: geometry.map((n) => Math.round(n)), a: Math.round(ctx.globalAlpha * 20), c: typeof paint === "string" ? paint : "gradient" });
+    marks.push({ kind, g: geometry.map((n) => Math.round(n)), alpha: ctx.globalAlpha, a: Math.round(ctx.globalAlpha * 20), w: kind === "stroke" ? Math.round(ctx.lineWidth * 10) : 0, c: typeof paint === "string" ? paint : "gradient" });
   };
   const ctx = {
     font: "800 10px x", fillStyle: INK, strokeStyle: INK, textAlign: "left", globalAlpha: 1, lineWidth: 1,
@@ -43,7 +43,8 @@ export function recorder() {
     scale(k) { m = { ...m, k: m.k * k }; },
     createLinearGradient: () => ({ addColorStop() {} }),
     createRadialGradient: () => ({ addColorStop() {} }),
-    strokeRect() {}, setLineDash() {}, clip() {}, closePath() {},
+    strokeRect(x, y, w, h) { mark("stroke", [px(x), py(y), px(x + w), py(y + h)], this); },
+    setLineDash() {}, clip() {}, closePath() {},
     save() { stack.push([STATE.map((k) => this[k]), m]); },
     restore() { const top = stack.pop(); if (top) { top[0].forEach((v, i) => { this[STATE[i]] = v; }); m = top[1]; } },
   };
@@ -129,12 +130,36 @@ export function checkScene(draw, { w, h, seconds, facts, series, scene }) {
 
 export const score = (failures, rules = 9) => 1 - new Set(failures.map((f) => f.rule)).size / rules;
 
-// Every figure the video will say or show, checked against the data: each recorded line (the chosen facts, in the
-// chosen language, with any edits) and the button text, which can carry a claim like "Save 20%". The shop's name is
-// taken out first: a name such as "Studio 54" is not a figure about the data. Returns the lines or figures that fail.
-export function figureProblems(story, scenes, { cta = "", name = "" } = {}) {
+// Numbers written as words. Generated lines use a few ("two big seasons"); a word that the generated line for the
+// same scene does not have is a figure the engine did not write.
+const NUMBER_WORDS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|billions?|lakhs?|crores?|percent|dozens?|half|double|twice|triple)\b/gi;
+const words = (line) => (String(line).match(NUMBER_WORDS) ?? []).map((w) => w.toLowerCase());
+// a figure with its unit, so "100%" is not matched by "of every 100"
+const tokens = (line) => (String(line).match(/\d+(?:[.,]\d+)*\s?[%×x]?/g) ?? []).map((t) => t.replace(/[,\s]/g, "").replace(/x$/, "×"));
+
+// Every figure the video will say or show, checked against the data. Returns the lines or figures that fail.
+// - Each recorded line (the chosen facts, in the chosen language, with any edits): its figures must be in the data,
+//   and it may not add a number in words that the generated line for that scene does not have.
+// - The closing scene of a shorter story speaks the shop's name after the button text; that name is not a claim, so
+//   the scene is judged by its button text alone.
+// - The button text, which the user writes and which can carry an offer like "Save 20%": every figure in it, with its
+//   unit, must appear in one of the video's own lines, and it may hold no number in words.
+export function figureProblems(story, scenes, { cta = "", generated = [] } = {}) {
   if (!story) return [];
-  const strip = (line) => (name.trim() ? String(line).split(name.trim()).join(" ") : String(line));
-  const said = [...scenes.flatMap((scene) => [scene.voice, scene.text]), cta].filter(Boolean).map(strip);
-  return story.season ? said.flatMap((line) => unknownFigures(line, story.season)) : said.filter((line) => !numbersAreGrounded(line, story));
+  const grounded = story.season ? (line) => unknownFigures(line, story.season) : (line) => (numbersAreGrounded(line, story) ? [] : [line]);
+  const byType = new Map(generated.map((g) => [g.type, `${g.voice ?? ""} ${g.text ?? ""}`]));
+  const problems = [];
+  for (const scene of scenes) {
+    const lines = scene.type === "cta" && !story.season ? [scene.text] : [scene.voice, scene.text];
+    for (const line of lines.filter(Boolean)) {
+      problems.push(...grounded(line));
+      const allowed = new Set(words(byType.get(scene.type) ?? ""));
+      problems.push(...words(line).filter((w) => !allowed.has(w)));
+    }
+  }
+  if (cta.trim()) {
+    const said = new Set(scenes.filter((s) => s.type !== "cta").flatMap((s) => tokens(`${s.voice ?? ""} ${s.text ?? ""}`)));
+    problems.push(...tokens(cta).filter((t) => !said.has(t)), ...words(cta));
+  }
+  return [...new Set(problems)];
 }
