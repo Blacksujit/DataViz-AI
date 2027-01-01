@@ -63,6 +63,20 @@ row is code written with an AI assistant (Claude) and revised many times against
 had one attempt each. Claude was not compared on the same one-attempt terms. Method and scores:
 [spec 014](specs/014-benchmark.md). Next work on motion: [spec 016](specs/016-motion-design.md).
 
+### Speed budget
+
+Shop owners open the studio on mid-range phones over mobile data, so CI holds two numbers against
+[`bench/speed.json`](../bench/speed.json) on every pull request and every night (issue 54):
+
+| Number | Now | Fails when |
+|---|---|---|
+| Studio first load: its HTML and the 10 scripts and styles it names, gzipped | 164.5 KB | it grows more than 10% |
+| Sample file to first preview frame, median of 5 fresh loads in Chromium on CI | set from CI | it grows more than 50% (warned past 10%) |
+
+The size comes from the build, so it never varies for the same code. The time runs on shared CI machines, which differ
+by a fifth or more between runs; a tighter gate would fail changes that did nothing. Lower a number when a change makes
+the studio faster. Raising one is the owner's decision, with the reason in the pull request.
+
 ## Research stages
 
 | | Stage | Gate to pass | State |
