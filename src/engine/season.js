@@ -321,13 +321,14 @@ function risingStar(category, total) {
 // How many a day, on average, of the top seller (or of everything): from a quantity column, over the twelve months.
 function dailyRate(body, { dateCol, dayFirst, quantityCol, k, inside, category }) {
   if (quantityCol < 0) return null;
-  const col = category && category.col;
+  // no category column: count everything (a null here once read as "has a column" and crashed on category.top)
+  const col = category ? category.col : undefined;
   let all = 0, top = 0;
   for (const r of body) {
     const when = monthOf(r[dateCol], dayFirst), q = number(r[quantityCol]);
     if (!when || q === null || q < 0 || !inside(when[0] * 12 + when[1])) continue;
     all += q;
-    if (col !== undefined && r[col] === category.top) top += q;
+    if (col != null && r[col] === category.top) top += q;
   }
   const length = Math.round((Date.UTC(Math.floor((k + 12) / 12), (k + 12) % 12, 1) - Date.UTC(Math.floor(k / 12), k % 12, 1)) / 864e5);
   const perDay = (n) => Math.round(n / length);

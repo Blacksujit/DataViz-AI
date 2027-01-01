@@ -16,6 +16,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # every benchmark must pass on every pull request: file reading, stress, story variety and look (spec 028)
+      - run: npm run bench
       - run: npm run build
   e2e:
     # the studio in real Chromium and WebKit: sample file, findings, script, figure check, recorded video (issue 51)
