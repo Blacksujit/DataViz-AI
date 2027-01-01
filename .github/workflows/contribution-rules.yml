@@ -1,0 +1,39 @@
+name: contribution rules
+# CONTRIBUTING rules 1 and 2, checked on every pull request so contributors see what's missing before review:
+# the author has starred the repository, the pull request comes from a fork, and it links an issue.
+# Read-only: it reads public data with the default token and posts nothing.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions:
+  contents: read
+jobs:
+  rules:
+    # maintainers (who branch in this repository), bots and release pull requests (master into v2) are exempt
+    if: >-
+      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) &&
+      github.event.pull_request.user.type != 'Bot' && github.event.pull_request.base.ref != 'v2'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Star, fork and linked issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -uo pipefail
+          missing=()
+          # the repository's stargazers, every page; a failed read counts as not starred, never as a pass
+          stars=$(gh api --paginate "repos/$REPO/stargazers?per_page=100" --jq '.[].login') || stars=""
+          if ! printf '%s\n' "$stars" | grep -qxF "$AUTHOR"; then missing+=("Star the repository: the Star button at the top of https://github.com/$REPO"); fi
+          if [ "$HEAD_REPO" = "$REPO" ]; then missing+=("Open the pull request from a branch in your fork, not from a branch in this repository"); fi
+          if ! printf '%s' "${BODY:-}" | grep -qiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]+#[0-9]+'; then missing+=("Link the issue in the description, for example: Closes #42"); fi
+          { echo "### Contribution rules"; echo
+            if [ ${#missing[@]} -eq 0 ]; then echo "All set: starred, from a fork, and linked to an issue. Thank you!"
+            else echo "Before this pull request can be merged ([CONTRIBUTING](https://github.com/$REPO/blob/master/CONTRIBUTING.md)):"; echo
+              for m in "${missing[@]}"; do echo "- $m"; done
+              echo; echo "This check runs again when you edit the description or push. After starring, push or edit the description to re-run it."; fi; } >> "$GITHUB_STEP_SUMMARY"
+          for m in "${missing[@]}"; do echo "::error::$m"; done
+          [ ${#missing[@]} -eq 0 ]
