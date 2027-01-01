@@ -7,7 +7,7 @@
     "build": "next build && node scripts/sw.mjs",
     "preview": "node scripts/serve-out.mjs 4173",
     "test": "node --test tests/*.test.js",
-    "bench": "node bench/reading.mjs && node bench/reading.mjs heldout && node bench/stress.mjs && node bench/run.mjs && node bench/quality.mjs",
+    "bench": "node scripts/bench.mjs",
     "bench:look": "node bench/quality.mjs",
     "docker:dev": "docker compose up dev",
     "docker:test": "docker compose run --rm test",

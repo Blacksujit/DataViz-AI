@@ -28,4 +28,11 @@ for (const { facts, business } of briefs) {
     }
   }
 }
-console.log(JSON.stringify({ file, scenes, passRate: +(passed / scenes).toFixed(3), meanScore: +(total / scenes).toFixed(3), rules }, null, 2));
+const passRate = +(passed / scenes).toFixed(3), meanScore = +(total / scenes).toFixed(3);
+console.log(JSON.stringify({ file, scenes, passRate, meanScore, rules }, null, 2));
+// fail when the 30-shop run of the engine itself falls below its floor in bench/baseline.json (spec 028)
+const floor = JSON.parse(readFileSync(new URL("baseline.json", import.meta.url), "utf8")).variety;
+if (!process.argv[2] && (passRate < floor.passRate || meanScore < floor.meanScore)) {
+  console.log(`FAIL: below the floor (passRate ${floor.passRate}, meanScore ${floor.meanScore}) in bench/baseline.json`);
+  process.exitCode = 1;
+}
