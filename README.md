@@ -17,8 +17,9 @@
 
 ## The problem
 
-Sales numbers reach people as dashboards, but customers, sales teams and clients respond to short narrated video, and
-making one takes an editor a day. DataViz AI makes it a minute, with every figure taken from the file. Our vision is
+Sales numbers reach people as dashboards. We think customers, sales teams and clients would act on a short narrated
+video instead, and making one takes an editor a day; we're testing that with buyers now. DataViz AI makes one in about
+a minute once the in-browser voice has downloaded, with every figure checked against the file. Our vision is
 video editing for sales teams; the reasoning, the market and the architecture at scale are in
 [spec 026](docs/specs/026-problem-and-scale.md).
 

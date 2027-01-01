@@ -6,11 +6,12 @@ why and how it holds up at volume.
 
 ## The problem, in one paragraph
 
-Sales numbers reach people as dashboards and spreadsheets, but the people who act on them (a shop's customers on
-Instagram, a sales team in its WhatsApp group, a client reading an agency's monthly report) respond to short,
-narrated video. Turning a sales file into that video takes an editor a day or two and $50 to $400 each time
-([spec 011](011-who-pays.md)), so it is done rarely or not at all. DataViz AI makes it a minute: a sales file in, a
-narrated video out, with the story found for you and every figure exact.
+Sales numbers reach people as dashboards and spreadsheets. Our hypothesis, still to be tested with buyers (see the
+acceptance checks), is that the people who act on them (a shop's customers on Instagram, a sales team in its WhatsApp
+group, a client reading an agency's monthly report) respond better to short, narrated video. Turning a sales file into that video takes an editor a day or two and $50 to $400 each time
+([spec 011](011-who-pays.md)), so it is done rarely or not at all. DataViz AI makes it about a minute (once the in-browser voice has
+downloaded; the first video on a slow connection takes longer): a sales file in, a narrated video out, with the story
+found for you and every figure checked against the file.
 
 **Vision: video editing for sales teams.** What an editor does for one video in a day, a sales team does for every
 store, product and month in minutes, with no wrong number.
@@ -39,12 +40,16 @@ figure is guaranteed to come from the file. That combination is the product.
 ## Why it is hard to copy
 
 1. **The guarantee.** Code computes every figure; the studio refuses to export a line, a button or a number in words
-   that the file does not support (`figureProblems`, `checks.js`). A generator cannot promise that.
+   that the file does not support (`figureProblems`, `checks.js`). Its limits are written down: the word "one" and
+   words that are part of a name in the file are allowed, since telling them from a claim needs language
+   understanding. A generator cannot promise even this much.
 2. **The story engine.** Fourteen kinds of fact (peak, festival week, rising star, biggest order and more), chosen
    and ordered per file, benchmarked on 30 shops with no two alike (spec 023).
-3. **Measured quality.** Every scene is checked for safe zones, reading time, size, crowding and motion before it
-   ships (spec 024).
-4. **Local first and open.** The file never leaves the device; anyone can inspect, run or host it.
+3. **Measured quality.** Every scene the engine can make is checked for safe zones, reading time, size, crowding and
+   motion across 7,626 benchmark scenes before a change ships (spec 024). The studio does not yet run these checks on a
+   user's own edited scenes at export; that is issue #110.
+4. **Local first and open.** In the studio the file never leaves the device; anyone can inspect, run or host the code.
+   The render service below is opt-in, for teams that choose to send rows to it.
 
 ## Architecture at scale
 
@@ -57,25 +62,36 @@ flowchart TB
     IN[API and CLI] --> Q[(Job queue)]
     Q --> W1[Worker] & W2[Worker] & Wn[Worker ...]
     W1 & W2 & Wn --> OS[(Object storage)] --> CDN[Download links, webhooks]
-    C[(Cache by input hash)] -.-> W1
+    C[(Cache by job hash: rows, brand kit, options, engine version)] -.-> W1
   end
   subgraph WS["Workspace service (M2)"]
-    AU[Sign-in, SSO] --- DB[(Postgres: workspaces, brand kits, drafts, audit log)]
+    WAPI[Workspace API: sign-in, SSO, per-workspace access] --> DB[(Postgres with row-level security: workspaces, brand kits, drafts, audit log, job states)]
   end
-  IN --> DB
-  Client -. brand kits and drafts .-> DB
+  IN --> WAPI
+  Client -. brand kits and drafts, signed in .-> WAPI
 ```
 
 1. **The browser stays the default.** Rendering on the user's own device costs us nothing per video and keeps the
-   file private; self-serve volume grows with users' devices, not our servers.
-2. **Workers are stateless and run the same engine.** A job is (rows, brand kit, options, engine version). Workers pull
-   jobs from a queue, render, write the file to object storage and fire a webhook. More jobs, more workers: they scale
-   on queue depth.
-3. **Rendering is deterministic, so it caches.** The same input and engine version give the same frames, so a job's
-   result is stored under a hash of its input and a repeat request is a lookup.
-4. **Raw files are not stored by default.** A job keeps the rows only until it finishes, unless the workspace turns
-   storage on; the audit log records what was exported, never the data.
-5. **One engine, many surfaces.** Studio, CLI, API, batch and schedules all call `src/engine`; a fix lands everywhere.
+   file private; self-serve volume grows with users' devices, not our servers. A team that uses the API or batch
+   sends its rows to the service by choice, and the plan says so.
+2. **Every request goes through the workspace API.** Neither the browser nor the API touches the database directly;
+   the workspace API signs the caller in and checks the workspace, and Postgres row-level security enforces the same
+   boundary a second time, so one workspace can never read another's brand kits, drafts or jobs.
+3. **Workers are stateless and pinned to an engine version.** A job is (rows, brand kit, options, engine version).
+   Each engine version has its own queue and its own workers, and a deploy keeps the old version's workers until its
+   queue is empty, so a job always renders with the version it recorded and a retry gives the same frames. Workers
+   scale on queue depth.
+4. **Rendering is deterministic, so it caches.** A result is stored under a hash of the whole job (rows, brand kit,
+   options and engine version), so a repeat request is a lookup and a new engine version never returns old output.
+5. **Completion happens once.** Each job's state lives in Postgres (queued, rendering, done, failed, cancelled). A
+   worker records "done" with the output's location in one transaction, and a webhook outbox delivers it with retries
+   and the job id, so a redelivered job is ignored and a receiver can drop duplicates. A reconciler finds outputs
+   without a recorded completion and finishes them.
+6. **Raw rows are deleted when a job stops, however it stops.** The queue carries only the job id; the rows sit
+   encrypted in object storage with a 24-hour expiry, and are deleted when the job reaches done, failed, cancelled or
+   the dead-letter queue, unless the workspace turns storage on. The audit log records what was exported, never the
+   data.
+7. **One engine, many surfaces.** Studio, CLI, API, batch and schedules all call `src/engine`; a fix lands everywhere.
 
 ### To measure before building M3
 
@@ -102,7 +118,9 @@ flowchart TB
 
 ## Acceptance checks for this spec
 
-- Five conversations with shop owners, agencies or sales leads (the test in spec 011): would they post or send this,
-  what do they pay now, what would they pay. Recorded here.
+- The test in spec 011, unchanged: show the reference ad to five agencies or shop owners and ask would you post this,
+  what would you change, what do you pay for such a video now, and what would you pay us. Then the same questions
+  with three sales leads, for the sales-team buyer this spec adds. Both recorded here; until then the problem
+  statement above is a hypothesis.
 - The three measurements above, recorded here, before the render service is built.
 - Every enterprise issue (#51 to #83) traces to a row in the tables above.
