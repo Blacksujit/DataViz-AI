@@ -35,5 +35,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [030 Seven days to launch](030-seven-day-launch.md) | Plan: what ships each day from 1 to 7 January 2027 |
 | [031 Opt-in data sharing](031-opt-in-data-sharing.md) | Approved; not built: sharing a story or file for training, off by default |
 | [032 A vision-model judge for the look](032-look-judge.md) | Plan: replaces the person who looks at each preview; figures stay with code |
+| [033 Lean repository automation](033-repo-automation.md) | Plan: claim timeout, workflow linting, area labels; settings listed for the owner |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
