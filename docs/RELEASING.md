@@ -53,7 +53,8 @@ After each merge, Vercel builds `master`. Before a release, a maintainer:
    branch other than `master` or `hotfix/`. It runs from `v2`'s own copy of the workflow, so a pull request cannot
    change its own gate, and it only fetches the branches and compares them with git; no code from the pull request
    runs. Any failed step fails the gate.
-2. Merge once CI is green and the release's own review shows no open findings.
+2. Merge once CI is green and the release's own review shows no open findings. Run `npm run bench:heldout` and record
+   its numbers in the release description: the held-out set is measured here, once, and never gates a change.
 3. Deploy `v2` on Fly (Deploy app, check the commit shown, Start Deploy).
 4. Run `node scripts/smoke.mjs https://dataviz.sujit.top` and open the studio once.
 5. Tag the release (`git tag vYYYY.MM.DD` on the `v2` commit) and publish release notes.
@@ -81,7 +82,7 @@ GitHub branch protection is what makes this binding. On both `master` and `v2`:
 
 - require a pull request before merging, so nobody pushes straight to either branch;
 - require conversation resolution, so every review comment is resolved before the merge button works;
-- require an up-to-date branch and these checks, and block force pushes: `test`, `docker`, `secrets`, `audit`,
+- require an up-to-date branch and these checks, and block force pushes: `test`, `e2e`, `docker`, `secrets`, `audit`,
   `dependencies`, `analyze (javascript-typescript)` and `analyze (actions)` (see [SECURITY](../SECURITY.md));
 - require review from code owners (`.github/CODEOWNERS`);
 - on `v2`, also require the `release-gate` check.
