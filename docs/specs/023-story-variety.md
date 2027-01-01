@@ -1,7 +1,7 @@
 # 023 Story variety and real-world files
 
-**Status:** shipped (2027-01-01). All three phases are built, including Hindi script and captions and the cuts
-between scenes; a Hindi voice is still open. Acceptance checks below were run; results are under "Results".
+**Status:** built and live (2027-01-01). All three phases are built, including Hindi script and captions and the cuts
+between scenes. Open: a Hindi voice, and the Look check by a second person. Acceptance checks below were run; results are under "Results".
 
 ## Problem
 Every video tells the same story the same way: "one month carried the year", shown as twelve bars, in four scenes.
@@ -107,10 +107,10 @@ Every number in a line comes from the fact's computed values, and `checks.js` ch
 ## Results (2027-01-01)
 | Check | Result |
 |---|---|
-| Edge-case suite | Every file in the Problem table has a test in `tests/variety.test.js`, `tests/variety2.test.js` and `tests/variety3.test.js`; all pass, 0 wrong figures |
+| Edge-case suite | Every file in the Problem table is covered across `tests/variety.test.js`, `tests/variety2.test.js` and `tests/variety3.test.js`; all pass, 0 wrong figures |
 | Variety benchmark | `tests/benchmark.test.js`: 30 files, 30 different sequences of scenes, more than 8 layouts |
-| Truth | Every line in all 30 videos passes `unknownFigures`; every new scene passes `checkScene` in 6 styles and 4 shapes (9:16, 1:1, 16:9, 4:5) |
-| Look | Frames from the sample shops and test files checked in the browser preview by the builder; a review by a second person is still to do |
+| Truth | Every line in all 30 videos passes `unknownFigures`. Every new scene passes `checkScene` in every style at 9:16, 1:1 and 16:9; the phase 3 scenes, the openers and the Festive style also at 4:5 |
+| Look | **Pending.** Frames from the sample shops and test files were checked in the browser preview by the builder; the review by a second person is still to do |
 
 What shipped, by phase:
 1. **PR 14.** 12 monthly rows, April-to-March years, Rs./INR and lakh amounts, readable dates, daily files led by their

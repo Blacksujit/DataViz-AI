@@ -26,6 +26,7 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [019 Trends, saved videos, offline](019-trends-and-saved.md) | Built; real phones untested |
 | [020 Smaller models on the phone](020-on-device.md) | Plan; phone voice download built |
 | [021 Pricing and the free export cap](021-pricing-and-free-cap.md) | Built; prices untested with buyers |
-| [023 Story variety and real-world files](023-story-variety.md) | Shipped; a Hindi voice is open (issue 19) |
+| [023 Story variety and real-world files](023-story-variety.md) | Built and live; a Hindi voice (issue 19) and the second-person look review are open |
+| [024 Look quality and frontier models](024-look-quality.md) | Level Q built and passing; level 2 not run |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
