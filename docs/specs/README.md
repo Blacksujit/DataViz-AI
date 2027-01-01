@@ -29,5 +29,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [023 Story variety and real-world files](023-story-variety.md) | Built and live; a Hindi voice (issue 19) and the second-person look review are open |
 | [024 Look quality and frontier models](024-look-quality.md) | Level Q built and passing; level 2 not run |
 | [025 From MVP to a product businesses run on](025-enterprise-roadmap.md) | Plan; issues 51 to 83 under milestones M1 to M5 |
+| [026 The problem we solve, and how it scales](026-problem-and-scale.md) | Plan; capacity numbers and buyer conversations to come |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.

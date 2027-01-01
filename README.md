@@ -15,6 +15,14 @@
 
 </div>
 
+## The problem
+
+Sales numbers reach people as dashboards. We think customers, sales teams and clients would act on a short narrated
+video instead, and making one takes an editor a day; we're testing that with buyers now. DataViz AI makes one in about
+a minute once the in-browser voice has downloaded, with every figure checked against the file. Our vision is
+video editing for sales teams; the reasoning, the market and the architecture at scale are in
+[spec 026](docs/specs/026-problem-and-scale.md).
+
 ## Who it's for
 
 The owner of a shop, café, sweet shop, boutique or online store who has a year of sales in a spreadsheet and no
