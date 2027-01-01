@@ -23,3 +23,9 @@ test("a shop name with a number in it is not a figure", () => {
     assert.deepEqual(figureProblems(story, scenes, { name: "Studio 54" }), []);
   }
 });
+test("the spoken gap and the on-screen takeaway give the same figure", () => {
+  const story = buildStory("region,sales\nNorth,3.005\nSouth,2");
+  const scenes = planAd(story, {});
+  assert.match(scenes.find((s) => s.type === "insight").voice, /1\.01/);
+  assert.deepEqual(figureProblems(story, scenes), []);
+});

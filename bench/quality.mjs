@@ -126,8 +126,11 @@ export function measureScene(story, scene, style, w, h, captions = true) {
 
   // Q5: for how long the picture changes in the first 60% of the scene. The picture is every mark but text, less the
   // progress bar along the bottom edge; a scene with no marks but text (a headline card) is judged by its text.
-  // full-frame fills are the background, marks under 10% opacity cannot be seen
-  const picture = (r) => r.marks.filter((k) => k.a >= 2 && !(k.kind === "rect" && k.g[1] >= h - 9 && k.g[3] <= 8) && !(k.kind === "rect" && k.g[2] >= w * 0.9 && k.g[3] >= h * 0.9));
+  // Left out: marks under 10% opacity (they cannot be seen), full-frame fills and lines that cross the whole frame
+  // (the background and its drifting grid), and the progress bar.
+  const span = (k) => { const xs = k.g.filter((_, i) => i % 2 === 0), ys = k.g.filter((_, i) => i % 2 === 1); return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
+  const background = (k) => (k.kind === "rect" && k.g[2] >= w * 0.9 && k.g[3] >= h * 0.9) || (k.kind === "stroke" && k.g.length >= 4 && (span(k)[0] >= w * 0.9 || span(k)[1] >= h * 0.9));
+  const picture = (r) => r.marks.filter((k) => k.a >= 2 && !background(k) && !(k.kind === "rect" && k.g[1] >= h - 9 && k.g[3] <= 8));
   // to half a pixel: a slow push-in moves text less than a pixel a step, and the eye still sees it move
   const half = (n) => Math.round(n * 2) / 2;
   const words = (r) => JSON.stringify(r.texts.map((x) => [x.text, half(x.x), half(x.y), half(x.size)]));

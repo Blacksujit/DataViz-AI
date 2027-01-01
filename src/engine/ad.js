@@ -40,8 +40,8 @@ function narrate(story, spoken) {
   const chart = beatsPair ? `That is more than ${second.label} and ${third.label} put together.`
     : double ? `More than double ${second.label}.` : `${second.label} is next, at ${spoken(second.value)}.`;
   const low = items.reduce((a, d) => (d.value < a.value ? d : a));
-  const gap = Math.round((top.value - low.value) * 100) / 100;
-  const points = story.unit === "%" ? `${fmt(gap)} points` : fmt(gap, story.unit);
+  // the same figure, formatted the same way, as the takeaway on screen (story.js), so the two never disagree
+  const points = fmt(top.value - low.value, story.unit === "%" ? " points" : story.unit);
   return { stat, chart, insight: `From first place to last, the gap is ${points}.` };
 }
 
