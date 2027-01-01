@@ -31,6 +31,8 @@ jobs:
   e2e:
     # the studio in real Chromium and WebKit: sample file, findings, script, figure check, recorded video (issue 51)
     runs-on: ubuntu-latest
+    # a hung browser install or test ends here instead of holding the merge for GitHub's six-hour limit
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -40,7 +42,16 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
+      - name: Browser tests
+        run: |
+          set -o pipefail
+          npm run test:e2e 2>&1 | tee e2e.log
+      - name: List flaky tests
+        if: always()
+        run: |
+          if grep -qE '^ *[0-9]+ flaky' e2e.log 2>/dev/null; then
+            { echo "### Browser tests that passed only on their retry"; echo '```'; sed -n '/flaky$/,/^ *[0-9]* passed/p' e2e.log | head -40; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
       # the time from a sample file to the first preview frame, written by tests/e2e/speed.spec.mjs (issue 54)
       - run: node scripts/speed.mjs .speed/first-preview.json
       - if: failure()
