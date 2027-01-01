@@ -16,8 +16,10 @@ function Thumb({ story, hook, theme, brand, size }) {
       drawAd(full.getContext("2d"), story, scenes, theme, brand, 1.8);
       ref.current?.getContext("2d").drawImage(full, 0, 0, ref.current.width, ref.current.height);
     };
-    draw();
-    fontsReady().then(draw);
+    // one full-size draw per thumbnail, after the font is in: drawing twice doubled the work on the first preview
+    let live = true;
+    fontsReady().then(() => live && draw());
+    return () => { live = false; };
   }, [story, hook, theme, brand.color, brand.name, brand.backdrop, brand.product, size]);
   return <canvas ref={ref} width={size[0] / 4} height={size[1] / 4} />;
 }

@@ -38,7 +38,7 @@ export function AdCanvas({ shop, playing = true, width = 540, height = 960, clas
     const still = !playing || reduced();
     let id, visible = true, began;
     const frame = (t) => drawAd(ctx, d.story, d.scenes, "aurora", brand, t);
-    if (still) { frame(d.still); fontsReady().then(() => frame(d.still)); return; }
+    if (still) { let live = true; fontsReady().then(() => live && frame(d.still)); return () => { live = false; }; }
     fontsReady();
     const loop = (now) => { if (visible) frame(((now - began) / 1000) % d.length); id = requestAnimationFrame(loop); };
     const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });

@@ -40,10 +40,27 @@ test("a sample shop reaches the findings and the script", async ({ page }) => {
 });
 
 test("the preview draws in the video's own font, not the device's", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__previewText = [];
+    const fill = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (...args) {
+      if (this.canvas?.getAttribute?.("aria-label") === "Video preview") {
+        const archivo = /Archivo Variable/.test(this.font);
+        const loaded = [...document.fonts].some((f) => f.family.replace(/["']/g, "") === "Archivo Variable" && f.status === "loaded");
+        window.__previewText.push({ archivo, loaded });
+        if (window.__previewText.length > 500) window.__previewText.splice(0, 250);
+      }
+      return fill.apply(this, args);
+    };
+  });
   await page.goto("/studio?sample=sweets");
   await page.getByRole("button", { name: "Make my video" }).click();
-  // the renderer names Archivo; before it was bundled the canvas fell back to each device's system font
-  await expect.poll(() => page.evaluate(() => [...document.fonts].some((f) => f.family.replace(/["']/g, "") === "Archivo Variable" && f.status === "loaded")), { timeout: 15_000 }).toBe(true);
+  // every text the preview draws names Archivo and is drawn while an Archivo face is declared and loaded; before the
+  // font was bundled none was declared, so each device drew the ad in its own system font
+  await expect.poll(() => page.evaluate(() => window.__previewText?.some((t) => t.archivo && t.loaded)), { timeout: 15_000 }).toBe(true);
+  const last = await page.evaluate(() => window.__previewText.slice(-50));
+  expect(last.length).toBeGreaterThan(0);
+  expect(last.every((t) => t.archivo && t.loaded), JSON.stringify(last.find((t) => !(t.archivo && t.loaded)))).toBe(true);
 });
 
 test("a figure that is not in the file blocks the export until it is fixed", async ({ page }) => {
