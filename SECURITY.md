@@ -40,7 +40,10 @@ change to a maintainer, and the [release gate](docs/RELEASING.md) lets only revi
 A check blocks a merge once branch protection requires it; [RELEASING](docs/RELEASING.md#settings-only-the-owner-can-change) lists the
 checks to require.
 
-The site itself is a static export with no server code and no cookies. One piece of third-party code runs: when you
+The site itself is a static export with no server code and no cookies. Every page carries HSTS,
+`X-Content-Type-Options`, `X-Frame-Options`, a `Referrer-Policy`, a `Permissions-Policy` that turns off the camera,
+microphone, location and payment APIs, and a Content Security Policy that allows only this site, jsDelivr, Hugging Face
+and the backdrop service. The policy is in report-only mode until the live studio shows no reports, and then it blocks. One piece of third-party code runs: when you
 make a voice-over, the studio loads the Kokoro voice library (`kokoro-js`, pinned to 1.2.1) from the jsDelivr CDN, and
 its model files from Hugging Face. The voice runs on your device; the narration text stays in the browser and is not
 sent to either service, but both see that the files were requested. The sales file is never sent anywhere.
