@@ -34,5 +34,6 @@ Every change starts as a spec here: problem, behaviour, acceptance checks, then 
 | [029 Go to market](029-go-to-market.md) | Plan: who we reach first, where, and how we know it worked |
 | [030 Seven days to launch](030-seven-day-launch.md) | Plan: what ships each day from 1 to 7 January 2027 |
 | [032 A vision-model judge for the look](032-look-judge.md) | Plan: replaces the person who looks at each preview; figures stay with code |
+| [033 Lean repository automation](033-repo-automation.md) | Plan: claim timeout, workflow linting, area labels; settings listed for the owner |
 
 Rule for all specs: generated pixels and generated text never introduce a figure that is not in the data.
