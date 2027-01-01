@@ -2,18 +2,18 @@
 import { test, expect } from "@playwright/test";
 
 // The voice model is a 90 MB download from a CDN; these tests record with music only.
-test.beforeEach(async ({ page }, info) => {
+let errors = [];
+test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dataviz", JSON.stringify({ voice: "" })));
   // page errors and console errors go into the report, so a failure in one browser says why
-  const errors = [];
+  errors = [];
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
   page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
-  info.errors = errors;
 });
 test.afterEach(async ({ page }, info) => {
   if (info.status !== info.expectedStatus) {
-    console.log(`--- ${info.project.name} ${info.title}\n${info.errors.join("\n") || "no page errors"}`);
-    console.log((await page.locator("main").innerText().catch(() => "(no main)")).slice(0, 600));
+    console.log(`--- ${info.project.name} ${info.title}\n${errors.join("\n") || "no page errors"}`);
+    console.log((await page.locator("body").innerText().catch(() => "(no main)")).slice(0, 600));
   }
 });
 
@@ -40,7 +40,8 @@ test("a figure that is not in the file blocks the export until it is fixed", asy
   const line = page.getByRole("textbox", { name: "Year on year" });
   const original = await line.inputValue();
   await line.fill(original.replace("up", "down"));
-  await expect(page.getByRole("alert")).toContainText("not in your file");
+  // Next.js adds an empty route announcer with the same role, so pick the studio's own message by its text
+  await expect(page.getByRole("alert").filter({ hasText: "not in your file" })).toBeVisible();
   await expect(exportButton(page)).toBeDisabled();
   await line.fill(original);
   await expect(exportButton(page)).toBeEnabled();
