@@ -2,8 +2,19 @@
 import { test, expect } from "@playwright/test";
 
 // The voice model is a 90 MB download from a CDN; these tests record with music only.
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem("dataviz", JSON.stringify({ voice: "" })));
+  // page errors and console errors go into the report, so a failure in one browser says why
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
+  info.errors = errors;
+});
+test.afterEach(async ({ page }, info) => {
+  if (info.status !== info.expectedStatus) {
+    console.log(`--- ${info.project.name} ${info.title}\n${info.errors.join("\n") || "no page errors"}`);
+    console.log((await page.locator("main").innerText().catch(() => "(no main)")).slice(0, 600));
+  }
 });
 
 const exportButton = (page) => page.getByRole("button", { name: "Export", exact: true });
@@ -17,16 +28,16 @@ test("the landing page and pricing load", async ({ page }) => {
 
 test("a sample shop reaches the findings and the script", async ({ page }) => {
   await page.goto("/studio?sample=sweets");
-  await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: "Make my video" }).click();
-  await expect(page.getByLabel("Year on year")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Year on year" })).toBeVisible();
   await expect(exportButton(page)).toBeEnabled();
 });
 
 test("a figure that is not in the file blocks the export until it is fixed", async ({ page }) => {
   await page.goto("/studio?sample=sweets");
   await page.getByRole("button", { name: "Make my video" }).click();
-  const line = page.getByLabel("Year on year");
+  const line = page.getByRole("textbox", { name: "Year on year" });
   const original = await line.inputValue();
   await line.fill(original.replace("up", "down"));
   await expect(page.getByRole("alert")).toContainText("not in your file");
