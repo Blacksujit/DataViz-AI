@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/sw.mjs",
-    "preview": "npx --yes serve out -l 4173",
+    "preview": "node scripts/serve-out.mjs 4173",
     "test": "node --test tests/*.test.js",
     "bench": "node bench/reading.mjs && node bench/reading.mjs heldout && node bench/stress.mjs && node bench/run.mjs && node bench/quality.mjs",
     "bench:look": "node bench/quality.mjs",
     "docker:dev": "docker compose up dev",
-    "docker:test": "docker compose run --rm test"
+    "docker:test": "docker compose run --rm test",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
@@ -34,6 +35,7 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
