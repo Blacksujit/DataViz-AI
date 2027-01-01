@@ -1,0 +1,34 @@
+name: claim timeout
+# Spec 033: an assigned issue with no linked open pull request and no word from its assignee for 14 days gets one
+# reminder; at 21 days the assignee is removed so someone else can take it. Runs from the default branch only.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List what would happen without commenting or unassigning"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: claim-timeout
+  cancel-in-progress: false
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/claim-timeout.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAINTAINERS: Blacksujit
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}

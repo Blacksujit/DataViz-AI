@@ -1,0 +1,21 @@
+name: workflow lint
+# Spec 033: a broken or unsafe workflow file fails here, before merge, instead of silently never running.
+on:
+  pull_request:
+    paths: [".github/workflows/**"]
+  push:
+    branches: [master]
+    paths: [".github/workflows/**"]
+permissions:
+  contents: read
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        with:
+          args: -color -shellcheck= -pyflakes=

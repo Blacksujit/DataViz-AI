@@ -1,0 +1,70 @@
+name: contributor guide
+# When someone asks to work on an issue, reply within a minute with the contribution rules and whether they are met:
+# starred, forked, CONTRIBUTING read. Assign the issue when the first two are met and nobody has it yet.
+# Safe on issue_comment: this file always runs from the default branch, checks out no code, and reads the comment
+# only through an environment variable. It replies once per person per issue for each state of the rules.
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: contributor-guide-${{ github.event.issue.number }}-${{ github.event.comment.user.login }}
+  cancel-in-progress: false
+jobs:
+  guide:
+    # issues only (not pull requests), people only, and not maintainers
+    if: >-
+      ${{ !github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
+      !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reply with the rules
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          WHO: ${{ github.event.comment.user.login }}
+          BODY: ${{ github.event.comment.body }}
+          ASSIGNEES: ${{ join(github.event.issue.assignees.*.login, ' ') }}
+        run: |
+          set -u
+          # only comments that ask for the issue
+          if ! grep -qiE '(assign|take (this|it|up)|work on (this|it)|can i (do|work|try|pick|have)|i.?d like to|interested in (this|working)|pick (this|it) up)' <<<"$BODY"; then
+            echo "Not an ask to be assigned."; exit 0
+          fi
+          # a failed read counts as not met, never as a pass
+          stars=$(gh api --paginate "repos/$REPO/stargazers?per_page=100" --jq '.[].login') || stars=""
+          forks=$(gh api --paginate "repos/$REPO/forks?per_page=100" --jq '.[].owner.login') || forks=""
+          starred=no; grep -qxF "$WHO" <<<"$stars" && starred=yes
+          forked=no; grep -qxF "$WHO" <<<"$forks" && forked=yes
+          # one reply per person per issue for each state, so a comment after starring gets a fresh answer
+          marker="<!-- contributor-guide:$WHO:star-$starred:fork-$forked -->"
+          if gh api --paginate "repos/$REPO/issues/$ISSUE/comments?per_page=100" --jq '.[].body' | grep -qF "$marker"; then
+            echo "Already replied to $WHO on this issue for this state."; exit 0
+          fi
+          mark() { [ "$1" = yes ] && echo "- [x] $2" || echo "- [ ] $2"; }
+          {
+            echo "$marker"
+            echo "Hi @$WHO, thank you for offering to help. Before you start, please finish these steps. They are required: a pull request from an account that hasn't starred and forked the repository won't be merged."
+            echo
+            mark "$starred" "Star the repository (the Star button at the top of https://github.com/$REPO)"
+            mark "$forked" "Fork the repository and open your pull request from a branch in your fork"
+            echo "- [ ] Read [CONTRIBUTING.md](https://github.com/$REPO/blob/master/CONTRIBUTING.md) and its merge definition"
+            echo "- [ ] Put \`Closes #$ISSUE\` in your pull request's description and run \`npm test\` before you push"
+            echo
+            if [ -n "$ASSIGNEES" ] && ! grep -qwF "$WHO" <<<"$ASSIGNEES"; then
+              echo "This issue is already assigned to @${ASSIGNEES// /, @}, so please pick an unassigned one labelled \`good first issue\` or \`help wanted\`: https://github.com/$REPO/issues?q=is%3Aopen+is%3Aissue+no%3Aassignee"
+            elif [ "$starred" = yes ] && [ "$forked" = yes ]; then
+              echo "You've starred and forked, so I've assigned this issue to you. A maintainer will review your pull request."
+            else
+              echo "Once the first two boxes are done, comment here again and the issue will be assigned to you."
+            fi
+            echo
+            echo "_This reply is automatic. A maintainer reads every comment too._"
+          } > reply.md
+          if [ -z "$ASSIGNEES" ] && [ "$starred" = yes ] && [ "$forked" = yes ]; then
+            gh api -X POST "repos/$REPO/issues/$ISSUE/assignees" -f "assignees[]=$WHO" --jq '.assignees[].login'
+          fi
+          gh api -X POST "repos/$REPO/issues/$ISSUE/comments" -F body=@reply.md --jq .html_url
