@@ -537,11 +537,13 @@ export function unknownFigures(line, f) {
     f.festival?.multiple, f.rising && [f.rising.growth, f.rising.label].join(" "),
     f.streak && [f.streak.length, shortFigure(f.streak.mean, f.unit)].join(" "),
     f.milestone && [f.milestone.label, shortFigure(f.milestone.value, f.unit)].join(" "),
-    f.category && f.category.items.map((it) => it.label).join(" "), 100,
+    f.category && f.category.items.map((it) => it.label).join(" "),
     f.daily && f.daily.value,
     f.bestWeek && [f.bestWeek.from.day, f.bestWeek.to.day, shortFigure(f.bestWeek.value, f.unit), fmt(f.bestWeek.value, f.unit), f.bestWeek.multiple].join(" "), f.order && [shortFigure(f.order.value, f.unit), fmt(f.order.value, f.unit), f.order.multiple, shortFigure(f.order.typical, f.unit)].join(" "),
   ].filter((x) => x !== null && x !== undefined && x !== false).join(" ")));
-  return found(line).filter((n) => !known.has(n));
+  // The top-seller beat expresses category.share as "X of every 100" when category facts exist.
+  const checked = f.category ? String(line).replace(/\bof every 100\b|हर 100 में से/giu, "") : line;
+  return found(checked).filter((n) => !known.has(n));
 }
 
 // One clip per sentence leaves a breath between ideas. A dot inside a number is not an end.

@@ -81,3 +81,29 @@ test("every benchmark shop and short story passes the figure check unedited, in 
     assert.deepEqual(figureProblems(story, planAd(story, { lang, name: "Shop 7" }), { generated }), [], `story ${i}, ${lang}`);
   }
 });
+
+test("100 is rejected unless supported by the file", () => {
+  const generated = planAd(year, {});
+  const edited = generated.map((s, i) => (i === 1 ? { ...s, voice: "Sales were up 100% this year." } : s));
+  assert.ok(figureProblems(year, edited, { generated }).includes("100"));
+
+  // Without a category column, "of every 100" has no category backing either.
+  const noCatRows = Array.from({ length: 12 }, (_, m) => `2025-${String(m + 1).padStart(2, "0")}-01,${m === 11 ? 500 : 120}`);
+  const noCat = buildStory(["Date,Sales", ...noCatRows].join("\n"));
+  const noCatPlan = planAd(noCat, {});
+  const badHundred = noCatPlan.map((s, i) => (i === 1 ? { ...s, voice: "Tea took 100 of every 100 rupees." } : s));
+  assert.ok(figureProblems(noCat, badHundred, { generated: noCatPlan }).includes("100"));
+
+  const rows = Array.from({ length: 12 }, (_, m) => `2025-${String(m + 1).padStart(2, "0")}-01,${m === 11 ? 300 : 100},Tea`);
+  const withHundred = buildStory(["Date,Sales,Item", ...rows].join("\n"));
+  const withHundredPlan = planAd(withHundred, {});
+  const backed = withHundredPlan.map((s, i) => (i === 1 ? { ...s, voice: "Most months brought 100 rupees." } : s));
+  assert.deepEqual(figureProblems(withHundred, backed, { generated: withHundredPlan }), []);
+
+  // A category that holds the whole year backs "100% of all sales".
+  const wholeRows = Array.from({ length: 12 }, (_, m) => `2025-${String(m + 1).padStart(2, "0")}-01,${m === 11 ? 300 : 150},Tea\n2025-${String(m + 1).padStart(2, "0")}-01,0,Coffee`);
+  const whole = buildStory(["Date,Sales,Item", ...wholeRows].join("\n"));
+  const wholePlan = planAd(whole, {});
+  const wholeShare = wholePlan.map((s, i) => (i === 1 ? { ...s, voice: "Tea brought 100% of all sales." } : s));
+  assert.deepEqual(figureProblems(whole, wholeShare, { generated: wholePlan }), []);
+});
