@@ -1,0 +1,54 @@
+name: semgrep
+# Spec 033: a second code reviewer that runs inside this repository's checks, free and with no account, so review
+# doesn't stop when a review app's free allowance runs out. Semgrep Community Edition scans JavaScript, React, the
+# workflows, the Dockerfile and for secrets.
+# On a pull request (forks included) it reports only problems the pull request adds, and fails if there are any.
+# On master and weekly it sends every result to code scanning.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "23 3 * * 1"
+permissions:
+  contents: read
+env:
+  RULES: >-
+    --config p/javascript --config p/react --config p/github-actions --config p/dockerfile --config p/secrets
+    --exclude node_modules --exclude legacy --exclude notebooks
+jobs:
+  pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: New findings only
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          semgrep scan --metrics=off --error --baseline-commit "$BASE" $RULES
+  full:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    container:
+      image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan
+        run: semgrep scan --metrics=off --sarif --output semgrep.sarif $RULES
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        if: always() && hashFiles('semgrep.sarif') != ''
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep

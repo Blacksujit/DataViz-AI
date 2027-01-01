@@ -36,14 +36,42 @@ in `.github/`, and gets the least permissions it needs.
 | Security reports arrive as public issues | **private vulnerability reporting**, linked from SECURITY.md | a vulnerability being public before it's fixed | a toggle |
 | A secret is pushed before Gitleaks sees it | **push protection** for secret scanning | a leaked key in history | a toggle |
 
+## Review that doesn't stop, and merge priority
+
+Added 1 January at the owner's ask, after Sourcery's free monthly allowance ran out and CodeRabbit hit its hourly
+limit on the same afternoon.
+
+**Reviewers.** Every pull request gets:
+
+1. the maintainer's own review, always;
+2. CodeQL and Semgrep Community Edition (`semgrep.yml`), which run inside the repository's checks, are free, need
+   no account and never run out. Semgrep reports only problems the pull request adds, forks included;
+3. the review apps already installed (Sourcery, CodeRabbit), when they have allowance left.
+
+A pull request never waits for a review app that is out of allowance or rate-limited. Installing another review app
+(for example Gemini Code Assist, free for public repositories) is the owner's choice: it is a GitHub App, so only he
+can install it.
+
+**Merge priority.** Work is merged in this order, each after its checks pass and its findings are fixed or answered:
+
+| Priority | What | How fast |
+|---|---|---|
+| P0 | a security problem: a leaked secret, a vulnerable package, unsafe workflow, anything CodeQL, Semgrep or Gitleaks flags | fixed and merged first, then released the same day |
+| P0 | the figure check letting a wrong number through (like #142) | same as security: it is the product's promise |
+| P1 | anything the next launch or release needs | next |
+| P2 | features, contributor pull requests, docs | when green and reviewed |
+| P3 | style-only suggestions from a review app | fixed if quick, otherwise answered and left for later; they don't hold a merge |
+
+A contributor's P0 fix that stalls for 3 days is finished by a maintainer, with the contributor credited.
+
 ## Left out on purpose
 
 - **Closing stale issues automatically.** Our issues are roadmap work, not support tickets; closing them by age
   loses the roadmap. The claim timeout frees the issue instead.
 - **Welcome bots and contributor lists** (All Contributors and the like): comments on every pull request add noise,
   and the credit is already in the README and release notes.
-- **A second vulnerability scanner** (OSV-Scanner, Snyk, Trivy): audit, dependency review and Dependabot already read
-  the same advisory database.
+- **A second package vulnerability scanner** (OSV-Scanner, Snyk, Trivy): audit, dependency review and Dependabot
+  already read the same advisory database. Semgrep is kept because it reads our own code, which those don't.
 - **Auto-merge and merge queues:** off by the owner's setting; merges follow spec 028's merge definition.
 
 ## What needs the owner
