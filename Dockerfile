@@ -2,7 +2,7 @@
 #   docker build -t dataviz-ai . && docker run --rm -p 8080:8080 dataviz-ai
 # For development use docker-compose.yml instead (hot reload on port 3000).
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
