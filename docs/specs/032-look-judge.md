@@ -7,7 +7,8 @@ It keeps the two things a model must never decide: the figures, and the release 
 ## The problem
 
 The merge definition in [spec 028](028-ml-factory.md#what-a-merge-looks-like) has one step that needs a person on
-every pull request: "where a Vercel preview exists, a maintainer has looked at it". That step catches what the
+every pull request: "where a Vercel preview exists, a maintainer has looked at it" (Vercel was turned off on 1 January; the look is
+now checked by the browser tests until this judge is built). That step catches what the
 automatic checks miss: a headline that is cut off, text on a background it can't be read on, a chart that looks
 broken. It is also the slowest step, and with contributors arriving it will not scale. Spec 028's A8 also asks a
 person to pick 50 pairs by hand before the pairwise judge (#47) can be trusted.

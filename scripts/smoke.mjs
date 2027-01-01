@@ -1,7 +1,7 @@
 // Smoke check after a production deploy: node scripts/smoke.mjs https://dataviz.sujit.top
 // Each page must answer 200 and carry the text that proves the right app is serving it, and every script the studio
 // loads must answer too. It cannot tell that the studio runs without errors: the real-browser tests (issue 51) do
-// that. Staging sits behind Vercel sign-in, so check staging by hand (docs/RELEASING.md).
+// that. Staging is the production image built and served in CI's docker job (docs/RELEASING.md).
 const base = (process.argv[2] ?? "https://dataviz.sujit.top").replace(/\/$/, "");
 const PAGES = [
   ["/", "Your sales file"],

@@ -1,4 +1,4 @@
-// Serves the static export in out/ the way nginx and Vercel do (clean URLs, 404 page), for the browser tests.
+// Serves the static export in out/ the way nginx does (clean URLs, 404 page), for the browser tests.
 //   npm run build && node scripts/serve-out.mjs [port]
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
