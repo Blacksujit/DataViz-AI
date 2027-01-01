@@ -69,14 +69,14 @@
 #----------------------------------------OLD CODE---------------------------------------------------#
 
 from flask import Blueprint, render_template, request, jsonify , send_file , send_from_directory , url_for
-from .utils import nlp_pipeline, convert_gif_to_storytelling_video , create_animated_gif # Ensure correct import
+from .utils.gif_storytelling import nlp_pipeline, convert_gif_to_storytelling_video , create_animated_gif # Ensure correct import
 import logging
 import os
 import shutil
 import time
 import uuid
-from .csv_to_video_helper_function import create_infographic_video, nlp_csv_to_video_pipeline , generate_video_from_images , add_auto_generated_audio_to_video, create_visualizations, select_visualization_method, read_data
-from .multi_model_utility import data_storytelling_pipeline , perform_eda , analyze_prompt_for_insights , generate_narration , generate_infographic_video , load_and_preprocess_data
+from .utils.csv_to_video import create_infographic_video, nlp_csv_to_video_pipeline , generate_video_from_images , add_auto_generated_audio_to_video, create_visualizations, select_visualization_method, read_data
+from .utils.multimodal_storytelling import data_storytelling_pipeline , perform_eda , analyze_prompt_for_insights , generate_narration , generate_infographic_video , load_and_preprocess_data
 from flask import Blueprint, render_template, request, jsonify, send_file, send_from_directory, url_for
 from werkzeug.utils import secure_filename
 import os
@@ -95,7 +95,7 @@ from flask import session
 import pandas as pd
 # from PyQt5.QtWebEngineWidgets import QApplication
 # from PyQt5.QtCore import QUrl
-# from .second_utility import create_scenario_based_infographic_video , create_animated_pie_chart , parse_user_input , generate_audio_from_text, generate_narration, add_auto_generated_audio_to_video
+# from .utils.scenario_infographics import create_scenario_based_infographic_video , create_animated_pie_chart , parse_user_input , generate_audio_from_text, generate_narration, add_auto_generated_audio_to_video
 # from  .text_processing import nlp_pipeline
 # from  .gif_animation_creation import create_animated_gif
 # from  .data_storytelling_video_processing import convert_gif_to_storytelling_video

@@ -13,7 +13,7 @@ Code computes every figure. Models write the words and paint the look, and a pro
 
 Order: A and B now. C starts now that its checkers run on the shipped scenes. D is a comparison, not training.
 
-## Track A, first round (2026-12-29, `training/train_story_writer.ipynb`, Kaggle T4)
+## Track A, first round (2026-12-29, `notebooks/training/train_story_writer.ipynb`, Kaggle T4)
 200 test cases from business types not used in training. A script passes only if it breaks no rule.
 
 | Model | Pass rate | Distinct opening lines |
@@ -28,7 +28,7 @@ Order: A and B now. C starts now that its checkers run on the shipped scenes. D 
 - Passing means the script is correct. It does not yet mean people find it good.
 - The adapter is in the output of Kaggle notebook `dataviz-story-writer-v2`, version 1.
 
-## Track C baseline (2026-12-29, `training/scene_baseline.ipynb`, Kaggle T4 x2, 1,109 s)
+## Track C baseline (2026-12-29, `notebooks/training/scene_baseline.ipynb`, Kaggle T4 x2, 1,109 s)
 Qwen2.5-Coder-7B-Instruct, untrained, 16 programs: pass rate 0%, mean score 25.6%. The reference template passes.
 10 crashed; the rest mostly missed figures, had no motion or drew bars off scale. This is the number to beat.
 

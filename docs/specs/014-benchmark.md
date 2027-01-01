@@ -10,7 +10,7 @@ video unusable.
 scenes each (1,200 scenes). `node bench/run.mjs <program>` scores a drawing program. The shipped templates score 1.0.
 
 ## Level 1: code models, scored automatically
-Same prompt, 16 programs per model, mean pass rate (`training/scene_baseline.ipynb`).
+Same prompt, 16 programs per model, mean pass rate (`notebooks/training/scene_baseline.ipynb`).
 
 | Model | Pass rate | Best program |
 |---|---|---|

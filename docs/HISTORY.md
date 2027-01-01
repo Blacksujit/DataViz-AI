@@ -249,12 +249,12 @@ flowchart TD
 
 | **Notebook** | **Description** | **Size** | **Lines** | **Purpose** | **View** |
 |--------------|-----------------|----------|-----------|-------------|----------|
-| **Final Production Model** | Main production-ready model | 167KB | 2 | Core production implementation | [📖 View](../Code-notebooks/Final_production_model_Genai.ipynb) |
-| **Final Production Model (Second)** | Alternative production model | 214KB | 2 | Secondary production approach | [📖 View](../Code-notebooks/Final_production_model_Genai_second.ipynb) |
-| **Multi-Model Production Code** | Multi-model implementation | 219KB | 4,956 | Advanced multi-model processing | [📖 View](../Code-notebooks/multimodel_notebok_production_code.ipynb) |
-| **Custom Prompt Notebook** | Custom prompt engineering | 96KB | 2,060 | Prompt optimization techniques | [📖 View](../Code-notebooks/custom_notebook_prompt.ipynb) |
-| **CSV to Video Model** | CSV processing implementation | 133KB | 2 | CSV data processing pipeline | [📖 View](../Code-notebooks/CSV_to_Video_Model_Working.ipynb) |
-| **CSV to Video Generation** | Video generation from CSV | 63KB | 1,615 | Video creation workflow | [📖 View](../Code-notebooks/csv_to_video_generation.ipynb) |
+| **Final Production Model** | Main production-ready model | 167KB | 2 | Core production implementation | [📖 View](../notebooks/research-2024/final_production_model.ipynb) |
+| **Final Production Model (Second)** | Alternative production model | 214KB | 2 | Secondary production approach | [📖 View](../notebooks/research-2024/final_production_model_second.ipynb) |
+| **Multi-Model Production Code** | Multi-model implementation | 219KB | 4,956 | Advanced multi-model processing | [📖 View](../notebooks/research-2024/multimodal_production_code.ipynb) |
+| **Custom Prompt Notebook** | Custom prompt engineering | 96KB | 2,060 | Prompt optimization techniques | [📖 View](../notebooks/research-2024/custom_prompt_experiments.ipynb) |
+| **CSV to Video Model** | CSV processing implementation | 133KB | 2 | CSV data processing pipeline | [📖 View](../notebooks/research-2024/csv_to_video_model_working.ipynb) |
+| **CSV to Video Generation** | Video generation from CSV | 63KB | 1,615 | Video creation workflow | [📖 View](../notebooks/research-2024/csv_to_video_generation.ipynb) |
 
 </div>
 
@@ -264,12 +264,12 @@ flowchart TD
 
 | **Notebook** | **Description** | **Size** | **Lines** | **Purpose** | **View** |
 |--------------|-----------------|----------|-----------|-------------|----------|
-| **Second Model Custom Input** | Custom input processing | 2.2MB | - | Advanced input handling | [📖 View](../Code-notebooks/second-model-custom-input-model.ipynb) |
-| **Text to Video New Code** | Enhanced text processing | 1.1MB | - | Improved text-to-video pipeline | [📖 View](../Code-notebooks/text_to_video_new_code_aaded.ipynb) |
-| **Text to Video New Approach** | Alternative text approach | 70KB | 2 | Novel text processing methods | [📖 View](../Code-notebooks/text_to_video_new_approach_genai.ipynb) |
-| **Second Text to Video Approach** | Secondary text approach | 75KB | 1,222 | Backup text processing | [📖 View](../Code-notebooks/second_text_to_video_new_approach_genai.ipynb) |
-| **GenAI Text to Video** | GenAI integration | 97KB | 2,303 | Generative AI implementation | [📖 View](../Code-notebooks/genai_text_to_video.ipynb) |
-| **Final Production (Not in Use)** | Legacy production model | 600KB | 1,871 | Historical implementation | [📖 View](../Code-notebooks/Final_production_model_Genai_not_in_use_model.ipynb) |
+| **Second Model Custom Input** | Custom input processing | 2.2MB | - | Advanced input handling | [📖 View](../notebooks/research-2024/second_model_custom_input.ipynb) |
+| **Text to Video New Code** | Enhanced text processing | 1.1MB | - | Improved text-to-video pipeline | [📖 View](../notebooks/research-2024/text_to_video_added_code.ipynb) |
+| **Text to Video New Approach** | Alternative text approach | 70KB | 2 | Novel text processing methods | [📖 View](../notebooks/research-2024/text_to_video_approach_first.ipynb) |
+| **Second Text to Video Approach** | Secondary text approach | 75KB | 1,222 | Backup text processing | [📖 View](../notebooks/research-2024/text_to_video_approach_second.ipynb) |
+| **GenAI Text to Video** | GenAI integration | 97KB | 2,303 | Generative AI implementation | [📖 View](../notebooks/research-2024/genai_text_to_video.ipynb) |
+| **Final Production (Not in Use)** | Legacy production model | 600KB | 1,871 | Historical implementation | [📖 View](../notebooks/research-2024/final_production_model_unused.ipynb) |
 
 </div>
 

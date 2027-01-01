@@ -12,7 +12,7 @@
 
 ### Backing-track library
 
-The [notebook](../training/music_library.ipynb) ran on a free Kaggle T4 on 29 December 2026 and finished in under five
+The [notebook](../notebooks/training/music_library.ipynb) ran on a free Kaggle T4 on 29 December 2026 and finished in under five
 minutes. It made nine 30-second instrumentals, about 13 seconds each: three moods (club, bright, deep) at 96, 108 and
 120 BPM, with an `index.json` tagging each one. They have not been listened to or wired into the mixer yet. That run
 skipped ACE-Step's wavelet correction because a package was missing; the notebook now installs it, so the next run
@@ -30,7 +30,7 @@ flowchart LR
   L --> E[Evaluate on 200<br/>held-out briefs]
 ```
 
-The [notebook](../training/train_ad_script.ipynb) runs on a free T4. On 200 briefs from three unseen businesses, 97% of
+The [notebook](../notebooks/training/train_ad_script.ipynb) runs on a free T4. On 200 briefs from three unseen businesses, 97% of
 outputs pass every check and 77% of hooks are distinct. The checks confirm that numbers come from the data, not that
 they are used correctly: some lines still claim a change that never happened ([details](specs/003-script-model.md)).
 

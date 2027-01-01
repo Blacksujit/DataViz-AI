@@ -29,7 +29,7 @@ import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, AutoModelForTokenClassification
 import gtts  # For text-to-speech audio generation
 # from langchain_community import LangChain  # For implementing langchain and other NLP tasks
-from .text_processing import nlp_pipeline
+from .utils.text_nlp import nlp_pipeline
 # from deatil_infographics_creation import create_detailed_infographic
 
 
