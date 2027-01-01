@@ -39,14 +39,19 @@ Merge with a merge commit, not a squash, so the release notes can list pull requ
 
 After each merge, Vercel builds `master`. Before a release, a maintainer:
 
-- opens staging and plays one sample shop in each style and shape that the release touches;
-- runs `node scripts/smoke.mjs <staging address>` from a signed-in machine, or checks the same pages by hand;
-- runs `npm run bench` and compares with `docs/BENCHMARKS.md`.
+- opens staging (signed in to Vercel) and plays one sample shop in each style and shape that the release touches, and
+  opens the landing, studio and pricing pages; the smoke script cannot pass Vercel's sign-in, so this check is by hand;
+- runs `npm run bench` and compares with `docs/BENCHMARKS.md`;
+- notes the `master` commit that was checked. That commit, and no later one, is what gets released.
 
 ## 3. Release to production
 
-1. Open a pull request from `master` into `v2` titled `Release YYYY-MM-DD`, listing the pull requests it carries.
-   CI refuses any other branch into `v2` except `hotfix/` branches (`.github/workflows/release-gate.yml`).
+1. Open a pull request from `master` into `v2` titled `Release YYYY-MM-DD`, listing the pull requests it carries, with
+   the line `Staged: <commit>` naming the commit checked on staging. If `master` moved since, check staging again.
+   The `release-gate` check (`.github/workflows/release-gate.yml`) refuses the pull request when that line does not
+   match its head, when it comes from a fork, when `v2` holds a hotfix that `master` lacks, or when it comes from any
+   branch other than `master` or `hotfix/`. It runs from `v2`'s own copy of the workflow, so a pull request cannot
+   change its own gate.
 2. Merge once CI is green and the release's own review shows no open findings.
 3. Deploy `v2` on Fly (Deploy app, check the commit shown, Start Deploy).
 4. Run `node scripts/smoke.mjs https://dataviz.sujit.top` and open the studio once.
@@ -59,10 +64,23 @@ request on `v2` first, then deploy). Then fix forward on `master`.
 
 ## Hotfixes
 
-For a production bug that cannot wait for the next release: branch `hotfix/<name>` from `v2`, open the pull request
-into `v2`, follow steps 3 to 5, then merge `v2` back into `master` the same day so staging does not lose the fix.
+For a production bug that cannot wait for the next release:
+
+1. Branch `hotfix/<name>` from `v2` and open the pull request into `v2`. The gate refuses a hotfix branch that carries
+   unreleased commits from `master`.
+2. Merge it once CI is green and its review shows no open findings, exactly as in section 1.
+3. Deploy, smoke check and tag, as in release steps 3 to 5.
+4. Merge `v2` back into `master` the same day. Until then the gate blocks the next release, so staging cannot fall
+   behind production.
 
 ## Settings only the owner can change
 
-GitHub branch protection is what makes this binding. On both `master` and `v2`: require the `test` check, require
-the branch to be up to date, and block force pushes; on `v2` also require the `release-gate` check.
+GitHub branch protection is what makes this binding. On both `master` and `v2`:
+
+- require a pull request before merging, so nobody pushes straight to either branch;
+- require conversation resolution, so every review comment is resolved before the merge button works;
+- require the `test` check and an up-to-date branch, and block force pushes;
+- on `v2`, also require the `release-gate` check.
+
+A required approving review needs a second maintainer, since GitHub does not let authors approve their own pull
+requests; turn it on once there is one. Until then, conversation resolution is what holds the review-findings rule.

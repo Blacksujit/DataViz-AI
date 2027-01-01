@@ -18,4 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/smoke.mjs "${{ github.event.inputs.url || 'https://dataviz.sujit.top' }}"
+      # the address goes through an environment variable, never into the script text
+      - name: Check the site
+        env:
+          SITE: ${{ github.event.inputs.url || 'https://dataviz.sujit.top' }}
+        run: node scripts/smoke.mjs "$SITE"

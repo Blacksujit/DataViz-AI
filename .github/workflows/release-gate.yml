@@ -1,19 +1,41 @@
 name: release-gate
-# Production (v2) takes only release pull requests from master and hotfix/ branches (docs/RELEASING.md).
+# Production (v2) takes only release pull requests from this repository's master, and hotfix/ branches cut from v2
+# (docs/RELEASING.md). pull_request_target runs this file as it is on v2, so a pull request cannot rewrite its own gate,
+# and it never checks out or runs the pull request's code: it reads metadata through the API only.
 on:
-  pull_request:
+  pull_request_target:
     branches: [v2]
+    types: [opened, edited, reopened, synchronize]
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   release-gate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check the source branch
+      - name: Check where the change comes from and what it carries
         env:
-          HEAD: ${{ github.head_ref }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BODY: ${{ github.event.pull_request.body }}
         run: |
-          case "$HEAD" in
-            master|hotfix/*) echo "ok: $HEAD may go to production" ;;
-            *) echo "::error::Only master (a release) or a hotfix/ branch may merge into v2. See docs/RELEASING.md."; exit 1 ;;
+          fail() { echo "::error::$1 See docs/RELEASING.md."; exit 1; }
+          [ "$HEAD_REPO" = "$REPO" ] || fail "Changes to production must come from this repository, not a fork."
+          # hotfix commits that reached v2 but not master yet: single-parent commits on v2 that master lacks
+          missing=$(gh api "repos/$REPO/compare/master...v2" --jq '[.commits[] | select(.parents | length == 1)] | length')
+          case "$HEAD_REF" in
+            master)
+              [ "$missing" = "0" ] || fail "v2 has $missing hotfix commit(s) that are not on master yet. Merge v2 back into master first."
+              printf '%s' "$BODY" | grep -qi "staged: *$HEAD_SHA" || fail "The description must say 'Staged: $HEAD_SHA', the master commit that was checked on staging."
+              ;;
+            hotfix/*)
+              from_v2=$(gh api "repos/$REPO/compare/v2...$HEAD_SHA" --jq '.ahead_by')
+              from_master=$(gh api "repos/$REPO/compare/master...$HEAD_SHA" --jq '.ahead_by')
+              [ "$from_v2" = "$from_master" ] || fail "This hotfix carries commits from master that have not been released. Cut it from v2."
+              ;;
+            *) fail "Only master (a release) or a hotfix/ branch may merge into v2." ;;
           esac
+          echo "ok: $HEAD_REF at $HEAD_SHA may go to production"

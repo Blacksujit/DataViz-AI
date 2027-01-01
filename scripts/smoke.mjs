@@ -1,23 +1,31 @@
-// Smoke check after a deploy: node scripts/smoke.mjs https://dataviz.sujit.top
-// Each page must answer 200 and carry the text that proves the right app is serving it.
+// Smoke check after a production deploy: node scripts/smoke.mjs https://dataviz.sujit.top
+// Each page must answer 200 and carry the text that proves the right app is serving it, and every script the studio
+// loads must answer too. It cannot tell that the studio runs without errors: the real-browser tests (issue 51) do
+// that. Staging sits behind Vercel sign-in, so check staging by hand (docs/RELEASING.md).
 const base = (process.argv[2] ?? "https://dataviz.sujit.top").replace(/\/$/, "");
 const PAGES = [
-  ["/", "DataViz AI"],
+  ["/", "Your sales file"],
   ["/studio", "DataViz AI"],
   ["/pricing", "Brand setup"],
   ["/manifest.webmanifest", "DataViz"],
 ];
 let failed = 0;
+const report = (ok, status, what) => { if (!ok) failed++; console.log(`${ok ? "ok  " : "FAIL"} ${status} ${what}`); };
 for (const [path, marker] of PAGES) {
   try {
     const res = await fetch(base + path, { redirect: "follow" });
     const body = await res.text();
-    const ok = res.ok && body.includes(marker);
-    if (!ok) failed++;
-    console.log(`${ok ? "ok  " : "FAIL"} ${res.status} ${path}${ok ? "" : ` (expected "${marker}")`}`);
+    report(res.ok && body.includes(marker), res.status, `${path}${res.ok && body.includes(marker) ? "" : ` (expected "${marker}")`}`);
+    if (path === "/studio") {
+      const scripts = [...body.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => new URL(m[1], base + "/").href);
+      if (!scripts.length) report(false, "---", "/studio loads no scripts");
+      for (const src of scripts) {
+        const js = await fetch(src);
+        report(js.ok, js.status, new URL(src).pathname);
+      }
+    }
   } catch (error) {
-    failed++;
-    console.log(`FAIL ---- ${path} (${error.message})`);
+    report(false, "----", `${path} (${error.message})`);
   }
 }
 process.exit(failed ? 1 : 0);
