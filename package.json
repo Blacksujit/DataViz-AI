@@ -12,7 +12,8 @@
     "docker:dev": "docker compose up dev",
     "docker:test": "docker compose run --rm test",
     "test:e2e": "playwright test",
-    "bench:heldout": "node bench/reading.mjs heldout"
+    "bench:heldout": "node bench/reading.mjs heldout",
+    "test:cli": "node scripts/cli-check.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.1",
@@ -20,6 +21,7 @@
     "@fontsource-variable/geist-mono": "^6.0.1",
     "@fontsource-variable/hanken-grotesk": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@napi-rs/canvas": "^1.2.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@wllama/wllama": "^4.1.0",
     "class-variance-authority": "^0.7.1",
@@ -44,5 +46,8 @@
   },
   "engines": {
     "node": ">=20.9"
+  },
+  "bin": {
+    "dataviz": "bin/dataviz.mjs"
   }
 }

@@ -111,6 +111,15 @@ npm run bench    # data-reading, story and look benchmarks, with full tables
 npm run build    # static site in out/
 ```
 
+**From the command line** (needs [ffmpeg](https://ffmpeg.org/download.html)), with the same engine and figure check:
+
+```bash
+node bin/dataviz.mjs render sales.csv --style festive --shape 9:16 --out video.mp4
+```
+
+It renders a silent MP4 on your computer (voice and music are in the studio only for now). `--help` lists the styles,
+shapes and exit codes; [spec 034](docs/specs/034-command-line.md) has the design.
+
 **What the file needs:** a date column and an amount column. The full year story needs one calendar year with a month
 at least 1.3 times the average of the others. Other inputs (shares, rankings, short series) get a simpler five-scene ad.
 
