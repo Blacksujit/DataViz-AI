@@ -1,0 +1,38 @@
+name: security
+# Every pull request and every push to master or v2 is checked for leaked secrets, known vulnerable packages and
+# dependencies whose licence is not compatible with MIT. See SECURITY.md.
+on:
+  push:
+    branches: [master, v2]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # fails on a high or critical advisory in anything the site ships
+      - run: npm audit --omit=dev --audit-level=high
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: moderate
+          # licences compatible with shipping DataViz AI under MIT
+          allow-licenses: MIT, MIT-0, ISC, BSD-2-Clause, BSD-3-Clause, 0BSD, Apache-2.0, CC0-1.0, CC-BY-4.0, Unlicense, BlueOak-1.0.0, Python-2.0, MPL-2.0
+          comment-summary-in-pr: on-failure

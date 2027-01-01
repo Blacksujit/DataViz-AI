@@ -1,0 +1,5 @@
+# Every change is reviewed by a maintainer. Release, security and workflow files always need the project owner.
+*                    @Blacksujit
+/.github/            @Blacksujit
+/SECURITY.md         @Blacksujit
+/src/engine/checks.js @Blacksujit

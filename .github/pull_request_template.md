@@ -9,6 +9,12 @@
 - [ ] Follows `DESIGN.md` (tokens, motion tokens, reduced motion) for anything visible
 - [ ] No figure can appear that is not in the user's data
 
+## Before review
+
+- [ ] I starred and forked the repository, and this pull request comes from my fork (see CONTRIBUTING)
+- [ ] It links the issue it closes
+- [ ] It adds no secrets and no code or assets under a licence incompatible with MIT
+
 ## Before merging (docs/RELEASING.md)
 
 - [ ] Every review comment is fixed or answered with a reason, and the latest review shows no open findings
