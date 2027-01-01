@@ -1,0 +1,6 @@
+{
+  "_about": "The floor each benchmark may not fall below (spec 028, merge definition item 3). Raise a number when a change improves it; never lower one to make a change pass.",
+  "reading": { "dev": { "pass": 37, "wrong": 0 }, "heldout": { "pass": 11, "wrong": 0 } },
+  "variety": { "passRate": 0.75, "meanScore": 0.972 },
+  "look": { "Q1_safe_zone": 1, "Q2_time_to_read": 1, "Q3_key_size": 1, "Q4_crowding": 1, "Q5_motion": 1 }
+}
