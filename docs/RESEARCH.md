@@ -12,6 +12,16 @@ the right visualization chosen automatically, and an animated video out.
 | [DataReel](https://arxiv.org/pdf/2604.25220) | Benchmark of 328 animated data stories with a plan, generate, verify baseline | Verify generated content instead of trusting one prompt |
 | [DataMagic](https://arxiv.org/pdf/2609.33403) | Declarative multi-agent authoring of data videos | Keep the video as an editable specification |
 
+## Read on 1 January 2027
+| Work | Finding | What we do with it |
+|---|---|---|
+| [IGenBench](https://arxiv.org/abs/2601.04498) | Best image model gets 49% of infographics fully right; data completeness is the weakest part | No image model draws a figure, label or bar |
+| [VibeVideoBench](https://arxiv.org/abs/2610.35864) | Code-drawn video: the best agents meet every core requirement on 74-76% of tasks; model judges rank systems well, single videos less so | Model judges only compare engine versions |
+| [MotionGraphicsBench](https://motion-graphics-bench.github.io/) | A checking program per case beats model judges; used as a GRPO reward it lifts a 27B model from 30% to 52% | Our checks become the reward for the scene coder (spec 013 track C) |
+| [Video model prices, Nov 2026](https://www.teamday.ai/blog/best-ai-video-models-2026) | Leaders cost about $0.05-0.40 a second; LTX-2.5 has open weights | Footage stays optional, open weights first |
+
+Details and the look benchmark: [spec 024](specs/024-look-quality.md).
+
 ## Tools on the market
 | Tool | Positioning (from its own or reviewers' pages) |
 |---|---|

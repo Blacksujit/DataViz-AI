@@ -303,7 +303,7 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
     else {
       const p = ease(span(t, 1.4, 1));
       ctx.globalAlpha = p;
-      write(ctx, "?", v.x + v.w / 2, v.y + v.h * 0.7, 40 * u * (0.8 + 0.2 * p), { align: "center", color: accent });
+      write(ctx, "?", v.x + v.w / 2, v.y + v.h * (h > w * 1.6 ? 0.55 : 0.7), 40 * u * (0.8 + 0.2 * p), { align: "center", color: accent });
       ctx.globalAlpha = 1;
     }
   } else if (scene.type === "fact-hook") {
@@ -318,8 +318,9 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
     twoPeaks(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
   } else if (scene.type === "fact-steady") {
     kicker(ctx, "Every month", head, u, accent);
-    write(ctx, `${shortFigure(f.low, f.unit)} to ${shortFigure(f.high, f.unit)}`, head.x, head.y + 4 * u, 9 * u, { max: head.w, color: C.text });
-    lines(ctx, C, [["No month fell out of the band.", false]], { ...head, y: head.y + 13 * u }, 4.6 * u, t, accent, 0.6);
+    // low and high on their own lines, so neither shrinks to fit a narrow column (spec 024, Q3)
+    lines(ctx, C, [[`${shortFigure(f.low, f.unit)} to`], [shortFigure(f.high, f.unit), true]], head, 8.5 * u, t, accent);
+    lines(ctx, C, [["No month fell out of the band.", false]], { ...head, y: head.y + 21 * u }, 4.6 * u, t, accent, 0.6);
     band(ctx, C, f, { ...v, y: v.y + 8 * u, h: v.h - 10 * u }, u, t, accent);
   } else if (scene.type === "fact-yoy") {
     kicker(ctx, "Against the year before", head, u, accent);
@@ -369,8 +370,10 @@ export function drawFact(ctx, f, scene, t, { accent: raw, brand, w, h, style }) 
     climb(ctx, C, f, { ...v, y: v.y + 8 * u, h: v.h - 8 * u }, u, t, accent);
   } else if (scene.type === "fact-best-week") {
     kicker(ctx, "Your best week", head, u, accent);
-    lines(ctx, C, [[weekSpan(f), true]], head, 7.5 * u, t, accent);
-    write(ctx, `${shortFigure(f.bestWeek.value, f.unit)} · ${f.bestWeek.multiple}× a normal week`, head.x, head.y + 13 * u, 4.4 * u, { color: C.soft, weight: 700, max: head.w });
+    // the figure leads, as in every other fact scene (spec 024, Q3); the dates and the multiple follow
+    lines(ctx, C, [[shortFigure(f.bestWeek.value, f.unit), true]], head, 8.5 * u, t, accent);
+    write(ctx, weekSpan(f), head.x, head.y + 13 * u, 4.6 * u, { color: C.text, weight: 700, max: head.w });
+    write(ctx, `${f.bestWeek.multiple}× a normal week`, head.x, head.y + 19 * u, 4.4 * u, { color: C.soft, weight: 700, max: head.w });
     weekStrip(ctx, C, f, { ...v, y: v.y + 6 * u, h: v.h - 6 * u }, u, t, accent);
   } else if (scene.type === "fact-daily") {
     kicker(ctx, f.daily.label ? `${f.daily.label}, every day` : "Every day", head, u, accent);

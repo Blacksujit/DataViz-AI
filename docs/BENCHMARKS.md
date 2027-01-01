@@ -48,6 +48,7 @@ Thresholds are fixed before training. Method and all tracks: [spec 009](specs/00
 | Scene programs, untrained Qwen2.5-Coder-7B (16) | checker pass rate | 0% (mean score 25.6%) | beat this |
 | IGenBench Q-ACC / I-ACC | whole-infographic checks | not run | report |
 | Blind preference, 20 people | generated against template | not run | >= 65% |
+| Look, level Q ([spec 024](specs/024-look-quality.md)): safe zone, time to read, key size, crowding, motion | 3,318 scenes | all 100% (safe zone was 26.6% before the fix) | 100% |
 
 ```bash
 npm run bench
