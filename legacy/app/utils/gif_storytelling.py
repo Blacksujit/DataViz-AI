@@ -40,7 +40,8 @@ from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 os.environ['HF_HOME'] = "D:\\cahc_models_folder"  # Change this to your desired cache path
 
 # Load the model and tokenizer from .pkl files
-models_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models')
+# legacy/models, two folders up from legacy/app/utils/
+models_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'models')
 
 with open(os.path.join(models_dir, 'model.pkl'), 'rb') as model_file:
     summary_model = pickle.load(model_file)

@@ -57,7 +57,7 @@ generated in two passes.
 
 ## Phases
 
-0. **Probe:** zero-shot editing of 8 control charts, 4 styles (`training/probe_klein.ipynb`). If the gate already
+0. **Probe:** zero-shot editing of 8 control charts, 4 styles (`notebooks/training/probe_klein.ipynb`). If the gate already
    passes often enough, no LoRA is needed for data fidelity.
 1. Synthetic render pairs, then LoRA, then evaluation against Phase 0.
 2. Serve on a ZeroGPU Space and wire into the studio behind the gate.
@@ -69,7 +69,7 @@ generated in two passes.
 - The first gate compared each bar with the gap beside it, and soft shadows made it report 30 to 45% error on correct
   renders. It now looks for the first sharp step across the bar. `training/check_fidelity.py` on 7 renders: 7 of 7
   accepted, 50 of 50 charts with one bar wrong by 6% rejected. Not yet tested on model outputs.
-- `training/train_stage1.ipynb` renders, trains and evaluates. It has not been run.
+- `notebooks/training/train_stage1.ipynb` renders, trains and evaluates. It has not been run.
 
 - First probe run on a T4 (2026-12-30) ran out of GPU memory at 768x1024, before a full result. The probe now runs at
   576x768 with the chart scaled to match. The shipped size is not decided by this.

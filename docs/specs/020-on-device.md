@@ -27,7 +27,7 @@ Only worth shipping if it beats the code's own lines, because it adds a download
 5. **Export:** GGUF, 4-bit and 8-bit, checked again after quantising.
 6. **Run:** llama.cpp (wllama in the browser; the native library in an Android app).
 
-Code: `training/distill.py` and `training/train_distill.ipynb`. The run stops unless the saved held-out answers of
+Code: `training/distill.py` and `notebooks/training/train_distill.ipynb`. The run stops unless the saved held-out answers of
 spec 010 pass at 95%. Unit-tested on 2026-12-30; no training run yet. The blind choice and the phone timing in the
 gate are measured by people, not by the script.
 

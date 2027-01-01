@@ -5,7 +5,7 @@ Run on a free GPU, in this order. Each step reads the files the one before it wr
     python distill.py data   --teacher-dir DIR          teacher writes the briefs; only passing lines are kept
     python distill.py train  --student 135M|360M        train, merge and score the student
     python distill.py export --student 135M|360M        GGUF, 8-bit and 4-bit, scored again after quantising
-`gate` needs no GPU. DIR is the output of training/train_story_writer.ipynb.
+`gate` needs no GPU. DIR is the output of notebooks/training/train_story_writer.ipynb.
 """
 import argparse, json, pathlib, subprocess, sys
 from collections import Counter

@@ -142,5 +142,5 @@ asks the model not to type them. Proposed round 3:
 ### Round 3 (2026-12-30): prompt changed, trial not yet run
 
 The prompt now shows placeholder names in place of the values, states the word limits and includes one worked example.
-`training/probe_story_prompt.ipynb` runs the teacher on 32 training briefs, prints rejected answers and stops under 15%.
+`notebooks/training/probe_story_prompt.ipynb` runs the teacher on 32 training briefs, prints rejected answers and stops under 15%.
 The full notebook runs the same trial before generating 3000 scripts, and now saves rejected answers.
