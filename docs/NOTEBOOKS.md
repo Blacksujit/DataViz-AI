@@ -1,6 +1,6 @@
 # Notebook runs
 
-Recorded from the run logs on 29 December 2026. The notebooks are in [training/](../training/).
+Recorded from the run logs on 29 December 2026. The notebooks are in [notebooks/training/](../notebooks/training/); the scripts they call are in [training/](../training/).
 
 ## Story writer, `train_story_writer.ipynb`
 [Public Kaggle run](https://www.kaggle.com/code/sujitnirmal/dataviz-story-writer-v2) (Apache 2.0).
