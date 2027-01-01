@@ -7,6 +7,7 @@ import { SHOPS } from "./shops.js";
 import { AdCanvas, useShop, useCount, useReveal, inr } from "./live.js";
 import { fileToText, handOver } from "./pending.js";
 import { Nav, Footer, useRegion, PRICES, CONTACT_EMAIL } from "./chrome.jsx";
+import ProductHuntBadge from "./ProductHuntBadge.jsx";
 
 const FORMATS = [
   { id: "9:16", label: "Reel", w: 540, h: 960 },
@@ -72,6 +73,7 @@ function Hero() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
             {["3 free videos a month", "No sign-up", "Your file never leaves your device"].map((t) => <li key={t} className="flex items-center gap-1.5"><Check className="size-4 text-[var(--match)]" />{t}</li>)}
           </ul>
+          <ProductHuntBadge />
         </div>
 
         <div className="relative flex min-h-[520px] items-center justify-center md:min-h-[560px]">
