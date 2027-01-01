@@ -28,7 +28,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/install-browsers.sh chromium
       - run: UPDATE_GOLDEN=1 UPDATE_OG=1 npx playwright test tests/e2e/golden.spec.mjs tests/e2e/og.spec.mjs --project chromium
         env:
           CI: "true"

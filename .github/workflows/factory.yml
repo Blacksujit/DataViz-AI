@@ -49,7 +49,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          { npx playwright install --with-deps chromium webkit && npm run test:e2e; } 2>&1 | tee e2e.log
+          { bash scripts/install-browsers.sh chromium webkit && npm run test:e2e; } 2>&1 | tee e2e.log
       - id: speed
         # the speed budget (issue 54): the timing comes from the browser tests, so this runs after them
         if: steps.e2e.outcome == 'success'
