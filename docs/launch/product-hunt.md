@@ -10,7 +10,7 @@ The last launch from this account had no one arriving on the day (0 points). Pro
 people who come and take part, so the launch needs an audience ready before 12:01 AM Pacific:
 
 - The X thread, LinkedIn post and GitHub README carry the launch day and link a week ahead ("launching on Product Hunt
-  on <day>, feedback welcome").
+  on Saturday 9 January, feedback welcome"), posted from 2 January.
 - Tell the contributors and the people who emailed about the product, asking for feedback, not upvotes.
 - The site shows the Product Hunt badge from launch day (a pull request waits for the launch's id).
 
@@ -53,7 +53,7 @@ done-for-you plan.
 
 I'd love your feedback: which file did it read wrong, and which story did you want that it didn't find?
 
-## Launch day
+## Launch day: Saturday 9 January 2027
 
 - It goes live at 12:01 AM Pacific. That is 1:31 PM IST while California is on standard time (early November to
   early March) and 12:31 PM IST in summer. Answer every comment within the hour while it's live.
