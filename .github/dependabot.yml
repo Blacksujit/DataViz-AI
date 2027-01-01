@@ -1,0 +1,24 @@
+# Weekly pull requests for outdated or vulnerable packages, actions and base images. Minor and patch updates are grouped
+# so they arrive as one pull request; each goes through CI and review like any other change.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    # base images are pinned by digest; Dependabot moves the digest, and Node stays on 22 to match .nvmrc and CI
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]

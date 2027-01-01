@@ -8,12 +8,21 @@
 [![Stars](https://img.shields.io/github/stars/Blacksujit/DataViz-AI?style=for-the-badge&labelColor=111111&color=ffb000)](https://github.com/Blacksujit/DataViz-AI/stargazers)
 [![Tests](https://img.shields.io/github/actions/workflow/status/Blacksujit/DataViz-AI/ci.yml?branch=master&style=for-the-badge&label=tests&labelColor=111111)](https://github.com/Blacksujit/DataViz-AI/actions)
 [![Good first issues](https://img.shields.io/github/issues/Blacksujit/DataViz-AI/good%20first%20issue?style=for-the-badge&label=good%20first%20issues&labelColor=111111&color=15803d)](https://github.com/Blacksujit/DataViz-AI/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Blacksujit/DataViz-AI/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Blacksujit/DataViz-AI)
 
 **[Try it](#try-it-in-30-seconds)** &nbsp;·&nbsp; **[What you get](#what-you-get)** &nbsp;·&nbsp; **[Why it's different](#why-its-different)** &nbsp;·&nbsp; **[Run it yourself](#run-it-yourself)** &nbsp;·&nbsp; **[How it works](#how-it-works)** &nbsp;·&nbsp; **[Contribute](#contribute)** &nbsp;·&nbsp; **[Roadmap](#roadmap)**
 
 <a href="https://dataviz.sujit.top"><img src="docs/images/landing.png" width="860" alt="The DataViz AI home page: a sales file drop zone next to a phone playing a sales video"></a>
 
 </div>
+
+## The problem
+
+Sales numbers reach people as dashboards. We think customers, sales teams and clients would act on a short narrated
+video instead, and making one takes an editor a day; we're testing that with buyers now. DataViz AI makes one in about
+a minute once the in-browser voice has downloaded, with every figure checked against the file. Our vision is
+video editing for sales teams; the reasoning, the market and the architecture at scale are in
+[spec 026](docs/specs/026-problem-and-scale.md).
 
 ## Who it's for
 
@@ -73,20 +82,33 @@ tested passed every check on only 49% of images. So the split here is simple: **
 
 ## Run it yourself
 
-Node 20.9 or newer:
+With Node 20.9 or newer:
 
 ```bash
 git clone https://github.com/Blacksujit/DataViz-AI.git
 cd DataViz-AI
-npm install
+npm ci
 npm run dev      # http://localhost:3000
 ```
 
+Or with Docker only:
+
 ```bash
-npm test         # unit tests
-npm run bench    # data-reading and story benchmarks
+docker compose up dev            # hot reload at http://localhost:3000
+docker compose run --rm test     # the test suite
+docker compose up prod           # the production build at http://localhost:8080
+```
+
+Or open it in GitHub Codespaces, which sets itself up. More, with fixes for common problems:
+[CONTRIBUTING.md](CONTRIBUTING.md#set-up).
+
+With Node (the Docker equivalents are `docker compose run --rm test`, `docker compose run --rm bench` and
+`docker compose up prod`):
+
+```bash
+npm test         # unit tests and both benchmarks
+npm run bench    # data-reading, story and look benchmarks, with full tables
 npm run build    # static site in out/
-docker build -t dataviz-ai . && docker run -p 8080:8080 dataviz-ai
 ```
 
 **What the file needs:** a date column and an amount column. The full year story needs one calendar year with a month
@@ -179,6 +201,10 @@ DataViz AI is built in the open, and there's plenty a first contribution can do:
 Start with a [good first issue](https://github.com/Blacksujit/DataViz-AI/issues?q=is%3Aopen+label%3A%22good+first+issue%22)
 and read [CONTRIBUTING.md](CONTRIBUTING.md). There's one rule that never bends: a figure that isn't in the data never
 reaches the screen.
+
+Pull requests follow [strict rules](CONTRIBUTING.md#rules-for-pull-requests): star and fork the repository first, link
+an issue, pass every check (tests, Docker, CodeQL, secret scanning and dependency review) and answer every review
+finding. See [SECURITY.md](SECURITY.md) for how the code is protected and how to report a problem.
 
 If DataViz AI is useful to you, [give it a star](https://github.com/Blacksujit/DataViz-AI/stargazers). It helps other
 shop owners and developers find it.

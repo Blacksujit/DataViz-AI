@@ -15,7 +15,7 @@ export function recorder() {
   const stack = [], STATE = ["font", "fillStyle", "strokeStyle", "textAlign", "globalAlpha", "lineWidth"];
   const mark = (kind, geometry, ctx) => {
     const paint = kind === "stroke" ? ctx.strokeStyle : ctx.fillStyle;
-    marks.push({ kind, g: geometry.map((n) => Math.round(n)), a: Math.round(ctx.globalAlpha * 20), c: typeof paint === "string" ? paint : "gradient" });
+    marks.push({ kind, g: geometry.map((n) => Math.round(n)), alpha: ctx.globalAlpha, a: Math.round(ctx.globalAlpha * 20), w: kind === "stroke" ? Math.round(ctx.lineWidth * 10) : 0, c: typeof paint === "string" ? paint : "gradient" });
   };
   const ctx = {
     font: "800 10px x", fillStyle: INK, strokeStyle: INK, textAlign: "left", globalAlpha: 1, lineWidth: 1,
@@ -43,7 +43,8 @@ export function recorder() {
     scale(k) { m = { ...m, k: m.k * k }; },
     createLinearGradient: () => ({ addColorStop() {} }),
     createRadialGradient: () => ({ addColorStop() {} }),
-    strokeRect() {}, setLineDash() {}, clip() {}, closePath() {},
+    strokeRect(x, y, w, h) { mark("stroke", [px(x), py(y), px(x + w), py(y + h)], this); },
+    setLineDash() {}, clip() {}, closePath() {},
     save() { stack.push([STATE.map((k) => this[k]), m]); },
     restore() { const top = stack.pop(); if (top) { top[0].forEach((v, i) => { this[STATE[i]] = v; }); m = top[1]; } },
   };
@@ -129,12 +130,71 @@ export function checkScene(draw, { w, h, seconds, facts, series, scene }) {
 
 export const score = (failures, rules = 9) => 1 - new Set(failures.map((f) => f.rule)).size / rules;
 
-// Every figure the video will say or show, checked against the data: each recorded line (the chosen facts, in the
-// chosen language, with any edits) and the button text, which can carry a claim like "Save 20%". The shop's name is
-// taken out first: a name such as "Studio 54" is not a figure about the data. Returns the lines or figures that fail.
-export function figureProblems(story, scenes, { cta = "", name = "" } = {}) {
+// Numbers written as words, in English and Hindi. Generated lines use a few ("two big seasons"); a word that the
+// generated line for the same scene does not have is a figure the engine did not write. "one" is left out because it
+// is mostly not a number in prose ("one of my favourites"); "one lakh" is still caught by "lakh".
+const NUMBER_WORDS = new RegExp(`(?<![\\p{L}\\p{M}])(${[
+  "zero", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+  "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "thirty", "forty", "fifty", "sixty",
+  "seventy", "eighty", "ninety", "hundreds?", "thousands?", "millions?", "billions?", "lakhs?", "crores?", "dozens?",
+  "half", "double", "doubled", "twice", "triple", "tripled",
+  "दो", "तीन", "चार", "पाँच", "पांच", "छह", "सात", "आठ", "नौ", "दस", "बीस", "तीस", "चालीस", "पचास", "साठ", "सत्तर",
+  "अस्सी", "नब्बे", "सौ", "हज़ार", "हजार", "लाख", "करोड़", "आधा", "आधी", "दोगुना", "दोगुनी",
+  "ग्यारह", "बारह", "तेरह", "चौदह", "पंद्रह", "सोलह", "सत्रह", "अठारह", "उन्नीस", "पच्चीस", "डेढ़", "ढाई",
+].join("|")})(?![\\p{L}\\p{M}])`, "giu");
+const words = (line) => (String(line).match(NUMBER_WORDS) ?? []).map((w) => w.toLowerCase());
+// A figure with its sign and its unit, normalised: "20 percent" and "20%" are the same, "20 dollars" is "$20", and
+// "-20%" is not "20%". So a button saying 20% off does not pass on a line that says sales fell 20%.
+const UNIT = { "%": "%", percent: "%", "per cent": "%", "प्रतिशत": "%", "×": "×", x: "×", times: "×", rupees: "₹", rs: "₹", "rs.": "₹", "₹": "₹", dollars: "$", "$": "$", "€": "€", euros: "€", "£": "£", pounds: "£" };
+const FIGURE = /([-−]\s?)?(₹|rs\.?|\$|€|£)?\s?(\d+(?:[.,]\d+)*)\s?(%|×|per cent|percent|प्रतिशत|times|rupees|dollars|euros|pounds|x(?![\p{L}]))?/giu;
+// a fall said in words counts as a minus: "fell 20%" is not the "20%" of a discount
+const FALL = /(fell|falls?|down|dropped|drops?|lower|less|declined?|declines|decreased?|decreases|reduced|shrank|slipped|minus|घट\S*|कम)(\s+(a|an|the))?(\s+(by|of))?\s*$/iu;
+// Hindi puts the verb after the figure: "बिक्री 9% घटी"
+const FALL_AFTER = /^\s*(की\s+)?(घट\S*|कम\s+(हु\S*|रह\S*))/u;
+const tokens = (line) => [...String(line).matchAll(FIGURE)].map((m) => {
+  const [, sign, pre, n, post] = m;
+  const unit = UNIT[(post ?? pre ?? "").toLowerCase()] ?? "";
+  const text = String(line), end = m.index + m[0].length;
+  const minus = sign || FALL.test(text.slice(Math.max(0, m.index - 24), m.index)) || FALL_AFTER.test(text.slice(end, end + 16));
+  return `${minus ? "-" : ""}${unit === "₹" || unit === "$" || unit === "€" || unit === "£" ? unit : ""}${n.replace(/,/g, "")}${unit === "%" || unit === "×" ? unit : ""}`;
+});
+const bare = (t) => t.replace(/^-/, "").replace(/[₹$€£%×]/g, "");
+// Devanagari digits read as the same figures as 0 to 9
+const latin = (line) => String(line).replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
+
+// Every figure the video will say or show, checked against the data. Returns the lines or figures that fail.
+// - Each recorded line (the chosen facts, in the chosen language, with any edits): its figures must be in the data,
+//   and it may not add a number in words that the generated line for that scene does not have.
+// - The closing scene of a shorter story speaks the shop's name after the button text; that name is not a claim, so
+//   the scene is judged by its button text alone.
+// - The button text, which the user writes and which can carry an offer like "Save 20%": every figure in it, with its
+//   unit, must appear in one of the video's own lines, and it may hold no number in words.
+export function figureProblems(story, scenes, { cta = "", generated = [] } = {}) {
   if (!story) return [];
-  const strip = (line) => (name.trim() ? String(line).split(name.trim()).join(" ") : String(line));
-  const said = [...scenes.flatMap((scene) => [scene.voice, scene.text]), cta].filter(Boolean).map(strip);
-  return story.season ? said.flatMap((line) => unknownFigures(line, story.season)) : said.filter((line) => !numbersAreGrounded(line, story));
+  scenes = scenes.map((s) => ({ ...s, voice: s.voice && latin(s.voice), text: s.text && latin(s.text) }));
+  cta = latin(cta);
+  const grounded = story.season ? (line) => unknownFigures(line, story.season) : (line) => (numbersAreGrounded(line, story) ? [] : [line]);
+  const byType = new Map(generated.map((g) => [g.type, `${g.voice ?? ""} ${g.text ?? ""}`]));
+  // number words that are part of the file's own names, like a product called "Three shops", are the user's data
+  const f = story.season;
+  const names = story.season ? [f.category?.top, ...(f.category?.items ?? []).map((it) => it.label), f.rising?.label, ...(f.rising?.race ?? []).map((r) => r.label)]
+    : [story.title, story.takeaway, ...(story.items ?? []).map((d) => d.label)];
+  const fromData = new Set(words(names.filter(Boolean).join(" ")));
+  const problems = [];
+  for (const scene of scenes) {
+    const lines = scene.type === "cta" && !story.season ? [scene.text] : [scene.voice, scene.text];
+    const mine = tokens(byType.get(scene.type) ?? "");
+    for (const line of lines.filter(Boolean)) {
+      problems.push(...grounded(line));
+      // a figure the engine wrote, with its sign or unit changed ("up 9%" edited to "down 9%", "9%" to "9×")
+      problems.push(...tokens(line).filter((t) => !mine.includes(t) && mine.some((g) => bare(g) === bare(t))));
+      const allowed = new Set([...words(byType.get(scene.type) ?? ""), ...fromData]);
+      problems.push(...words(line).filter((w) => !allowed.has(w)));
+    }
+  }
+  if (cta.trim()) {
+    const said = new Set(scenes.filter((s) => s.type !== "cta").flatMap((s) => tokens(`${s.voice ?? ""} ${s.text ?? ""}`)));
+    problems.push(...tokens(cta).filter((t) => !said.has(t)), ...words(cta).filter((w) => !fromData.has(w)));
+  }
+  return [...new Set(problems)];
 }

@@ -5,6 +5,7 @@ import { speakable } from "../../engine/season.js";
 import { arrange } from "../../engine/mixer.js";
 import { FORMATS } from "../../engine/render.js";
 import { planAd, adLength, drawAd } from "../../engine/ad.js";
+import { figureProblems } from "../../engine/checks.js";
 import { synthesize, playSoundtrack, audioContext, loadInstruments } from "../../engine/audio.js";
 import { recordVideo } from "../../engine/export.js";
 import { localModelAvailable, rewriteHeadline } from "../../engine/ai.js";
@@ -68,6 +69,11 @@ export function useStudio() {
   };
   const scenes = useMemo(() => (story ? fitVoice(planAd(story, brand), voices) : []), [story, draft, script, voices, logo, backdrop, product]);
   const total = adLength(scenes);
+  // What the engine would say with no edits, to tell its own words from the user's (checks.js, figureProblems).
+  const generated = useMemo(() => (story ? planAd(story, { ...brand, lines: {}, hook: "", insight: "", cta: "" }) : []), [story, draft.lang, facts]);
+  // Every download (video, image, cards) waits until no figure is missing from the data.
+  const problems = useMemo(() => figureProblems(story, scenes, { cta: draft.cta, generated }), [story, scenes, draft.cta, generated]);
+  const blocked = () => { if (!problems.length) return false; say(`Fix the figure that is not in your file first: ${problems[0]}.`, true); return true; };
   // the picture pulses on the same beats the music is built on
   const kicks = useMemo(() => (story?.season && draft.music && scenes.length ? arrange(scenes, { values: story.season.months, before: story.season.before }, draft.sound).kicks : null), [scenes]);
   if (kicks) brand.kicks = kicks;
@@ -170,6 +176,7 @@ export function useStudio() {
   });
 
   const exportVideo = () => run(async () => {
+    if (blocked()) return;
     let store = null;
     try { store = localStorage; } catch {}
     if (store && exportsLeft(store) === 0) { setFreeLeft(0); say(limitMessage(), true); return; }
@@ -205,6 +212,7 @@ export function useStudio() {
   });
 
   function poster() {
+    if (blocked()) return;
     const sheet = document.createElement("canvas");
     [sheet.width, sheet.height] = POSTER_SIZE;
     drawPoster(sheet.getContext("2d"), story, draft.theme, brand);
@@ -214,7 +222,7 @@ export function useStudio() {
   // Up to five 4:5 cards for an Instagram carousel or a WhatsApp status: the main fact, the chosen facts and the end
   // card, each at the last frame of its scene, so every figure is the finished one.
   async function cards() {
-    if (!story?.season) return [];
+    if (!story?.season || blocked()) return [];
     const planned = planAd(story, brand), picks = planned.slice(1).slice(0, 5), cardBrand = { ...brand, captions: false };
     const files = [];
     for (const [i, scene] of picks.entries()) {
@@ -251,7 +259,7 @@ export function useStudio() {
 
   return {
     cancelExport: () => stopper.current?.abort(),
-    freeLeft, result, clearResult: () => setResult(null), draft, set, facts, setFacts, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
+    problems, freeLeft, result, clearResult: () => setResult(null), draft, set, facts, setFacts, script, setScript, story, scenes, total, size, canvas, status, busy, progress, playing, time, canRewrite,
     logo, backdrop, clearBackdrop: () => setBackdrop(null),
     product, clearProduct: () => setProduct(null),
     setProductFile: async (file) => {

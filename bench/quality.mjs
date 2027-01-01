@@ -116,7 +116,10 @@ export function measureScene(story, scene, style, w, h, captions = true) {
     const bad = new Set();
     for (const x of frames) for (const p of parts) {
       const copies = carrying(x.texts, p);
-      if (copies.length && !copies.some(inside)) bad.add(p);
+      // a part wrapped over lines is a set of pieces, and every piece has to be inside
+      const whole = copies.filter((k) => says(k.text, p));
+      const ok = whole.length ? whole.some(inside) : copies.every(inside);
+      if (copies.length && !ok) bad.add(p);
     }
     unsafe = [...bad];
   }
@@ -130,7 +133,7 @@ export function measureScene(story, scene, style, w, h, captions = true) {
   // (the background and its drifting grid), and the progress bar.
   const span = (k) => { const xs = k.g.filter((_, i) => i % 2 === 0), ys = k.g.filter((_, i) => i % 2 === 1); return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
   const background = (k) => (k.kind === "rect" && k.g[2] >= w * 0.9 && k.g[3] >= h * 0.9) || (k.kind === "stroke" && k.g.length >= 4 && (span(k)[0] >= w * 0.9 || span(k)[1] >= h * 0.9));
-  const picture = (r) => r.marks.filter((k) => k.a >= 2 && !background(k) && !(k.kind === "rect" && k.g[1] >= h - 9 && k.g[3] <= 8));
+  const picture = (r) => r.marks.filter((k) => k.alpha >= 0.1 && !background(k) && !(k.kind === "rect" && k.g[1] >= h - 9 && k.g[3] <= 8));
   // to half a pixel: a slow push-in moves text less than a pixel a step, and the eye still sees it move
   const half = (n) => Math.round(n * 2) / 2;
   const words = (r) => JSON.stringify(r.texts.map((x) => [x.text, half(x.x), half(x.y), half(x.size)]));

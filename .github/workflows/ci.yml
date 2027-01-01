@@ -1,7 +1,7 @@
 name: tests
 on:
   push:
-    branches: [master, next]
+    branches: [master, v2, next]
   pull_request:
 permissions:
   contents: read
@@ -9,11 +9,28 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
       - run: npm run build
+  docker:
+    # the production image builds, serves the site, and passes the smoke check; the dev image builds too
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: docker compose config --quiet
+      - run: docker build -t dataviz-ai .
+      - run: docker build -f Dockerfile.dev -t dataviz-ai-dev .
+      - run: docker run -d --name site -p 8080:8080 dataviz-ai
+      - name: Wait for the site
+        run: for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+      - run: node scripts/smoke.mjs http://127.0.0.1:8080
+      - if: always()
+        run: docker logs site
