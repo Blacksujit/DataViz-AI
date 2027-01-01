@@ -5,6 +5,9 @@ for all of them.
 
 ## 1 January 2027
 
+- **Examples gallery.** Seven videos, one per kind of business, each with the file that made it to download.
+- **Pages for sweet shops, grocery stores, clothing shops and agencies**, each with its sample video and what it finds.
+- **A three-step guide** on your first visit to the studio.
 - **This changelog**, linked from the footer of every page.
 - **From the command line and your coding agent.** `node bin/dataviz.mjs render sales.csv` makes the video on your own computer with the same engine and figure check. An MCP server and an agent skill let Claude Code and other agents make one from a prompt.
 - **A Google Sheet link.** Paste the link to a sheet shared with "Anyone with the link" and it is read straight from Google into the page.
