@@ -211,6 +211,7 @@ shop owners and developers find it.
 - [ ] M2 Teams: workspaces, brand kits, review and approval, audit log, SSO
 - [ ] M3 Volume: batch by branch or product, a command-line renderer, an API, monthly schedules
 - [ ] M4 Partners: self-hosting, white-label, scene plug-ins
+- [ ] M5 Models: the scene coder trained on our checks, text-free backdrop plates, more voices
 
 ## Limitations
 

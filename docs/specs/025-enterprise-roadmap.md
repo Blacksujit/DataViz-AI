@@ -23,15 +23,35 @@ reliability they can promise their own customers, teams and brands, volume, and 
 
 | Milestone | What it gives a business | Exit check | Issues |
 |---|---|---|---|
-| M1 Trust | It works every time, on every phone, and is safe to put in front of clients | real-browser tests and golden frames in CI; WCAG 2.1 AA; security headers; privacy page; exports verified on iOS and Android | #51 to #60, #45, #47 |
+| M1 Trust | It works every time, on the phones our buyers use, and is safe to put in front of clients | real-browser tests and golden frames in CI; WCAG 2.1 AA; security headers; privacy page; exports verified on the supported matrix below | #51 to #60, #45, #47 |
 | M2 Teams | Several people, several brands, one place | workspaces, roles, brand kits, review and approval, audit log, SSO, billing | #61 to #68 |
 | M3 Volume | Hundreds of videos a month without clicking | batch by column, a command-line renderer, an API with keys, webhooks, monthly schedules, imports from the tools they use | #69 to #77, #17 |
 | M4 Partners | Resell it under your own name | self-hosting image, white-label config, a scene plug-in API, a translated interface | #78 to #81, #48 |
-| M5 Models | A better look without risking a wrong figure | the scene coder trained on our checks (013 track C), text-free backdrop plates (008), more voices | #82, #83, #19 |
+| M5 Models | A better look without risking a wrong figure | the scene coder trained on our checks (013 track C), text-free backdrop plates (the plate part of 008 only), more voices | #82, #83, #19 |
 
 Order: M1 first, because every later milestone multiplies whatever breaks. M2 and M3 can run side by side once sign-in
 exists. M4 needs M3's renderer. M5 runs in the background on free GPUs and ships only when it beats the hand-written
 scenes on spec 024's checks.
+
+## Supported devices for M1
+
+An export passes M1 when it records, plays and uploads on every row, tested on a real device or the vendor's own
+emulator. The matrix is reviewed each quarter against the phones our buyers report.
+
+| Platform | Browser | Versions | Devices |
+|---|---|---|---|
+| Android 12 and later | Chrome | current and previous major | one low-end phone (4 GB of memory or less), one mid-range |
+| Android 12 and later | Samsung Internet | current | one Samsung phone |
+| iOS 17 and later | Safari | current and previous major | one iPhone that is at least three years old, one current |
+| Windows and macOS | Chrome, Edge, Firefox, Safari (macOS) | current | any |
+
+Uploads are checked on Instagram Reels, WhatsApp Status and YouTube Shorts.
+
+## How M5 relates to spec 008
+
+Spec 008 proposed an image model that redraws the chart and a gate that checks its bars. Spec 024's research changed
+that: no image model draws a mark, a label or a figure. M5 delivers only the part of 008 that fits: text-free backdrop
+plates behind code-drawn charts, with a check that rejects any plate with readable text. Spec 008's status says so.
 
 ## Architecture for M2 and M3
 
