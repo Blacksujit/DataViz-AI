@@ -45,7 +45,7 @@ export default function Landing() {
           ))}
         </div>
         <div className="mt-10 flex flex-col items-start gap-3 pt-2">
-          <p className="max-w-md text-muted-foreground">DataViz AI is open source under the MIT licence. If it is useful to you, a star helps other people find it.</p>
+          <p className="max-w-md text-muted-foreground">DataViz AI is open source under an MIT-based licence with conditions on credit and use. If it is useful to you, a star helps other people find it.</p>
           <Button variant="outline" asChild><a href={REPO}><Github />Star on GitHub</a></Button>
         </div>
       </section>

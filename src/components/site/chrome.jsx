@@ -42,7 +42,7 @@ export function Footer() {
     <footer className="border-t">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-8 text-sm text-muted-foreground">
         <span className="font-semibold text-foreground">DataViz AI</span>
-        <span>Open source, MIT licence</span>
+        <span>Open source, MIT-based licence</span>
         <a href={REPO} className="hover:text-foreground">GitHub</a>
         <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-foreground">{CONTACT_EMAIL}</a>
         <a href="/pricing" className="hover:text-foreground">Pricing</a>
