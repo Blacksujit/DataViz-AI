@@ -31,13 +31,16 @@ export function wrap(ctx, text, width) {
   return lines;
 }
 
+// Reels, Shorts and Status shapes (9:16 and narrower), where the apps draw their own bars over the video.
+export const isTall = (w, h) => h / w >= 1.6;
+
 // head: where the words go. viz: where the picture goes. u: 1% of the short side.
 export function layout(w, h) {
   const u = Math.min(w, h) / 100;
   if (w > h) return { u, head: { x: 6 * u, y: 24 * u, w: w * 0.4 }, viz: { x: w * 0.52, y: 10 * u, w: w * 0.43, h: h - 30 * u } };
   if (w === h) return { u, head: { x: 7 * u, y: 16.5 * u, w: w - 14 * u }, viz: { x: 7 * u, y: 42 * u, w: w - 14 * u, h: h - 60 * u } };
   // 9:16: the words start under the top 14% that Reels, Shorts and Status cover with their own bar (spec 024, Q1)
-  const top = h / w >= 1.6 ? 40 : 28;
+  const top = isTall(w, h) ? 40 : 28;
   return { u, head: { x: 8 * u, y: top * u, w: w - 16 * u }, viz: { x: 8 * u, y: h * 0.4, w: w - 16 * u, h: h * 0.38 } };
 }
 
