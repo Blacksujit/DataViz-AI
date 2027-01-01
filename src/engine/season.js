@@ -11,8 +11,8 @@ export const yearAt = (f, i) => (f.years ? f.years[((i % 12) + 12) % 12] : f.yea
 
 const DATE_HEADER = /date|day|time|month/i;
 const AMOUNT = [/sales|revenue|amount|\bamt\b|turnover|total|net|gross/i, /value|paid|income/i];
-const NOT_AMOUNT = /price|msrp|number|code|\bid\b|_id|line|rank|year|qtr|quarter|zip|postal|phone|date|month|tax|discount/i;
-export const CATEGORY = [/product.?line|category|segment|department/i, /(?:^product)|item|brand|channel|type/i, /region|territory|country|state|city/i];
+const NOT_AMOUNT = /price|msrp|number|code|\bid\b|_id|line|rank|year|qtr|quarter|zip|postal|phone|date|month|tax|discount|voucher\s*(?:no|number|#)|invoice\s*(?:no|number|#)/i;
+export const CATEGORY = [/product.?line|category|segment|department|particulars/i, /(?:^product)|item|brand|channel|type/i, /region|territory|country|state|city/i];
 
 export const number = (s) => {
   const t = String(s ?? "").replace(/^\s*(?:rs\.?|inr)\s*/i, "").replace(/[,$₹€£\s]/g, "").replace(/^\((.+)\)$/, "-$1");
