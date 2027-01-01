@@ -7,7 +7,7 @@ import { SAMPLES } from "../studio/samples.js";
 import { buildStory } from "../../engine/story.js";
 import { table, guessColumns, mappedCSV } from "../../engine/columns.js";
 import Columns from "./Columns.jsx";
-import { SHOPS } from "../site/shops.js";
+import { SHOPS, EXAMPLES } from "../site/shops.js";
 import { fileToText, takeOver } from "../site/pending.js";
 import { fetchSheet } from "../../engine/gsheet.js";
 import { Input } from "@/ui/input";
@@ -84,7 +84,7 @@ export default function Start({ s, next }) {
     const query = new URLSearchParams(location.search);
     if (query.get("mode") === "review") s.set({ review: true });
     const id = query.get("sample");
-    const shop = SHOPS.find((x) => x.id === id);
+    const shop = EXAMPLES.find((x) => x.id === id);
     if (shop) use(s.build(shop.csv));
     // runs once, when the studio opens
     // eslint-disable-next-line react-hooks/exhaustive-deps

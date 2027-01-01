@@ -31,3 +31,17 @@ export const SHOPS = [
     csv: year("boutique", [143, 128, 402, 139, 133, 120, 126, 158, 151, 238, 437, 162],
       [["Kurta sets", 0.41], ["Sarees", 0.24], ["Dupattas", 0.15], ["Jewellery", 0.12], ["Bags", 0.08]]) },
 ];
+
+// More made-up shops for the examples gallery (issue 135), not shown on the landing page's sample buttons.
+export const EXAMPLES = [
+  ...SHOPS,
+  { id: "grocery", label: "Grocery", name: "Fresh Basket", style: "ledger", color: "#2f7d32", kind: "grocery",
+    csv: year("grocery", [312, 298, 334, 351, 367, 342, 355, 348, 372, 396, 488, 369],
+      [["Staples", 0.38], ["Fruit and veg", 0.24], ["Dairy", 0.18], ["Snacks", 0.12], ["Household", 0.08]]) },
+  { id: "electronics", label: "Electronics", name: "Circuit Point", style: "classic", color: "#1f4fd8", kind: "electronics",
+    csv: year("electronics", [410, 372, 398, 445, 512, 436, 421, 468, 503, 1240, 688, 522],
+      [["Phones", 0.44], ["Accessories", 0.21], ["Laptops", 0.17], ["TVs", 0.12], ["Repairs", 0.06]]) },
+  { id: "agency", label: "Agency client report", name: "Northwind Studio", style: "daylight", color: "#b02a5b", kind: "agency",
+    csv: year("agency", [92, 88, 104, 111, 97, 102, 95, 118, 126, 141, 204, 133],
+      [["Online store", 0.52], ["Instagram shop", 0.28], ["WhatsApp orders", 0.2]]) },
+];

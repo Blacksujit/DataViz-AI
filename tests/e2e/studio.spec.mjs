@@ -143,3 +143,12 @@ test("the three-step guide shows on a first visit and stays hidden once dismisse
   await expect(page.getByRole("heading", { name: "Add your sales file" })).toBeVisible();
   await expect(guide).toBeHidden();
 });
+
+test("the examples gallery offers each video's file and opens it in the studio", async ({ page }) => {
+  await page.goto("/examples");
+  const cards = page.getByRole("article");
+  await expect(cards).toHaveCount(7);
+  await expect(page.getByRole("link", { name: /The file \(\d+ rows\)/ }).first()).toHaveAttribute("download", /-sales\.csv$/);
+  await page.getByRole("article").filter({ hasText: "Circuit Point" }).getByRole("link", { name: "Make this video" }).click();
+  await expect(page.getByRole("heading", { name: /carried your year/ })).toBeVisible({ timeout: 15_000 });
+});
