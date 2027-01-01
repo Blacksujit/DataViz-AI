@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Upload, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/ui/button";
 import { Textarea } from "@/ui/textarea";
@@ -9,6 +9,8 @@ import { table, guessColumns, mappedCSV } from "../../engine/columns.js";
 import Columns from "./Columns.jsx";
 import { SHOPS } from "../site/shops.js";
 import { fileToText, takeOver } from "../site/pending.js";
+import { fetchSheet } from "../../engine/gsheet.js";
+import { Input } from "@/ui/input";
 
 const read = (text) => { try { return buildStory(text); } catch { return null; } };
 
@@ -17,14 +19,35 @@ export default function Start({ s, next }) {
   const [over, setOver] = useState(false);
   const [ask, setAsk] = useState(null);
   const [problem, setProblem] = useState("");
+  const [link, setLink] = useState("");
+  const [fetching, setFetching] = useState(false);
+  // a sheet read still under way is dropped when another import starts or the page closes
+  const reading = useRef(null);
+  const stopSheet = () => { reading.current?.abort(); reading.current = null; setFetching(false); };
+  useEffect(() => () => reading.current?.abort(), []);
   const use = async (result) => { if (await result) next(); };
+  const pick = (text) => { stopSheet(); use(s.build(text)); };
 
   async function open(file) {
     if (!file) return;
-    setProblem(""); setAsk(null);
+    stopSheet(); setProblem(""); setAsk(null);
     let text;
     try { text = await fileToText(file); } catch (e) { return setProblem(e.message); }
     openText(text);
+  }
+
+  async function openSheet(e) {
+    e.preventDefault();
+    stopSheet(); setProblem(""); setAsk(null); setFetching(true);
+    const run = new AbortController(); reading.current = run;
+    try {
+      const text = await fetchSheet(link, fetch, run.signal);
+      if (reading.current === run) openText(text);
+    } catch (err) {
+      if (reading.current === run && err.name !== "AbortError") setProblem(err.message);
+    } finally {
+      if (reading.current === run) { reading.current = null; setFetching(false); }
+    }
   }
 
   function openText(text) {
@@ -69,24 +92,28 @@ export default function Start({ s, next }) {
           <span className="text-sm text-muted-foreground">It needs a date column and an amount column</span>
           <input type="file" accept=".csv,.tsv,.txt,.xlsx" className="sr-only" onChange={(e) => { open(e.target.files[0]); e.target.value = ""; }} />
         </label>
+        <form className="flex flex-col gap-2 sm:flex-row" onSubmit={openSheet}>
+          <Input type="url" inputMode="url" aria-label="Google Sheet link" placeholder="Or paste a Google Sheet link" value={link} onChange={(e) => setLink(e.target.value)} className="bg-[var(--surface)]" />
+          <Button type="submit" variant="outline" disabled={!link.trim() || fetching}>{fetching ? "Reading…" : "Use this sheet"}</Button>
+        </form>
         {s.status.error && <p role="alert" className="text-sm text-destructive">{s.status.text}</p>}
         {problem && !ask && <p role="alert" className="text-sm text-destructive">{problem}</p>}
         {ask && <Columns table={ask.table} cols={ask.cols} problem={problem} onChange={(cols) => { setProblem(""); setAsk({ ...ask, cols }); }} onDone={readColumns} asIs={ask.simple ? () => use(s.build(ask.text)) : null} />}
         <div className="flex flex-col gap-2 rounded-xl border bg-[var(--surface)] p-3">
           <span className="flex items-center gap-2 text-sm font-medium"><FileSpreadsheet className="size-4" />No file to hand? Start from a sample shop</span>
-          <div className="flex flex-wrap gap-2">{SHOPS.map((shop) => <Button key={shop.id} variant="outline" size="sm" className="press rounded-full bg-background" onClick={() => use(s.build(shop.csv))}>{shop.label}</Button>)}</div>
+          <div className="flex flex-wrap gap-2">{SHOPS.map((shop) => <Button key={shop.id} variant="outline" size="sm" className="press rounded-full bg-background" onClick={() => pick(shop.csv)}>{shop.label}</Button>)}</div>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
-          {others.map(([name, text]) => <Button key={name} variant="ghost" size="sm" onClick={() => use(s.build(text))}>{name} sample</Button>)}
+          {others.map(([name, text]) => <Button key={name} variant="ghost" size="sm" onClick={() => pick(text)}>{name} sample</Button>)}
         </div>
         <details className="rounded-lg border p-3 text-sm">
           <summary className="cursor-pointer">Or type a figure or paste a table</summary>
           <div className="mt-3 flex flex-col gap-2">
             <Textarea rows={4} spellCheck={false} aria-label="Sentence or table" value={typed} placeholder="Sales grew from 200 in 2024 to 450 in 2025" onChange={(e) => setTyped(e.target.value)} />
-            <Button variant="outline" disabled={!typed.trim()} onClick={() => use(s.build(typed))}>Use this</Button>
+            <Button variant="outline" disabled={!typed.trim()} onClick={() => pick(typed)}>Use this</Button>
           </div>
         </details>
-        <p className="text-center text-sm text-muted-foreground">Your file is read on this device and never uploaded.</p>
+        <p className="text-center text-sm text-muted-foreground">Your file is read on this device and never uploaded. A sheet link is read straight from Google into this page.</p>
       </main>
     </>
   );
