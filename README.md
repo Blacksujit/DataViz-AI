@@ -205,9 +205,9 @@ shop owners and developers find it.
 - [ ] Generated backing tracks as a music option
 - [ ] Data-locked AI visuals ([spec 008](docs/specs/008-data-locked-generation.md))
 
-**Towards teams and businesses** ([spec 025](docs/specs/025-enterprise-roadmap.md), milestones on GitHub)
+**Towards teams and businesses** ([spec 025](docs/specs/025-enterprise-roadmap.md), [milestones on GitHub](https://github.com/Blacksujit/DataViz-AI/milestones))
 
-- [ ] M1 Trust: real-browser tests, golden frames, accessibility, security headers, exports checked on every phone
+- [ ] M1 Trust: real-browser tests, golden frames, accessibility, security headers, exports checked on the supported device matrix
 - [ ] M2 Teams: workspaces, brand kits, review and approval, audit log, SSO
 - [ ] M3 Volume: batch by branch or product, a command-line renderer, an API, monthly schedules
 - [ ] M4 Partners: self-hosting, white-label, scene plug-ins

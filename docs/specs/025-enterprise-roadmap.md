@@ -43,7 +43,8 @@ emulator. The matrix is reviewed each quarter against the phones our buyers repo
 | Android 12 and later | Chrome | current and previous major | one low-end phone (4 GB of memory or less), one mid-range |
 | Android 12 and later | Samsung Internet | current | one Samsung phone |
 | iOS 17 and later | Safari | current and previous major | one iPhone that is at least three years old, one current |
-| Windows and macOS | Chrome, Edge, Firefox, Safari (macOS) | current | any |
+| Windows 11 | Chrome, Edge, Firefox | current | one laptop with integrated graphics |
+| macOS 14 and later | Safari, Chrome | current | one Apple silicon laptop |
 
 Uploads are checked on Instagram Reels, WhatsApp Status and YouTube Shorts.
 
