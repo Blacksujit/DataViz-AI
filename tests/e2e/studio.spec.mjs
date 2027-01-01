@@ -29,6 +29,8 @@ test("the landing page and pricing load", async ({ page }) => {
   await expect(page.getByText("Your sales file").first()).toBeVisible();
   await page.goto("/pricing");
   await expect(page.getByText("Brand setup").first()).toBeVisible();
+  await page.goto("/changelog");
+  await expect(page.getByRole("heading", { name: "31 December 2026" })).toBeVisible();
 });
 
 test("a sample shop reaches the findings and the script", async ({ page }) => {
