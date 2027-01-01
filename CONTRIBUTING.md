@@ -29,8 +29,9 @@ Open `http://localhost:3000/studio?sample=cafe` to load a sample shop straight i
 ## The one rule
 
 Every figure on screen or in the voice-over is computed in code from the user's data. Generated pixels and generated
-text never introduce a number. In the studio, the editor checks every line of the script with `unknownFigures`
-(`src/engine/season.js`) and keeps the download disabled until it passes. `src/engine/checks.js` checks every drawn
+text never introduce a number. In the studio, the editor checks every recorded line and the button text before it
+allows a download: with `unknownFigures` (`src/engine/season.js`) for a sales-year story, and with
+`numbersAreGrounded` (`src/engine/story.js`) for the shorter chart stories. `src/engine/checks.js` checks every drawn
 scene in the tests and benchmarks. A change that weakens either will not be merged.
 
 ## Where things live

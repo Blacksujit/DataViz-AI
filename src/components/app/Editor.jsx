@@ -16,10 +16,13 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
 
 export default function Editor({ s, restart }) {
   const { story, script, draft, set, busy } = s;
+  // Check everything the video will say or show: every recorded line (the chosen facts, in the chosen language, with
+  // any edits) and the button text, which can carry a claim like "Save 20%". The shop's name is left out: a name such
+  // as "Studio 54" is not a figure about the data.
+  const said = [...s.scenes.flatMap((scene) => [scene.voice, scene.text]), draft.cta].filter(Boolean);
   const unknown = !story ? [] : story.season
-    // check the lines that will be recorded: the chosen facts, in the chosen language, with any edits
-    ? s.scenes.flatMap((scene) => unknownFigures(scene.voice ?? "", story.season))
-    : [script.hook, script.insight].filter((line) => !numbersAreGrounded(line, story));
+    ? said.flatMap((line) => unknownFigures(line, story.season))
+    : said.filter((line) => !numbersAreGrounded(line, story));
   const brand = { style: draft.style, name: draft.brand.trim(), color: draft.color, logo: s.logo, backdrop: s.backdrop, product: s.product, hook: script.hook, insight: script.insight, cta: draft.cta, captions: false };
   const exporting = s.progress !== null;
   const shapes = (

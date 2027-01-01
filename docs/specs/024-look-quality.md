@@ -53,19 +53,20 @@ $1 to $8 in footage alone, against a free tier of three videos a month.
 
 ## Benchmark: level Q, automatic, runs on any computer
 
-`node bench/quality.mjs` draws every scene of the 30 benchmark shops (`bench/shops.mjs`) in all seven styles and the
-three video shapes on the scene recorder, sampling each scene every 0.1 s. No GPU, no API key.
+`node bench/quality.mjs` draws every scene of the 30 benchmark shops (`bench/shops.mjs`) in all seven styles, the three
+video shapes and both caption settings, plus the 33 shorter chart stories that the reading benchmark's inputs give, on
+the scene recorder, sampling each scene every 0.1 s: 7,626 scenes in about 40 seconds. No GPU, no API key.
 
 "Key text" is the text that carries what the scene must say (the `required` parts in `checks.js`); for a scene with
 none, the largest text on screen.
 
 | Check | Measure | Ship if | Why this threshold |
 |---|---|---|---|
-| Q1 Safe zone | In 9:16, every key text box inside the band Meta asks for: below the top 14%, above the bottom 35%, 6% in from each side ([guide](https://www.hopperhq.com/blog/instagram-reel-size/)) | 100% of 9:16 scenes | the caption and buttons cover the rest |
-| Q2 Time to read | Seconds between the moment all key text is on screen and the scene's end | at least 1.2 s in every scene | a short figure and a few words take about a second to read |
+| Q1 Safe zone | In 9:16, on every sampled frame where a key part is shown, a copy of it sits inside the band Meta asks for: below the top 14%, above the bottom 35%, 6% in from each side ([guide](https://www.hopperhq.com/blog/instagram-reel-size/)). Judged without burned-in captions | 100% of 9:16 scenes | the caption and buttons cover the rest |
+| Q2 Time to read | The longest stretch in which all key text stays on screen | at least 1.2 s in every scene | a short figure and a few words take about a second to read |
 | Q3 Key size | Height of the largest key text over the frame's short side | at least 6% | readable on a phone held at arm's length |
 | Q4 Crowding | Text items on the last frame | at most 8 | more reads as a table, not a reel |
-| Q5 Motion | Share of 0.1 s steps in the first 60% of a scene where the frame changes | at least 50% | DataReel's most common failure was a static chart |
+| Q5 Motion | Seconds, in the first 60% of a scene, in which the picture changes: every drawn mark but text, the background and the progress bar, with colour and opacity; a headline card with no picture is judged by its text. Judged without captions | at least 1 s | DataReel's most common failure was a static chart |
 
 Scores are reported per style and shape, with the worst examples, so a fix can be aimed.
 
@@ -107,5 +108,37 @@ Three of the five changes were to how a check measures, not to the videos. Each 
 counting something a viewer does not see as a problem (a repeated chart label, a footnote, an axis), and each is
 written down here so the next reviewer can disagree. Q1's geometry and all thresholds are unchanged from the plan.
 `tests/quality.test.js` keeps every check at 100% from now on.
+
+### Run 6: the review round (pull request 42's 16 review findings)
+
+Sourcery's review of pull requests 42 and 49 showed the first version of the benchmark was too easy to pass. Each point
+was fixed in the benchmark first, then in the videos:
+
+| Finding | Fix to the benchmark | What it then found, and the fix to the videos |
+|---|---|---|
+| Q1 looked at the last frame only | every sampled frame | the rising-star chart named the item low on screen before the headline did; the names now fade in after the headline |
+| Q1 skipped the shorter chart stories | the 33 stories from the reading benchmark are measured too | their chart title started at 10% of the height; it now starts at 15% in 9:16 |
+| Q2 assumed text stays once shown | the longest unbroken stretch | nothing failed |
+| "5" matched "2025" | parts match as whole tokens | nothing failed |
+| Q4 ignored captions | every scene runs with captions on and off | the rising-star race reached nine texts with a caption; it now shows three rows (the two biggest, and the rising one) |
+| Q4 grouped any short labels of one size | only a row of four or more, or rows of three that share columns | nothing failed |
+| Q5 counted text and the progress bar as motion, and missed paths, images and colour | the recorder now records every mark with its colour and opacity; Q5 measures the picture in seconds | the end card's picture moved for under a second: its tick now draws itself. The question opener had no moving picture: a ring now draws round the question mark. The top-seller grid filled in under a second for small shares: it now takes at least 1.2 s |
+| Q3 missed the shorter stories | measured | their chart title (6.2% of the short side) and end button (5%) were too small: now 7.2% and 6.6% |
+| The question mark and the layout used different tall-shape rules | one `isTall` in `season-render.js` | |
+| A test could pass with no scenes | the test asserts every shop, style, shape, caption setting and story was measured | |
+| The command printed nothing on Windows | compares file URLs | |
+
+**Measure changes in this round**, written down so they can be disputed: Q5's threshold moved from "50% of steps" to
+"1 second" because the measure changed from any frame change to picture change, and a chart that builds for 1.5 s and
+then holds still for reading is the design we want; text movement is compared to half a pixel, because a slow push-in
+moves less than a pixel per step. Q1 and Q5 are judged without captions, which are measured as their own question below.
+
+Result: 7,626 scenes, all five checks at 100%.
+
+### Captions (Q6, open)
+
+In 9:16 the burned-in captions sit at the bottom, inside the 35% that Instagram covers with the post's description.
+Moving them means giving up chart height or covering the chart; that is a design choice, filed as an issue rather
+than made here.
 
 Next: level 2 needs a vision model to compare engine versions in pairs, and the 20-person test; neither is run.

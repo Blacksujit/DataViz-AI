@@ -239,9 +239,11 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
     const pad = unit * 0.08;
     ctx.textAlign = "left";
     ctx.fillStyle = theme.text;
-    const { lines } = block(ctx, scene.text, w - pad * 2, unit * 0.062);
-    lines.forEach((l, i) => ctx.fillText(l, pad, h * 0.1 + unit * 0.05 + i * unit * 0.075));
-    const top = h * 0.1 + unit * 0.075 * lines.length + pad;
+    // the title starts below the bar Reels, Shorts and Status draw at the top (spec 024, Q1), at a size a phone can read
+    const from = h > w * 1.6 ? h * 0.15 : h * 0.1;
+    const { lines } = block(ctx, scene.text, w - pad * 2, unit * 0.072);
+    lines.forEach((l, i) => ctx.fillText(l, pad, from + unit * 0.058 + i * unit * 0.085));
+    const top = from + unit * 0.085 * lines.length + pad;
     CHARTS[story.chart](ctx, story, theme, { x: pad, y: top, w: w - pad * 2, h: h - top - pad * 2 - (brand.captions ? unit * 0.14 : 0) }, local * 1.3 + 0.8);
   } else if (scene.type === "insight") {
     headline(ctx, scene.text, theme, { w, cy: h / 2, size: unit * 0.085, t: local, accent });
@@ -260,17 +262,17 @@ export function drawAd(ctx, story, scenes, themeName, brand, t) {
     } else if (brand.name) {
       headline(ctx, brand.name, theme, { w, cy: h * 0.34, size: unit * 0.1, t: local, accent });
     }
-    ctx.font = font(unit * 0.05, 700);
-    const width = Math.min(w * 0.82, ctx.measureText(scene.text).width + unit * 0.12);
+    ctx.font = font(unit * 0.066, 700);
+    const width = Math.min(w * 0.82, ctx.measureText(scene.text).width + unit * 0.14);
     const pop = ease((local - 0.3) / 0.5);
     ctx.globalAlpha = pop;
     ctx.fillStyle = accent;
     ctx.beginPath();
-    ctx.roundRect((w - width) / 2, h * 0.56 + (1 - pop) * 40, width, unit * 0.12, unit * 0.06);
+    ctx.roundRect((w - width) / 2, h * 0.56 + (1 - pop) * 40, width, unit * 0.14, unit * 0.07);
     ctx.fill();
     ctx.fillStyle = "#08110d";
     ctx.textAlign = "center";
-    ctx.fillText(fit(ctx, scene.text, width - unit * 0.08), w / 2, h * 0.56 + unit * 0.077 + (1 - pop) * 40);
+    ctx.fillText(fit(ctx, scene.text, width - unit * 0.08), w / 2, h * 0.56 + unit * 0.093 + (1 - pop) * 40);
     ctx.globalAlpha = 1;
   }
   ctx.restore();

@@ -7,9 +7,16 @@ const INK = "#0b0d16";
 
 // Text width is estimated from the font size; Archivo at heavy weights averages a little under 0.6 em a character.
 export function recorder() {
-  const texts = [], boxes = [];
-  let path = null;
+  const texts = [], boxes = [], marks = [];
+  let path = null, points = [];
+  // translate and scale only: enough for the scene push-in and centred drawing
+  let m = { k: 1, x: 0, y: 0 };
+  const px = (x) => m.x + x * m.k, py = (y) => m.y + y * m.k;
   const stack = [], STATE = ["font", "fillStyle", "strokeStyle", "textAlign", "globalAlpha", "lineWidth"];
+  const mark = (kind, geometry, ctx) => {
+    const paint = kind === "stroke" ? ctx.strokeStyle : ctx.fillStyle;
+    marks.push({ kind, g: geometry.map((n) => Math.round(n)), a: Math.round(ctx.globalAlpha * 20), c: typeof paint === "string" ? paint : "gradient" });
+  };
   const ctx = {
     font: "800 10px x", fillStyle: INK, strokeStyle: INK, textAlign: "left", globalAlpha: 1, lineWidth: 1,
     get size() { return Number(this.font.match(/([\d.]+)px/)[1]); },
@@ -18,21 +25,29 @@ export function recorder() {
       if (this.globalAlpha < 0.6 || !String(s).trim()) return;
       const width = this.measureText(String(s)).width;
       const left = this.textAlign === "center" ? x - width / 2 : this.textAlign === "right" ? x - width : x;
-      texts.push({ text: String(s), x: left, y: y - this.size * 0.74, w: width, h: this.size * 0.92, size: this.size, color: this.fillStyle, under: boxes.length });
+      const size = this.size * m.k;
+      texts.push({ text: String(s), x: px(left), y: py(y) - size * 0.74, w: width * m.k, h: size * 0.92, size, color: this.fillStyle, under: boxes.length });
     },
-    fillRect(x, y, w, h) { this.add(x, y, w, h); },
+    fillRect(x, y, w, h) { mark("rect", [px(x), py(y), w * m.k, h * m.k], this); this.add(px(x), py(y), w * m.k, h * m.k); },
     add(x, y, w, h) { if (this.globalAlpha >= 0.6 && typeof this.fillStyle === "string") boxes.push({ x, y, w, h, color: this.fillStyle }); },
-    beginPath() { path = null; },
-    roundRect(x, y, w, h) { path = [x, y, w, h]; },
-    rect(x, y, w, h) { path = [x, y, w, h]; },
-    fill() { if (path) this.add(...path); },
+    beginPath() { path = null; points = []; },
+    roundRect(x, y, w, h) { path = [px(x), py(y), w * m.k, h * m.k]; points.push(...path); },
+    rect(x, y, w, h) { path = [px(x), py(y), w * m.k, h * m.k]; points.push(...path); },
+    moveTo(x, y) { points.push(px(x), py(y)); },
+    lineTo(x, y) { points.push(px(x), py(y)); },
+    arc(x, y, r, a0, a1) { points.push(px(x), py(y), r * m.k, a0 * 100, a1 * 100); },
+    fill() { mark("fill", points, this); if (path) this.add(...path); },
+    stroke() { mark("stroke", points, this); },
+    drawImage(img, ...args) { mark("image", args.slice(-4).map((n, i) => (i < 2 ? (i ? py(n) : px(n)) : n * m.k)), this); },
+    translate(x, y) { m = { ...m, x: m.x + x * m.k, y: m.y + y * m.k }; },
+    scale(k) { m = { ...m, k: m.k * k }; },
     createLinearGradient: () => ({ addColorStop() {} }),
     createRadialGradient: () => ({ addColorStop() {} }),
-    strokeRect() {}, setLineDash() {}, drawImage() {}, clip() {}, moveTo() {}, lineTo() {}, arc() {}, closePath() {}, stroke() {},
-    save() { stack.push(STATE.map((k) => this[k])); },
-    restore() { stack.pop()?.forEach((v, i) => { this[STATE[i]] = v; }); },
+    strokeRect() {}, setLineDash() {}, clip() {}, closePath() {},
+    save() { stack.push([STATE.map((k) => this[k]), m]); },
+    restore() { const top = stack.pop(); if (top) { top[0].forEach((v, i) => { this[STATE[i]] = v; }); m = top[1]; } },
   };
-  return { ctx, texts, boxes };
+  return { ctx, texts, boxes, marks };
 }
 
 const luminance = (hex) => {
