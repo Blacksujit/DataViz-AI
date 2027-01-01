@@ -24,17 +24,23 @@ jobs:
         run: |
           fail() { echo "::error::$1 See docs/RELEASING.md."; exit 1; }
           [ "$HEAD_REPO" = "$REPO" ] || fail "Changes to production must come from this repository, not a fork."
-          # hotfix commits that reached v2 but not master yet: single-parent commits on v2 that master lacks
-          missing=$(gh api "repos/$REPO/compare/master...v2" --jq '[.commits[] | select(.parents | length == 1)] | length')
+          # on master? true when the commit is reachable from master
+          on_master() { s=$(gh api "repos/$REPO/compare/master...$1" --jq '.status'); [ "$s" = "behind" ] || [ "$s" = "identical" ]; }
           case "$HEAD_REF" in
             master)
-              [ "$missing" = "0" ] || fail "v2 has $missing hotfix commit(s) that are not on master yet. Merge v2 back into master first."
-              printf '%s' "$BODY" | grep -qi "staged: *$HEAD_SHA" || fail "The description must say 'Staged: $HEAD_SHA', the master commit that was checked on staging."
+              # Production may hold nothing that master lacks. After clean release merges the trees agree, so any file
+              # that differs between master's merge base and v2 is a hotfix (or a hand edit) not yet merged back. This
+              # compares content, not commit lists, so a capped list or a merge commit cannot hide a change.
+              changed=$(gh api "repos/$REPO/compare/master...v2" --jq '.files | length')
+              [ "$changed" = "0" ] || fail "v2 changes $changed file(s) that master does not have. Merge v2 back into master first."
+              printf '%s\n' "$BODY" | grep -qiE "^[[:space:]]*staged:[[:space:]]*$HEAD_SHA[[:space:]]*$" \
+                || fail "The description needs a line 'Staged: $HEAD_SHA', the master commit that was checked on staging."
               ;;
             hotfix/*)
-              from_v2=$(gh api "repos/$REPO/compare/v2...$HEAD_SHA" --jq '.ahead_by')
-              from_master=$(gh api "repos/$REPO/compare/master...$HEAD_SHA" --jq '.ahead_by')
-              [ "$from_v2" = "$from_master" ] || fail "This hotfix carries commits from master that have not been released. Cut it from v2."
+              # every commit the hotfix adds to v2 must be new: none may already be on master (unreleased work)
+              for sha in $(gh api "repos/$REPO/compare/v2...$HEAD_SHA" --paginate --jq '.commits[].sha'); do
+                if on_master "$sha"; then fail "Commit $sha is unreleased work from master. Cut the hotfix from v2."; fi
+              done
               ;;
             *) fail "Only master (a release) or a hotfix/ branch may merge into v2." ;;
           esac

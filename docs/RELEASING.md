@@ -83,4 +83,6 @@ GitHub branch protection is what makes this binding. On both `master` and `v2`:
 - on `v2`, also require the `release-gate` check.
 
 A required approving review needs a second maintainer, since GitHub does not let authors approve their own pull
-requests; turn it on once there is one. Until then, conversation resolution is what holds the review-findings rule.
+requests; turn it on once there is one. Until then, conversation resolution only shows that a thread was closed, not
+why, so the rule is held by writing it down: a thread is resolved only after a commit that fixes it or a reply that
+says why not, and the release pull request's description lists the findings that were answered rather than fixed.

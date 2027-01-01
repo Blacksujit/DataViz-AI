@@ -53,3 +53,17 @@ test("a number word that is part of a name in the file is not a figure", () => {
   const question = planAd(story, { hook: "North or Three shops: who leads?" });
   assert.deepEqual(figureProblems(story, question, { generated }), []);
 });
+
+test("a changed sign or unit on the engine's own figure is caught, and Hindi digits are read", () => {
+  const generated = [{ type: "fact-yoy", voice: "Sales were up 9% on the year before." }];
+  assert.ok(figureProblems(year, [{ type: "fact-yoy", voice: "Sales were down 9% on the year before." }], { generated }).includes("-9%"));
+  assert.ok(figureProblems(year, [{ type: "fact-yoy", voice: "Sales were up 9× on the year before." }], { generated }).includes("9×"));
+  assert.ok(!figureProblems(year, generated, { generated }).some((p) => p.includes("%") || p.includes("×")));
+  const hindi = planAd(year, { lang: "hi" });
+  const edited = hindi.map((s, i) => (i === 1 ? { ...s, voice: `${s.voice} २१७३` } : s));
+  assert.ok(figureProblems(year, edited, { generated: hindi }).includes("2173"));
+});
+test("a fall said in words is not a discount", () => {
+  const lines = [{ type: "fact-yoy", voice: "Sales fell 20% this year." }];
+  assert.ok(figureProblems(year, lines, { cta: "Get 20% off", generated: lines }).includes("20%"));
+});
